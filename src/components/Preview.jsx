@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { locate, fmt } from '@engine/timeline.js';
 import { LOOKS, ASPECTS, TEXT_STYLES } from '@engine/looks.js';
+import { KARAOKE_STYLES, cueWordsMatch, activeWord } from '@engine/karaoke.js';
 import { mediaUrl, call } from '../lib/api.js';
 import { useApp } from '../App.jsx';
 import { Icon } from './Icon.jsx';
@@ -92,7 +93,8 @@ export default function Preview() {
   const bar = project.letterbox || LOOKS[project.look]?.letterbox ? Math.max(0, (asp.h - asp.w / 2.39) / 2) * k : 0;
   const texts = project.texts.filter((t) => time >= t.start && time <= t.end);
   const cue = project.subtitles.cues.find((c) => time >= c.start && time <= c.end);
-  const subSize = (project.subtitles.style?.size || 56) * Math.min(asp.w, asp.h) / 1080 * k;
+  const kar = project.subtitles.style?.karaoke ? KARAOKE_STYLES[project.subtitles.style.karaoke] : null;
+  const subSize = (project.subtitles.style?.size || (kar ? 72 : 56)) * Math.min(asp.w, asp.h) / 1080 * k;
   const fadeOp = project.fadeIn && time < project.fadeIn ? time / project.fadeIn
     : project.fadeOut && time > lay.total - project.fadeOut ? Math.max(0, (lay.total - time) / project.fadeOut) : 1;
 
@@ -127,7 +129,19 @@ export default function Preview() {
               }}>{t.text}</div>
             );
           })}
-          {cue && project.subtitles.burn && (
+          {cue && project.subtitles.burn && kar && (
+            <div className="subtitle kar" style={{ fontSize: subSize, bottom: `${(asp.w < asp.h ? 22 : 7)}%`, color: kar.color, WebkitTextStroke: `${Math.max(1, subSize / 14)}px #000` }}>
+              {cueWordsMatch(cue) ? (() => {
+                const a = activeWord(cue, time);
+                return cue.words.map((w, i) => (
+                  <span key={i} className={i === a ? 'on' : ''} style={i === a ? { color: kar.active, background: kar.activeBox || 'transparent', transform: `scale(${kar.pop})` } : undefined}>
+                    {kar.uppercase ? w.text.toUpperCase() : w.text}
+                  </span>
+                ));
+              })() : (kar.uppercase ? cue.text.toUpperCase() : cue.text)}
+            </div>
+          )}
+          {cue && project.subtitles.burn && !kar && (
             <div className="subtitle" style={{ fontSize: subSize, bottom: `${(asp.w < asp.h ? 22 : 7)}%`, color: project.subtitles.style?.color || '#fff',
               background: project.subtitles.style?.box !== false ? 'rgba(0,0,0,.75)' : 'transparent' }}>
               {project.subtitles.style?.uppercase ? cue.text.toUpperCase() : cue.text}

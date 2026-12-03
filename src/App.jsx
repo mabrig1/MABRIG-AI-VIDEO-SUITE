@@ -9,13 +9,14 @@ import ExportDialog from './components/ExportDialog.jsx';
 import { MediaPanel, TextPanel, AudioPanel, CaptionsPanel, LooksPanel, AIPanel, RecordPanel, ToolsPanel } from './components/Panels.jsx';
 import GeneratePanel from './components/GeneratePanel.jsx';
 import VoicePanel from './components/VoicePanel.jsx';
+import ShortsPanel, { ShortsBoard } from './components/ShortsPanel.jsx';
 import { Icon } from './components/Icon.jsx';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
 const TABS = [
-  ['generate', 'Generate', 'gen'], ['voice', 'Voice', 'mic'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
+  ['shorts', 'Shorts', 'shorts'], ['generate', 'Generate', 'gen'], ['voice', 'Voice', 'mic'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
   ['looks', 'Looks', 'sparkle'], ['ai', 'AI Tools', 'wand'], ['record', 'Record', 'rec'], ['tools', 'Quick Cut', 'scissors'],
 ];
 
@@ -25,10 +26,11 @@ export default function App() {
   const [sel, setSel] = useState(null); // { kind: 'clip'|'text'|'music'|'cue', id }
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [tab, setTab] = useState('media');
+  const [tab, setTab] = useState('shorts');
   const [jobs, setJobs] = useState({});
   const [toasts, setToasts] = useState([]);
   const [showExport, setShowExport] = useState(false);
+  const [shorts, setShorts] = useState(null); // Sermon → Shorts session: { file, info, words, moments, picked, style, results }
   const hist = useRef({ past: [], future: [] });
   const loaded = useRef(false);
 
@@ -82,7 +84,7 @@ export default function App() {
 
   // ---------- autosave / restore ----------
   useEffect(() => {
-    call('project:restore').then((p) => { if (p?.clips) setProject({ ...newProject(), ...p }); }).catch(() => {}).finally(() => (loaded.current = true));
+    call('project:restore').then((p) => { if (p?.clips) { setProject({ ...newProject(), ...p }); if (p.clips.length) setTab('media'); } }).catch(() => {}).finally(() => (loaded.current = true));
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
@@ -186,8 +188,10 @@ export default function App() {
     let all = [];
     // transcribe each distinct source range; merge consecutive pieces of the same file into one pass
     for (const { c, start } of targets) {
-      const cues = await runJob(`Transcribing ${c.info.name}`, 'job:transcribe', c.path, { ...o, in: c.in, out: c.out });
-      all = all.concat(cues.map((q) => ({ id: uid(), text: q.text, start: +(start + q.start / (c.speed || 1)).toFixed(3), end: +(start + q.end / (c.speed || 1)).toFixed(3) })));
+      const cues = await runJob(`Transcribing ${c.info.name}`, 'job:transcribe', c.path, { ...o, wordTimes: true, in: c.in, out: c.out });
+      const at = (t) => +(start + t / (c.speed || 1)).toFixed(3);
+      all = all.concat(cues.map((q) => ({ id: uid(), text: q.text, start: at(q.start), end: at(q.end),
+        ...(q.words ? { words: q.words.map((w) => ({ text: w.text, start: at(w.start), end: at(w.end) })) } : {}) })));
     }
     update((d) => { d.subtitles.cues = all.sort((a, b) => a.start - b.start); d.subtitles.burn = true; });
     toast(`Generated ${all.length} captions — edit them in the Captions tab.`, 'success');
@@ -203,6 +207,32 @@ export default function App() {
     if (item && !transparent) update((d) => { const c = d.clips.find((x) => x.id === clipId); Object.assign(c, { path: out, info: item.info, in: 0, out: item.info.duration }); });
     toast(transparent ? `Saved transparent video: ${baseName(out)}` : 'Background replaced on the timeline clip.', 'success', { label: 'Show file', fn: () => call('shell:show', out) });
   }, [project.clips, runJob, importFiles, update, toast]);
+
+  // A found moment → a vertical 9:16 edit on the timeline (word-by-word captions + hook title) to finish by hand.
+  const shortToTimeline = useCallback((m) => {
+    if (!shorts?.file) return;
+    const at = lay.total;
+    const words = (shorts.words || []).filter((w) => w.start >= m.start - 0.01 && w.end <= m.end + 0.4)
+      .map((w) => ({ text: w.text, start: +(at + w.start - m.start).toFixed(3), end: +(at + w.end - m.start).toFixed(3) }));
+    const lines = [];
+    for (const w of words) {
+      const cur = lines[lines.length - 1];
+      if (!cur || cur.words.length >= 3 || w.start - cur.words[cur.words.length - 1].end > 0.5 || /[.!?]$/.test(cur.words[cur.words.length - 1].text)) lines.push({ words: [w] });
+      else cur.words.push(w);
+    }
+    update((d) => {
+      if (!d.clips.length) { d.aspect = '9:16'; d.fit = 'fill'; d.subtitles.style = { ...d.subtitles.style, size: Math.max(d.subtitles.style?.size || 0, 80) }; }
+      d.clips.push({ id: uid(), path: shorts.file, info: shorts.info, in: m.start, out: m.end, speed: 1, volume: 1, transition: null, enhance: true });
+      d.subtitles.cues.push(...lines.map((l) => ({ id: uid(), text: l.words.map((w) => w.text).join(' '), start: l.words[0].start, end: l.words[l.words.length - 1].end, words: l.words })));
+      d.subtitles.cues.sort((a, b) => a.start - b.start);
+      d.subtitles.burn = true;
+      d.subtitles.style = { ...d.subtitles.style, karaoke: d.subtitles.style?.karaoke || 'fire' };
+      d.texts.push({ id: uid(), text: m.title, style: 'hook', position: 'top', start: +at.toFixed(2), end: +(at + 3.5).toFixed(2), animation: 'pop' });
+    });
+    setTab('media');
+    setTime(at);
+    toast('Moment added to the timeline as a vertical edit with animated captions.', 'success');
+  }, [shorts, lay.total, update, toast]);
 
   // ---------- project files ----------
   const saveProject = useCallback(async (as = false) => {
@@ -261,8 +291,9 @@ export default function App() {
     project, update, undo, redo, sel, setSel, time, setTime, playing, setPlaying, lay,
     runJob, toast, importFiles, addToTimeline, splitAtPlayhead, deleteSelected, duplicateSelected,
     autoCutClip, autoCutAll, generateCaptions, removeBgClip, setShowExport, jobs,
+    shorts, setShorts, shortToTimeline,
   };
-  const Panel = { generate: GeneratePanel, voice: VoicePanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
+  const Panel = { shorts: ShortsPanel, generate: GeneratePanel, voice: VoicePanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
 
   return (
     <Ctx.Provider value={ctx}>
@@ -288,7 +319,7 @@ export default function App() {
           ))}
         </nav>
         <aside className="panel"><Panel /></aside>
-        <main className="stage"><Preview /></main>
+        <main className="stage">{tab === 'shorts' ? <ShortsBoard /> : <Preview />}</main>
         <aside className="inspector"><Inspector /></aside>
         <section className="timeline-wrap"><Timeline /></section>
 

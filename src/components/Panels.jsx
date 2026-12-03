@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LOOKS, TRANSITIONS, TEXT_STYLES } from '@engine/looks.js';
+import { KARAOKE_STYLES } from '@engine/karaoke.js';
 import { fmt, uid } from '@engine/timeline.js';
 import { call, mediaUrl, baseName, stripExt } from '../lib/api.js';
 import { useApp } from '../App.jsx';
@@ -42,11 +43,11 @@ export function TextPanel() {
   const { update, time, setSel } = useApp();
   const add = (style, text) => {
     const id = uid();
-    const pos = { lower: 'lower', caption: 'bottom', scripture: 'center', title: 'center' }[style];
-    update((p) => p.texts.push({ id, text, style, position: pos, start: +time.toFixed(2), end: +(time + 4).toFixed(2), animation: style === 'lower' ? 'pop' : 'fade' }));
+    const pos = { lower: 'lower', caption: 'bottom', scripture: 'center', title: 'center', hook: 'top' }[style];
+    update((p) => p.texts.push({ id, text, style, position: pos, start: +time.toFixed(2), end: +(time + 4).toFixed(2), animation: style === 'lower' || style === 'hook' ? 'pop' : 'fade' }));
     setSel({ kind: 'text', id });
   };
-  const samples = { title: 'STAY ON FIRE', lower: 'Speaker Name\nTitle / Church', caption: 'Your caption here', scripture: '"For God so loved the world…"\nJohn 3:16' };
+  const samples = { title: 'STAY ON FIRE', lower: 'Speaker Name\nTitle / Church', caption: 'Your caption here', scripture: '"For God so loved the world…"\nJohn 3:16', hook: 'Watch this before you pray again' };
   return (
     <div>
       <Head title="Text" sub="Adds at the playhead. Edit in the right panel; drag on the timeline." />
@@ -116,8 +117,13 @@ export function CaptionsPanel() {
         <Field label="Size"><Num value={st.size || 56} step={2} onChange={setStyle('size')} /></Field>
         <Field label="Colour"><input type="color" value={st.color || '#FFFFFF'} onChange={(e) => setStyle('color')(e.target.value)} /></Field>
       </div>
-      <Check label="Background box" checked={st.box !== false} onChange={setStyle('box')} />
-      <Check label="UPPERCASE (social style)" checked={st.uppercase} onChange={setStyle('uppercase')} />
+      <Field label="Word-by-word animation" hint={st.karaoke ? 'Each spoken word lights up. Captions you retype fall back to plain text.' : 'Shorts-style captions: the spoken word lights up and pops.'}>
+        <Sel value={st.karaoke || ''} onChange={(v) => setStyle('karaoke')(v || null)} options={{ '': 'Off (classic captions)', ...Object.fromEntries(Object.entries(KARAOKE_STYLES).map(([k, v]) => [k, v.name])) }} />
+      </Field>
+      {!st.karaoke && <>
+        <Check label="Background box" checked={st.box !== false} onChange={setStyle('box')} />
+        <Check label="UPPERCASE (social style)" checked={st.uppercase} onChange={setStyle('uppercase')} />
+      </>}
       <Check label="Burn captions into video" checked={project.subtitles.burn} onChange={(v) => update((p) => { p.subtitles.burn = v; })} />
       <div className="row gap">
         <button onClick={importSrt}>Import .srt</button>
@@ -218,6 +224,7 @@ export function AIPanel() {
           {Object.entries(st.whisperModels).map(([k, has]) => (
             <div key={k} className="setup-row"><span>Whisper {k}</span>{has ? <b className="ok">Ready</b> : <button disabled={busy} onClick={() => wrap(() => runJob(`Downloading Whisper ${k}`, 'job:installWhisperModel', k))}><Icon n="download" /> Get</button>}</div>
           ))}
+          <div className="setup-row"><span>Face tracker for Shorts (1.3 MB)</span>{st.face ? <b className="ok">Ready</b> : <button disabled={busy} onClick={() => wrap(async () => { await runJob('Downloading face tracker', 'job:installFace'); toast('Face tracking ready', 'success'); })}><Icon n="download" /> Get</button>}</div>
           <div className="setup-row"><span>Background-removal model (15 MB)</span>{st.rvm ? <b className="ok">Ready</b> : <button disabled={busy} onClick={() => wrap(async () => { await runJob('Downloading background model', 'job:installRvm'); toast('Background removal ready', 'success'); })}><Icon n="download" /> Get</button>}</div>
           <p className="muted small">Saved in {st.dataDir}</p>
         </>}
