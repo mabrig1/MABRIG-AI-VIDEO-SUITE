@@ -43,6 +43,8 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 4. Click **Cut stumbles from timeline** to remove fillers, restarts and extras (Ctrl+Z to undo). Then click **Captions from script** for captions with your exact words.
 5. **Fix list** saves every fix with its times (`.fixes.json`) for the voice + lip-sync regeneration step.
 
+**In the browser:** https://vstudio.mabrigkorie.org/scriptlock/ (`website/scriptlock/`) does the check, review, play-without-stumbles preview, captions and fix list on any phone or laptop. Whisper runs in the browser through Transformers.js, so the video never leaves the device. `website/scriptlock/scriptlock.js` is a copy of `engine/scriptlock.js`, and a test checks that the two copies match.
+
 Engine: `engine/scriptlock.js` (pure JS: alignment, cut ranges, timeline mapping, script captions) and `transcribeWords()` in `engine/subtitles.js`.
 
 ## Voice cloning (Voice tab)
