@@ -35,6 +35,7 @@ FFmpeg is run as a separate program; it is not linked into Mabrig. On request, M
 | Service | Used for |
 |---|---|
 | Hugging Face Spaces `ResembleAI/Chatterbox`, `ResembleAI/Chatterbox-Multilingual-TTS` (ZeroGPU) | Voice cloning without installing anything (desktop **Voice** tab in cloud mode, and the Mabrig Voice phone app). Runs on the user's own free Hugging Face GPU allowance. |
+| Hugging Face Space `Mabrig/mabrig-voice-convert` (free CPU; source in `cloud/voice-convert-space/`) | **Convert recording** (speech-to-speech with Chatterbox VC, MIT) in cloud mode and on the phone. |
 
 ## Inspiration (no code copied)
 Features were designed after studying FreeCut (MIT), OpenCut (MIT), Shotcut, OBS Studio, LosslessCut, auto-editor and Blender. No source code from GPL projects is included.

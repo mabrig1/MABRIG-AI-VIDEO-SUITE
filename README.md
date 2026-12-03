@@ -40,19 +40,26 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
    - **This PC:** click *Install offline voice engine* once. It downloads [uv](https://github.com/astral-sh/uv), Python 3.11, PyTorch (the CUDA build when an NVIDIA GPU is found) and Chatterbox into the app's data folder: about 3 GB with a GPU or 1 GB without, plus the ~2 GB model on first use. After that it is offline and unlimited. Without an NVIDIA GPU, pick the **Turbo** model.
    - **Cloud GPU:** nothing to install. It uses the public Chatterbox Spaces on Hugging Face's free ZeroGPU (a few minutes per day). Your Hugging Face token from *Generate* is reused for more daily time.
 2. **My voices → New voice:** read the on-screen script for 15–20 s, or import a clip. Confirm it's your voice (or that you have permission). The app grades the sample and tells you what to fix.
-3. **Script:** type a script, paste one, import a `.txt`, or click **From captions**. Pick a delivery style, then click **Generate voice-over**. The file is saved in `Videos\Mabrig Voice-overs` (WAV + MP3) and added to the Music / Voice track at the playhead.
+3. **✍️ Script:** type a script, paste one, import a `.txt`, or click **From captions**. Pick a delivery style, then click **Generate voice-over**. The file is saved in `Videos\Mabrig Voice-overs` (WAV + MP3) and added to the Music / Voice track at the playhead.
 
-The offline engine is `resources/voice-engine/server.py`. It listens on 127.0.0.1 only and needs a random per-session token, so web pages can't use it.
+4. **🎧 Convert recording:** upload any audio or video, record yourself, or use the clip selected on the timeline. You get it back in your cloned voice, with the same words, timing and emotion (Chatterbox VC, speech-to-speech). Long files are split at natural pauses into 8–20 s parts and joined again. For a video, it can also save a copy of the video with the new voice.
+
+The offline engine is `resources/voice-engine/server.py` (`/tts` and `/vc`). It listens on 127.0.0.1 only and needs a random per-session token, so web pages can't use it.
 
 ## Phone app (Mabrig Voice)
 
-`website/voice/` is an installable web app (PWA) for Android and iPhone at **https://vstudio.mabrigkorie.org/voice/**. You record or upload your voice, type a script, and share the voice-over to WhatsApp. Voices stay on the phone (IndexedDB), and speech is generated on the same free Hugging Face Chatterbox Spaces. On Android the website offers the browser's one-tap install. On iPhone it shows the two *Add to Home Screen* steps, because Apple doesn't allow automatic installs.
+`website/voice/` is an installable web app (PWA) for Android and iPhone at **https://vstudio.mabrigkorie.org/voice/**. You record or upload your voice, then either type a script or **upload or record a recording to convert into your voice**, and share the result to WhatsApp. Voices stay on the phone (IndexedDB), and speech is generated on the same free Hugging Face Chatterbox Spaces. On Android the website offers the browser's one-tap install. On iPhone it shows the two *Add to Home Screen* steps, because Apple doesn't allow automatic installs.
 
 The website (`website/download.js`) detects the device:
 - **Windows:** auto-downloads the newest installer from GitHub Releases on the first visit, with a 3-second countdown and Cancel, or whenever the page is opened with `?download`.
 - **Phones:** offers the Voice app install, plus "send the Windows link to my PC".
 
 `engine/voice_text.js` is shared by the desktop and phone apps. After editing it, copy it to `website/voice/voice_text.js`; a test checks that the two copies match.
+
+### Cloud voice converter (Hugging Face Space)
+In cloud mode and on the phone, **Convert recording** uses the Space **`Mabrig/mabrig-voice-convert`** (`https://mabrig-mabrig-voice-convert.hf.space`). Its source is in `cloud/voice-convert-space/` (Gradio 6.8 + Chatterbox VC). It runs on free CPU hardware, because the apps send only ~20 s parts.
+
+To deploy or update it: create a public Gradio Space with that name at huggingface.co/new-space (CPU basic, free), then upload the three files from `cloud/voice-convert-space/`. To use a different Space, set `voiceConvertSpace` in the desktop app's `settings.json`. On the phone, set `localStorage['mv-vcHost']` to that Space's `https://…hf.space` URL.
 
 ## Build it yourself (developers)
 

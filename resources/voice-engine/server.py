@@ -4,6 +4,7 @@ Started by the desktop app (engine/voice_local.js). Listens on 127.0.0.1 only an
 requires the X-Mabrig-Token header (random per session) so web pages can't call it.
 
   POST /tts   {text, ref_path, engine, language, exaggeration, cfg_weight, temperature, seed} -> audio/wav
+  POST /vc    {source_path, ref_path} -> audio/wav   (speech-to-speech, up to 60 s per call)
   POST /load  {engine}  preload a model
   GET  /health
 """
@@ -87,6 +88,30 @@ def tts(body: TTSBody) -> Response:
         )
     except Exception as exc:
         log.exception("Synthesis failed")
+        raise HTTPException(500, f"{type(exc).__name__}: {exc}") from exc
+    buf = io.BytesIO()
+    sf.write(buf, audio, SAMPLE_RATE, format="WAV", subtype="PCM_16")
+    return Response(buf.getvalue(), media_type="audio/wav")
+
+
+class VCBody(BaseModel):
+    source_path: str
+    ref_path: str
+
+
+@app.post("/vc", dependencies=[Depends(auth)])
+def vc(body: VCBody) -> Response:
+    src, ref = Path(body.source_path), Path(body.ref_path)
+    if not src.is_file():
+        raise HTTPException(400, "Recording to convert not found")
+    if not ref.is_file():
+        raise HTTPException(400, "Reference voice file not found")
+    if sf.info(str(src)).duration > 60:
+        raise HTTPException(400, "Send at most 60 seconds per request")
+    try:
+        audio = manager.convert(src, ref)
+    except Exception as exc:
+        log.exception("Conversion failed")
         raise HTTPException(500, f"{type(exc).__name__}: {exc}") from exc
     buf = io.BytesIO()
     sf.write(buf, audio, SAMPLE_RATE, format="WAV", subtype="PCM_16")
