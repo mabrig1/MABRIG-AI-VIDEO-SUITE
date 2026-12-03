@@ -1,6 +1,6 @@
 # 🔥 Mabrig AI Video Suite
 
-**An offline AI video studio for Windows.** Edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
+**An offline AI video studio for Windows.** Clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
 
 Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
@@ -11,6 +11,7 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 | Area | What it does | Powered by |
 |---|---|---|
 | **🆕 AI Generate (text/image → video)** | Up to 60 s videos from a prompt or a photo, with a scene list for storytelling. Runs on free cloud GPUs: Kaggle, Hugging Face ZeroGPU or Modal ([setup guide](gpu-worker/README.md)) | Wan 2.2 / FastWan 2.2 (Apache-2.0) |
+| **🆕 Voice cloning** | Clone a voice from 10–20 s of audio (record in the app or import a file), then type a script, paste one, or use your captions, and get a voice-over in that voice, placed on the timeline. Music ducks under it automatically. Scripture references are read naturally. 23 languages, plus delivery presets from calm teaching to fiery preaching. Runs **offline on this PC** (one-click install) or on **free Hugging Face GPUs**. Consent check per voice, and every file is watermarked. | Chatterbox by Resemble AI (MIT) |
 | **Timeline editor** | Multi-track timeline (video, text, captions, music), drag to reorder, trim edges, split (S), undo/redo, autosave, `.mabrig` project files | Mabrig engine |
 | **Formats** | 16:9, 9:16, 1:1, 4:5. Smart framing: *blur-fill* (CapCut-style), fit, or crop | FFmpeg |
 | **Cinematic looks** | Epic Cinema, Teal & Orange, Golden Hour, Revival Fire, Noir, Vintage Film, Heavenly Glow, Cool Blue, plus 2.39:1 letterbox and fades | FFmpeg filters |
@@ -30,8 +31,28 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 ## Install on Windows (end users)
 
-1. Run `Mabrig-AI-Video-Suite-Setup-1.1.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.1.0-Portable.exe` (no install needed).
+1. Run `Mabrig-AI-Video-Suite-Setup-1.2.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.2.0-Portable.exe` (no install needed).
 2. Open the app, go to **AI Tools → Setup**, then click **Install** (Whisper engine) and **Get** on the *base* model. Click **Get** on the background-removal model if you want that feature. These are one-time, free downloads.
+
+## Voice cloning (Voice tab)
+
+1. **Where the AI runs:**
+   - **This PC:** click *Install offline voice engine* once. It downloads [uv](https://github.com/astral-sh/uv), Python 3.11, PyTorch (the CUDA build when an NVIDIA GPU is found) and Chatterbox into the app's data folder: about 3 GB with a GPU or 1 GB without, plus the ~2 GB model on first use. After that it is offline and unlimited. Without an NVIDIA GPU, pick the **Turbo** model.
+   - **Cloud GPU:** nothing to install. It uses the public Chatterbox Spaces on Hugging Face's free ZeroGPU (a few minutes per day). Your Hugging Face token from *Generate* is reused for more daily time.
+2. **My voices → New voice:** read the on-screen script for 15–20 s, or import a clip. Confirm it's your voice (or that you have permission). The app grades the sample and tells you what to fix.
+3. **Script:** type a script, paste one, import a `.txt`, or click **From captions**. Pick a delivery style, then click **Generate voice-over**. The file is saved in `Videos\Mabrig Voice-overs` (WAV + MP3) and added to the Music / Voice track at the playhead.
+
+The offline engine is `resources/voice-engine/server.py`. It listens on 127.0.0.1 only and needs a random per-session token, so web pages can't use it.
+
+## Phone app (Mabrig Voice)
+
+`website/voice/` is an installable web app (PWA) for Android and iPhone at **https://vstudio.mabrigkorie.org/voice/**. You record or upload your voice, type a script, and share the voice-over to WhatsApp. Voices stay on the phone (IndexedDB), and speech is generated on the same free Hugging Face Chatterbox Spaces. On Android the website offers the browser's one-tap install. On iPhone it shows the two *Add to Home Screen* steps, because Apple doesn't allow automatic installs.
+
+The website (`website/download.js`) detects the device:
+- **Windows:** auto-downloads the newest installer from GitHub Releases on the first visit, with a 3-second countdown and Cancel, or whenever the page is opened with `?download`.
+- **Phones:** offers the Voice app install, plus "send the Windows link to my PC".
+
+`engine/voice_text.js` is shared by the desktop and phone apps. After editing it, copy it to `website/voice/voice_text.js`; a test checks that the two copies match.
 
 ## Build it yourself (developers)
 
@@ -43,7 +64,7 @@ cd mabrig-ai-video-suite
 npm install
 npm test              # renders real videos with FFmpeg to prove the engine works
 npm run dev           # live-reload development
-npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.1.0.exe
+npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.2.0.exe
 ```
 
 Building from Linux or macOS without Wine? Run `npm run dist:cross`. It makes the portable `.exe` and sets the icon with a pure-JavaScript resource editor.
@@ -62,10 +83,14 @@ engine/     the video/AI engine (plain Node, fully testable without the UI)
   matting.js    background removal (ONNX)
   lossless.js   Quick Cut, merge, extract, compress
   models.js     one-click downloads of Whisper and the matting model
+  voice.js      voice library, reference clean-up, voice-overs (Hugging Face or local engine)
+  voice_local.js  one-click install + lifecycle of the offline Chatterbox engine
+  voice_text.js   script clean-up, scripture reading, chunking (shared with the phone app)
   looks.js      looks, transitions, formats, export presets, text styles
   timeline.js   shared timeline maths
 src/        React UI (Vite)
-resources/  bundled RNNoise model
+resources/  bundled RNNoise model, voice-engine/ (Python Chatterbox server)
+website/    download site (Cloudflare Workers) + voice/ phone app (PWA)
 test/       end-to-end engine tests
 ```
 

@@ -41,11 +41,13 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Mabrig AI Video Suite ${{ inputs.release_tag || github.ref_name }}
           body: |
-            Offline AI video studio for Windows — edit, auto-caption, auto-cut silences, clean voices, remove backgrounds, record and export. No subscriptions.
+            Offline AI video studio for Windows — clone your voice, edit, auto-caption, auto-cut silences, clean voices, remove backgrounds, record and export. No subscriptions.
 
             **Download:** `Mabrig-AI-Video-Suite-Setup-*.exe` (installer) or `Mabrig-AI-Video-Suite-*-Portable.exe` (no install needed).
 
-            After installing, open **AI Tools → Setup** to download the free Whisper and background-removal models.
+            After installing, open **AI Tools → Setup** to download the free Whisper and background-removal models, and the **Voice** tab to clone your voice (offline engine or free cloud GPU).
+
+            📱 Phone app: https://vstudio.mabrigkorie.org/voice/
 
             Stay on fire. Never stop burning. 🔥
           files: release/*.exe

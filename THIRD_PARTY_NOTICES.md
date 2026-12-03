@@ -25,6 +25,16 @@ FFmpeg is run as a separate program; it is not linked into Mabrig. On request, M
 | Whisper ggml models | MIT (OpenAI Whisper) | https://huggingface.co/ggerganov/whisper.cpp |
 | Wan 2.2 TI2V-5B / FastWan 2.2 (run on the user's cloud GPU) | Apache-2.0 | https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers · https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers |
 | Robust Video Matting ONNX model | Distributed in a GPL-3.0 repository | https://github.com/PeterL1n/RobustVideoMatting |
+| Chatterbox TTS (`chatterbox-tts` + model weights, voice cloning) | MIT, © Resemble AI. Output carries Resemble's Perth watermark (MIT) | https://github.com/resemble-ai/chatterbox · https://huggingface.co/ResembleAI/chatterbox |
+| uv (installs Python for the offline voice engine) | MIT or Apache-2.0 | https://github.com/astral-sh/uv |
+| Python 3.11 (python-build-standalone) | PSF License | https://github.com/astral-sh/python-build-standalone |
+| PyTorch / torchaudio | BSD-3-Clause | https://github.com/pytorch/pytorch |
+| FastAPI, Uvicorn, SoundFile, librosa (voice engine) | MIT / BSD-3-Clause / BSD-3-Clause / ISC | PyPI |
+
+## Cloud services the user can choose
+| Service | Used for |
+|---|---|
+| Hugging Face Spaces `ResembleAI/Chatterbox`, `ResembleAI/Chatterbox-Multilingual-TTS` (ZeroGPU) | Voice cloning without installing anything (desktop **Voice** tab in cloud mode, and the Mabrig Voice phone app). Runs on the user's own free Hugging Face GPU allowance. |
 
 ## Inspiration (no code copied)
 Features were designed after studying FreeCut (MIT), OpenCut (MIT), Shotcut, OBS Studio, LosslessCut, auto-editor and Blender. No source code from GPL projects is included.

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mabrig Voice — clone your voice on your phone</title>
+<meta name="description" content="Clone your voice from 15 seconds of audio, then turn any script into a voice-over in your own voice. Free, on your phone." />
+<meta name="theme-color" content="#0c0a09" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Mabrig Voice" />
+<link rel="manifest" href="/voice/manifest.webmanifest" />
+<link rel="icon" href="/voice/icon-192.png" />
+<link rel="apple-touch-icon" href="/voice/apple-touch-icon.png" />
+<style>
+  :root { --bg:#0c0a09; --bg2:#151210; --bg3:#1f1a17; --bg4:#2a2420; --line:#2f2824; --text:#f5efe9; --muted:#a59a91;
+          --fire:#f97316; --fire2:#fb923c; --gold:#fbbf24; --ok:#22c55e; --red:#ef4444; color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; max-width: 640px; margin: auto; }
+  header img { width: 36px; height: 36px; border-radius: 9px; }
+  header h1 { font-size: 17px; margin: 0; } header .tag { color: var(--gold); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; }
+  header .sp { flex: 1; }
+  #installBtn { display: none; }
+  main { max-width: 640px; margin: 0 auto; padding: 6px 14px 20px; }
+  section { display: none; } section.on { display: block; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 10px 0; }
+  h2 { font-size: 16px; margin: 4px 0 8px; } h3 { font-size: 12px; margin: 14px 0 6px; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; }
+  p { margin: 6px 0; } .muted { color: var(--muted); font-size: 13px; } .small { font-size: 12px; }
+  button, .btn { font: inherit; font-weight: 600; color: var(--text); background: var(--bg4); border: 1px solid var(--line); border-radius: 11px;
+    padding: 11px 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; }
+  button:disabled { opacity: .45; }
+  .primary { background: linear-gradient(135deg, var(--fire), #ea580c); border-color: #c2410c; color: #fff; }
+  .rec { background: #c62828; border-color: transparent; color: #fff; }
+  .wide { width: 100%; }
+  .link { background: none; border: none; color: var(--fire2); padding: 4px; font-weight: 500; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .row > .grow { flex: 1; }
+  input[type=text], input[type=password], select, textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+  textarea { min-height: 170px; resize: vertical; line-height: 1.55; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #f9731655; border-color: var(--fire); }
+  label.f { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; margin: 8px 0; }
+  .check input { width: 20px; height: 20px; accent-color: var(--fire); flex: 0 0 auto; margin: 1px 0 0; }
+  .seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 3px; gap: 3px; margin: 8px 0; }
+  .seg button { flex: 1; background: transparent; border-color: transparent; padding: 9px; color: var(--muted); }
+  .seg button.on { background: var(--bg3); border-color: var(--fire); color: var(--fire2); }
+  .script { background: var(--bg); border-left: 3px solid var(--gold); border-radius: 8px; padding: 11px 13px; font-size: 16px; line-height: 1.7; }
+  .meter { flex: 1; height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-width: 80px; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), var(--gold), var(--fire)); transition: width .06s; }
+  .timer { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; min-width: 54px; }
+  audio { width: 100%; height: 42px; margin: 8px 0 2px; }
+  .voice { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .voice.on { border-color: var(--fire); background: #f9731610; }
+  .voice .name { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+  .badge.good { color: var(--ok); } .badge.mid { color: var(--gold); } .badge.low { color: var(--red); }
+  .warn { color: var(--gold); font-size: 12.5px; margin: 4px 0 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chips button { padding: 7px 11px; font-size: 13px; border-radius: 999px; font-weight: 500; }
+  .chips button.on { border-color: var(--fire); color: var(--fire2); }
+  .slider { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 6px; }
+  .slider label { font-size: 13px; color: var(--muted); } .slider b { color: var(--gold); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .slider input { grid-column: 1 / 3; width: 100%; accent-color: var(--fire); }
+  .progress { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 10px 0 6px; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--fire)); transition: width .4s; }
+  .err { background: #2a1212; border: 1px solid #5a2323; color: #ffb4b4; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; margin-top: 10px; display: none; }
+  .out { border-top: 1px solid var(--line); padding: 12px 0; } .out:first-child { border-top: 0; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: #120f0dee; backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+  nav.tabs button { flex: 1; flex-direction: column; gap: 1px; background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 600; padding: 6px; }
+  nav.tabs button span { font-size: 21px; line-height: 1.1; } nav.tabs button.on { color: var(--fire2); }
+  .sheet { position: fixed; inset: auto 0 0 0; z-index: 10; background: var(--bg2); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px #000a; max-width: 640px; margin: auto; display: none; }
+  .sheet.on { display: block; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); background: #14532d; border: 1px solid #166534;
+    color: #dcfce7; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 20; max-width: 90vw; display: none; }
+  footer { text-align: center; color: #6d5f53; font-size: 12px; padding: 10px 16px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/voice/icon-192.png" alt="" />
+  <div><h1>Mabrig Voice</h1><div class="tag">Stay on fire · Never stop burning</div></div>
+  <div class="sp"></div>
+  <button id="installBtn" class="primary">⬇ Install</button>
+</header>
+
+<main>
+  <!-- ===================== SPEAK ===================== -->
+  <section id="speak">
+    <div class="card" id="noVoice">
+      <h2>Welcome 👋</h2>
+      <p class="muted">First, clone your voice: 15 seconds of reading aloud. Then type any script and hear it in your own voice.</p>
+      <button class="primary wide" data-go="voices">🎙 Clone my voice</button>
+    </div>
+    <div class="card" id="speakCard">
+      <label class="f">Voice</label>
+      <select id="voiceSel"></select>
+      <div class="row" style="margin-top:10px">
+        <label class="f grow" style="margin:0">Script</label>
+        <label class="btn link" style="padding:4px">📄 Import .txt<input id="txtFile" type="file" accept=".txt,.md,text/plain" class="hidden" /></label>
+      </div>
+      <textarea id="text" placeholder="Paste a sermon, devotional, WhatsApp status script, or ad. Scripture like John 3:16 is read as “John chapter 3, verse 16”."></textarea>
+      <div class="muted small" id="stats">0 characters</div>
+      <label class="f">Language</label>
+      <select id="lang"></select>
+      <h3>Delivery style</h3>
+      <div class="chips" id="presets"></div>
+      <details style="margin-top:8px">
+        <summary class="muted">Fine-tune</summary>
+        <div class="slider"><label>Expressiveness</label><b id="exV"></b><input id="ex" type="range" min="0.25" max="1.5" step="0.05" /></div>
+        <div class="slider"><label>Pace (lower = slower)</label><b id="cfgV"></b><input id="cfg" type="range" min="0.2" max="1" step="0.05" /></div>
+        <div class="slider"><label>Variation (lower = steadier)</label><b id="tempV"></b><input id="temp" type="range" min="0.3" max="1.3" step="0.05" /></div>
+        <div class="slider"><label>Pause between sentences</label><b id="pauseV"></b><input id="pause" type="range" min="0" max="1200" step="50" /></div>
+        <label class="check"><input type="checkbox" id="scripture" checked /> Read scripture references naturally</label>
+      </details>
+      <div class="row" style="margin-top:14px">
+        <button id="testBtn">▶ Test</button>
+        <button id="genBtn" class="primary grow">🔥 Make voice-over</button>
+      </div>
+      <div id="job" class="hidden">
+        <div class="progress"><i id="bar"></i></div>
+        <div class="row"><div class="muted small grow" id="jobMsg"></div><button class="link" id="cancelBtn">Cancel</button></div>
+      </div>
+      <div class="err" id="genErr"></div>
+      <div id="result"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">☁️ Free cloud GPU</h3>
+      <p class="muted small">Voices are made on Hugging Face's free GPUs with Resemble AI's open-source Chatterbox model (a few minutes per day). Adding a free Hugging Face token gives you more daily time.</p>
+      <div class="row"><input id="hfToken" type="password" class="grow" placeholder="hf_… (optional)" style="flex:1;width:auto" /><button id="saveToken">Save</button></div>
+      <p class="muted small" id="tokenState"></p>
+      <p class="muted small">Need long audiobooks or unlimited use? The <a href="/" style="color:var(--fire2)">Mabrig AI Video Suite for Windows</a> runs the same voices offline on your PC.</p>
+    </div>
+  </section>
+
+  <!-- ===================== VOICES ===================== -->
+  <section id="voices">
+    <div class="card">
+      <h2>Clone a voice</h2>
+      <p class="muted small">Read the script aloud for 15–20 seconds in a quiet room, phone a hand-span from your mouth. Speak in the style you want copied.</p>
+      <div class="seg" id="srcSeg"><button data-src="rec" class="on">🎙 Record</button><button data-src="file">📁 Upload</button></div>
+      <div id="recBox">
+        <select id="scriptSel" style="margin:4px 0 8px">
+          <option value="narration">Script: book narration</option>
+          <option value="teaching">Script: teaching</option>
+          <option value="preaching">Script: Psalm 23 (KJV)</option>
+        </select>
+        <div class="script" id="scriptText"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="rec" id="recBtn">● Record</button>
+          <span class="timer" id="recTime">0:00</span>
+          <div class="meter"><i id="level"></i></div>
+        </div>
+        <p class="muted small" id="recHint"></p>
+      </div>
+      <div id="fileBox" class="hidden">
+        <input type="file" id="upFile" accept="audio/*,video/*,.m4a,.opus,.ogg,.wav,.mp3,.mp4" />
+        <p class="muted small">A voice note or a clip of you speaking alone (no background music).</p>
+      </div>
+      <audio id="preview" controls class="hidden"></audio>
+      <label class="f">Voice name</label>
+      <input type="text" id="vName" maxlength="60" placeholder="e.g. My teaching voice" />
+      <label class="check"><input type="radio" name="owner" value="self" checked /> This is my own voice.</label>
+      <label class="check"><input type="radio" name="owner" value="permission" /> Someone else's voice, and they gave me permission.</label>
+      <label class="check"><input type="checkbox" id="consent" /> I confirm this, and I won't use the voice to deceive anyone.</label>
+      <button class="primary wide" id="createBtn" style="margin-top:8px">Create voice</button>
+      <div class="err" id="vErr"></div>
+    </div>
+    <div class="card"><h2>My voices</h2><div id="voiceList"><p class="muted">None yet.</p></div></div>
+  </section>
+
+  <!-- ===================== LIBRARY ===================== -->
+  <section id="library">
+    <div class="card"><h2>My voice-overs</h2><div id="outList"><p class="muted">Nothing yet.</p></div></div>
+    <p class="muted small" style="text-align:center">Saved on this phone only. Use Share to send to WhatsApp, or Download to keep a copy.</p>
+  </section>
+</main>
+<footer>Clone only your own voice or one you have permission to use. Chatterbox adds an inaudible watermark to every file.<br />© 2026 Mabrig Korie Ministries</footer>
+
+<nav class="tabs">
+  <button data-tab="speak" class="on"><span>🔥</span>Speak</button>
+  <button data-tab="voices"><span>🎙</span>Voices</button>
+  <button data-tab="library"><span>📚</span>Library</button>
+</nav>
+
+<div class="sheet" id="iosSheet">
+  <h2>Install Mabrig Voice</h2>
+  <p>1. Tap the <b>Share</b> button <span style="font-size:20px">⎋</span> at the bottom of Safari.</p>
+  <p>2. Scroll and tap <b>Add to Home Screen</b>.</p>
+  <p>3. Tap <b>Add</b>. Mabrig Voice opens like a normal app.</p>
+  <button class="primary wide" id="iosClose">Got it</button>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="/voice/app.js"></script>
+</body>
+</html>
