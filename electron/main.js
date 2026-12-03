@@ -131,6 +131,7 @@ function registerIpc() {
   handle('job:render', (id, project, out, o = {}) => runJob(id, (j) => E.renderProject(project, out, { ...o, ...j })));
   handle('job:preview', (id, project) => runJob(id, (j) => E.renderPreview(project, j)));
   handle('job:transcribe', (id, file, o = {}) => runJob(id, (j) => E.transcribe(file, { ...o, whisperPath: settings.whisperPath, ...j })));
+  handle('job:transcribeWords', (id, file, o = {}) => runJob(id, (j) => E.transcribeWords(file, { ...o, whisperPath: settings.whisperPath, ...j })));
   handle('job:enhance', (id, input, out, o = {}) => runJob(id, (j) => E.enhanceFile(input, out, { ...o, ...j })));
   handle('job:removebg', (id, input, out, o = {}) => runJob(id, (j) => E.removeBackground(input, out, { ...o, ...j })));
   handle('job:lossless', (id, file, segs, o = {}) => runJob(id, (j) => E.losslessExport(file, segs, { ...o, ...j })));
@@ -206,6 +207,7 @@ function registerIpc() {
 
   handle('subs:writeSrt', (file, cues) => { fs.writeFileSync(file, E.toSrt(cues), 'utf8'); return file; });
   handle('subs:readSrt', (file) => E.parseSrt(fs.readFileSync(file, 'utf8')));
+  handle('scriptlock:saveFixes', (file, data) => { fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8'); return file; });
 
   handle('project:save', (file, project) => { fs.writeFileSync(file, JSON.stringify(project, null, 2), 'utf8'); return file; });
   handle('project:load', (file) => JSON.parse(fs.readFileSync(file, 'utf8')));

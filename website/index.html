@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mabrig AI Video Suite — AI video editor & voice cloning, no subscription</title>
-<meta name="description" content="Clone your voice, edit, auto-caption, auto-cut silences, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. Free AI that runs on your PC. No subscription." />
+<meta name="description" content="Preach without memorising: Script Lock checks your take against your script. Clone your voice, edit, auto-caption, auto-cut silences, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. Free AI that runs on your PC. No subscription." />
 <meta property="og:title" content="Mabrig AI Video Suite" />
 <meta property="og:description" content="Offline AI video editor for Windows. No subscriptions." />
 <meta property="og:image" content="/screenshot.jpg" />
@@ -58,7 +58,15 @@
   .phone .bubble { background:var(--bg3); border-radius:12px; padding:10px; font-size:12px; color:var(--muted); margin:12px 0; }
   .phone .wave { height:34px; border-radius:8px; background:repeating-linear-gradient(90deg,var(--fire) 0 3px,transparent 3px 7px); mask:linear-gradient(90deg,#000 0 100%); opacity:.85; }
   .phone .go { margin-top:12px; text-align:center; background:linear-gradient(135deg,var(--fire),#ea580c); border-radius:10px; padding:9px; font-size:13px; font-weight:700; }
-  @media (max-width:760px) { .voiceband { grid-template-columns:1fr; padding:22px; } .phone { display:none; } }
+  .slmock { justify-self:center; width:100%; max-width:340px; background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 30px 60px rgba(0,0,0,.5); font-size:13px; }
+  .slmock .top { display:flex; align-items:baseline; gap:10px; margin-bottom:10px; } .slmock .pct { font-size:30px; font-weight:800; color:var(--fire); line-height:1; }
+  .slmock .txt { font-family:Georgia,'Times New Roman',serif; font-size:15px; line-height:2; }
+  .slmock .bad { background:#4a1414; color:#fca5a5; font-weight:700; border-radius:3px; padding:0 2px; }
+  .slmock .miss { background:#45330b; color:var(--gold); font-weight:700; border-radius:3px; padding:0 2px; text-decoration:underline dashed; }
+  .slmock .was, .slmock .cut { font-family:'Segoe UI',system-ui,sans-serif; font-size:11px; color:var(--muted); text-decoration:line-through; }
+  .slmock .cut { background:var(--bg3); border-radius:5px; padding:1px 6px; }
+  .slmock .go { margin-top:12px; text-align:center; background:linear-gradient(135deg,var(--fire),#ea580c); border-radius:10px; padding:9px; font-size:13px; font-weight:700; }
+  @media (max-width:760px) { .voiceband { grid-template-columns:1fr; padding:22px; } .phone, .slmock { display:none; } }
   .sheet { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--bg2); border-top:1px solid var(--line); border-radius:18px 18px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow:0 -20px 60px rgba(0,0,0,.7); display:none; }
   .sheet.on { display:block; } .sheet .in { max-width:560px; margin:auto; } .sheet h3 { margin:0 0 6px; font-size:19px; } .sheet p { color:var(--muted); margin:6px 0; }
   .sheet .row { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; } .sheet .row > * { flex:1; justify-content:center; }
@@ -98,6 +106,7 @@
       <h2>Everything a content creator needs</h2>
       <p class="sub">Built for ministries, churches and creators who publish every week.</p>
       <div class="grid">
+        <div class="card"><div class="i">🔒</div><h3>Script Lock <small style="color:var(--gold)">NEW</small></h3><p>Preach with fire and stop memorising. Paste your script, and Script Lock finds every wrong, skipped and stumbled word in your take, cuts the stumbles and makes captions from your exact words.</p></div>
         <div class="card"><div class="i">✨</div><h3>AI video generation <small style="color:var(--gold)">NEW</small></h3><p>Turn a prompt or a photo into up to 60 seconds of video with Wan 2.2. It runs on free cloud GPUs: Kaggle, Hugging Face or Modal.</p></div>
         <div class="card"><div class="i">🎙</div><h3>Voice cloning <small style="color:var(--gold)">NEW</small></h3><p>Clone your voice from 15 seconds of audio, then type any script to get a voice-over in your own voice. Bible references are read naturally. Runs offline on your PC, or free on your phone.</p></div>
         <div class="card"><div class="i">🎬</div><h3>Timeline editor</h3><p>Drag-and-drop editing with video, text, captions and music tracks. Trim, split, undo and autosave.</p></div>
@@ -109,6 +118,33 @@
         <div class="card"><div class="i">🎵</div><h3>Smart music</h3><p>Background music lowers itself automatically whenever someone speaks.</p></div>
         <div class="card"><div class="i">⏺</div><h3>Screen recorder</h3><p>Record your screen or a window with a webcam bubble, mic and system sound.</p></div>
         <div class="card"><div class="i">⚡</div><h3>Quick Cut</h3><p>Trim long videos instantly with no quality loss. Compress for WhatsApp or extract the MP3.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="script-lock">
+    <div class="wrap">
+      <div class="voiceband">
+        <div>
+          <div class="new">NEW IN v1.3 · SCRIPT LOCK</div>
+          <h2>Preach with fire. The script keeps the words exact.</h2>
+          <p class="sub" style="margin-bottom:0">Memorising scripts slows creators down. Now you can record with full energy, mistakes and all, then paste the words you meant to say. Script Lock does the rest.</p>
+          <ul>
+            <li><b>Finds every slip:</b> each wrong word, skipped word, "um", restart and half-said word, marked on your script with its exact time. Click one to hear it.</li>
+            <li><b>Cuts the stumbles</b> straight off your timeline in one click, so your restarts disappear. Undo any time.</li>
+            <li><b>Captions from your script:</b> perfectly spelled captions using your exact words, timed to your delivery.</li>
+            <li>Keeps your ad-libs. "Amen" and "Hallelujah" aren't counted as mistakes. "John 3:16" matches "John three sixteen".</li>
+            <li>Runs offline on your PC with Whisper. <b>Coming next:</b> wrong words regenerated in your cloned voice, with lip-sync.</li>
+          </ul>
+          <div class="cta" style="justify-content:flex-start">
+            <a class="btn primary" href="#top" onclick="document.getElementById('dlWin').scrollIntoView({behavior:'smooth',block:'center'});return false;">💻 Get the Windows suite</a>
+          </div>
+        </div>
+        <div class="slmock" aria-hidden="true">
+          <div class="top"><span class="pct">94%</span><span style="color:var(--muted)">of your script said right</span></div>
+          <div class="txt"><span class="cut">the Lord is um</span> The Lord is my shepherd; I <span class="was">will</span> <span class="bad">shall</span> not want. He maketh me <span class="miss">to</span> lie down in green pastures.</div>
+          <div class="go">✂ Cut stumbles · 💬 Captions from script</div>
+        </div>
       </div>
     </div>
   </section>

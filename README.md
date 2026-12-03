@@ -1,6 +1,6 @@
 # 🔥 Mabrig AI Video Suite
 
-**An offline AI video studio for Windows.** Clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
+**An offline AI video studio for Windows.** Preach without memorising (Script Lock), clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
 
 Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
@@ -10,6 +10,7 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 | Area | What it does | Powered by |
 |---|---|---|
+| **🆕 Script Lock** | Record with energy, mistakes and all, then paste the script you meant to say. Script Lock compares your take with the script word by word and marks every wrong, skipped and extra word, filler and restart with its time. It cuts the stumbles off the timeline in one click and makes captions from your *exact* script, timed to your delivery. It also saves a fix list for the coming voice + lip-sync regeneration step. Keeps ad-libs ("Amen"). Scripture references match as digits or words. Offline. | whisper.cpp word timestamps + Mabrig diff engine |
 | **🆕 AI Generate (text/image → video)** | Up to 60 s videos from a prompt or a photo, with a scene list for storytelling. Runs on free cloud GPUs: Kaggle, Hugging Face ZeroGPU or Modal ([setup guide](gpu-worker/README.md)) | Wan 2.2 / FastWan 2.2 (Apache-2.0) |
 | **🆕 Voice cloning** | Clone a voice from 10–20 s of audio (record in the app or import a file), then type a script, paste one, or use your captions, and get a voice-over in that voice, placed on the timeline. Music ducks under it automatically. Scripture references are read naturally. 23 languages, plus delivery presets from calm teaching to fiery preaching. Runs **offline on this PC** (one-click install) or on **free Hugging Face GPUs**. Consent check per voice, and every file is watermarked. | Chatterbox by Resemble AI (MIT) |
 | **Timeline editor** | Multi-track timeline (video, text, captions, music), drag to reorder, trim edges, split (S), undo/redo, autosave, `.mabrig` project files | Mabrig engine |
@@ -31,8 +32,18 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 ## Install on Windows (end users)
 
-1. Run `Mabrig-AI-Video-Suite-Setup-1.2.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.2.0-Portable.exe` (no install needed).
+1. Run `Mabrig-AI-Video-Suite-Setup-1.3.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.3.0-Portable.exe` (no install needed).
 2. Open the app, go to **AI Tools → Setup**, then click **Install** (Whisper engine) and **Get** on the *base* model. Click **Get** on the background-removal model if you want that feature. These are one-time, free downloads.
+
+## Script Lock (Script Lock tab)
+
+1. Import your recording and put it on the timeline. Preach it with energy: mistakes are fine.
+2. Open **Script Lock**, pick the take, paste (or import) the correct script, then click **Check my delivery**. Use the *Small* or *Medium* Whisper model for best results (get them in **AI Tools → Setup**).
+3. Review: wrong words are red, skipped words amber, and stumbles struck through. Click any mistake to play it. Choose **Cut**, **Regenerate**, **Insert** or **Leave** for each one.
+4. Click **Cut stumbles from timeline** to remove fillers, restarts and extras (Ctrl+Z to undo). Then click **Captions from script** for captions with your exact words.
+5. **Fix list** saves every fix with its times (`.fixes.json`) for the voice + lip-sync regeneration step.
+
+Engine: `engine/scriptlock.js` (pure JS: alignment, cut ranges, timeline mapping, script captions) and `transcribeWords()` in `engine/subtitles.js`.
 
 ## Voice cloning (Voice tab)
 
@@ -64,7 +75,7 @@ cd mabrig-ai-video-suite
 npm install
 npm test              # renders real videos with FFmpeg to prove the engine works
 npm run dev           # live-reload development
-npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.2.0.exe
+npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.3.0.exe
 ```
 
 Building from Linux or macOS without Wine? Run `npm run dist:cross`. It makes the portable `.exe` and sets the icon with a pure-JavaScript resource editor.
@@ -79,7 +90,8 @@ engine/     the video/AI engine (plain Node, fully testable without the UI)
   render.js     timeline → FFmpeg filtergraph (transitions, looks, text, captions, music ducking, logo)
   autoedit.js   silence detection → speech segments
   enhance.js    RNNoise voice chain
-  subtitles.js  whisper.cpp transcription, SRT/ASS
+  subtitles.js  whisper.cpp transcription (cues and word-by-word), SRT/ASS
+  scriptlock.js Script Lock: script vs. take alignment, cut ranges, script-exact captions
   matting.js    background removal (ONNX)
   lossless.js   Quick Cut, merge, extract, compress
   models.js     one-click downloads of Whisper and the matting model

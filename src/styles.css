@@ -175,3 +175,34 @@ p.warn { color: var(--gold); margin: 3px 0; }
 label.check { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; margin: 6px 0; cursor: pointer; }
 label.check input { margin-top: 2px; accent-color: var(--fire); width: auto; flex: 0 0 auto; }
 .voiceresult { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+
+/* ---------- Script Lock ---------- */
+.sl .phead h2 { display: flex; align-items: center; gap: 6px; }
+.sl-views { margin-bottom: 8px; }
+.sl-script { min-height: 180px; line-height: 1.55; font-size: 13px; }
+.sl-warn { color: var(--gold); }
+.sl-score { display: flex; gap: 12px; align-items: center; }
+.sl-big { font-size: 34px; font-weight: 800; line-height: 1; color: var(--fire2); letter-spacing: -.02em; }
+.sl-big small { font-size: 14px; color: var(--muted); }
+.sl-filters { margin: 10px 0 4px; }
+.sl-issues { max-height: 280px; overflow-y: auto; border-top: 1px solid var(--line); }
+.sl-issue { display: grid; grid-template-columns: 44px 1fr; gap: 4px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.sl-issue > button { align-self: start; font-variant-numeric: tabular-nums; }
+.sl-what { line-height: 1.5; overflow-wrap: anywhere; }
+.sl-what s { color: var(--muted); }
+.sl-badge { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 5px; padding: 0 6px; margin-right: 6px; background: var(--bg4); }
+.sl-badge.t-wrong { background: #4a1414; color: #fca5a5; } .sl-badge.t-missing { background: #45330b; color: var(--gold); }
+.sl-badge.t-adlib { background: #4a2510; color: var(--fire2); }
+.sl-acts { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.sl-acts button { padding: 2px 8px; font-size: 11px; border-radius: 999px; }
+.sl-acts button.on { background: var(--fire); border-color: var(--fire); color: #fff; }
+.sl-marked { font-family: Georgia, 'Times New Roman', serif; font-size: 14px; line-height: 1.9; max-height: 360px; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.sl-w { cursor: pointer; border-radius: 3px; padding: 0 1px; margin-right: 4px; }
+.sl-w:hover { background: var(--bg4); }
+.sl-w.now { background: var(--fire); color: #fff; }
+.sl-w.bad { background: #4a1414; color: #fca5a5; font-weight: 700; }
+.sl-w.miss { background: #45330b; color: var(--gold); font-weight: 700; text-decoration: underline dashed; }
+.sl-was { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; color: var(--muted); text-decoration: line-through; margin-right: 4px; cursor: pointer; }
+.sl-chip { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; border-radius: 5px; padding: 1px 6px; margin-right: 4px; cursor: pointer; white-space: nowrap; }
+.sl-chip.cut { background: var(--bg4); color: var(--muted); text-decoration: line-through; }
+.sl-chip.keep { background: #4a2510; color: var(--fire2); }

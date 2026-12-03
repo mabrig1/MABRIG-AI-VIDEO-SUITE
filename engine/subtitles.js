@@ -157,3 +157,28 @@ export function cuesToTimeline(cues, clip, clipStart) {
     .map((c) => ({ ...c, start: clipStart + (c.start) / sp, end: clipStart + (c.end) / sp }))
     .filter((c) => c.end > c.start);
 }
+
+// A prompt full of "um"s nudges Whisper to write down fillers, repeats and restarts
+// instead of quietly tidying them up, which Script Lock needs to see.
+export const VERBATIM_PROMPT = "Umm, let me think like, hmm... Okay, here's what I'm, like, thinking.";
+
+/**
+ * Word-by-word transcript for Script Lock: [{ text, start, end }] in source-file seconds.
+ * Uses whisper.cpp's one-word-per-segment mode (-ml 1 -sow).
+ * @param {object} o  { model, language, verbatim:true, in, out, whisperPath, onProgress, signal }
+ */
+export async function transcribeWords(file, o = {}) {
+  const cues = await transcribe(file, { ...o, translate: false, maxLen: 1, prompt: o.verbatim === false ? o.prompt : VERBATIM_PROMPT });
+  const off = o.in || 0;
+  const words = [];
+  for (const c of cues) {
+    const parts = c.text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+    const step = (c.end - c.start) / Math.max(1, parts.length);
+    parts.forEach((w, k) => words.push({
+      text: w,
+      start: Math.round((off + c.start + k * step) * 1000) / 1000,
+      end: Math.round((off + c.start + (k + 1) * step) * 1000) / 1000,
+    }));
+  }
+  return words;
+}
