@@ -4,6 +4,14 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Publish a GitHub Release with this tag (e.g. v1.0.0). Leave empty to only build.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   windows:
@@ -25,8 +33,19 @@ jobs:
         with:
           name: Mabrig-AI-Video-Suite-Windows
           path: release/*.exe
-      - name: Attach to GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Mabrig AI Video Suite ${{ inputs.release_tag || github.ref_name }}
+          body: |
+            Offline AI video studio for Windows — edit, auto-caption, auto-cut silences, clean voices, remove backgrounds, record and export. No subscriptions.
+
+            **Download:** `Mabrig-AI-Video-Suite-Setup-*.exe` (installer) or `Mabrig-AI-Video-Suite-*-Portable.exe` (no install needed).
+
+            After installing, open **AI Tools → Setup** to download the free Whisper and background-removal models.
+
+            Stay on fire. Never stop burning. 🔥
           files: release/*.exe
