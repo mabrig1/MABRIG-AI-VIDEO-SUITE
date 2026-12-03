@@ -1,0 +1,11 @@
+MABRIG AI VIDEO SUITE — END USER LICENCE AGREEMENT
+
+Copyright (c) 2026 Mabrig Korie Ministries. All rights reserved.
+
+1. Licence. You are granted a personal, non-transferable licence to install and use Mabrig AI Video Suite on computers you own or control.
+2. Restrictions. You may not resell, sublicense, or redistribute the Mabrig application itself, or remove its notices, except as allowed by the open-source licences of the third-party components listed in THIRD_PARTY_NOTICES.md (which remain under their own licences).
+3. Your content. You keep all rights to the videos you create. You are responsible for having the rights to any media, music or fonts you use.
+4. Offline AI. AI features run on your computer. Optional model downloads come from third-party sources under their own licences.
+5. No warranty. The software is provided "as is", without warranty of any kind. To the extent permitted by law, Mabrig Korie Ministries is not liable for any damages arising from its use.
+
+Stay on fire. Never stop burning.

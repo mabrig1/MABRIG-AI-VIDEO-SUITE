@@ -1,0 +1,112 @@
+{
+  "name": "mabrig-ai-video-suite",
+  "productName": "Mabrig AI Video Suite",
+  "version": "1.0.0",
+  "description": "Mabrig AI Video Suite \u2014 offline AI video studio for Windows. Edit, auto-cut, subtitle, enhance voice, remove backgrounds, record and export without subscriptions.",
+  "author": "Mabrig Korie Ministries",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && cross-env MABRIG_DEV=1 electron .\"",
+    "build": "vite build",
+    "start": "vite build && electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "vite build && electron-builder --win --x64",
+    "dist:portable": "vite build && electron-builder --win portable --x64",
+    "dist:cross": "vite build && electron-builder --win portable --x64 -c.win.signAndEditExecutable=false -c.afterPack=build/afterPack-crossbuild.cjs"
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "onnxruntime-node": "^1.20.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^6.0.5",
+    "wait-on": "^8.0.1",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "org.mabrigkorie.aivideosuite",
+    "productName": "Mabrig AI Video Suite",
+    "copyright": "Copyright \u00a9 2026 Mabrig Korie Ministries",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "engine/**",
+      "package.json",
+      "!node_modules/ffprobe-static/bin/{darwin,linux}/**",
+      "!node_modules/ffprobe-static/bin/win32/ia32/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/{darwin,linux}/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**",
+      "!node_modules/ffmpeg-static/ffmpeg"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "resources"
+      },
+      {
+        "from": "LICENSING.md",
+        "to": "LICENSING.md"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**",
+      "node_modules/ffprobe-static/**",
+      "node_modules/onnxruntime-node/**"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "mabrig",
+        "name": "Mabrig Video Project",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Mabrig-AI-Video-Suite-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Mabrig AI Video Suite",
+      "license": "build/eula.txt"
+    },
+    "portable": {
+      "artifactName": "Mabrig-AI-Video-Suite-${version}-Portable.${ext}"
+    }
+  }
+}
