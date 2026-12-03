@@ -15,7 +15,7 @@ import * as E from '../engine/index.js';
 const require = createRequire(import.meta.url);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mabrig-voice-'));
 const P = (n) => path.join(dir, n);
-let server, base, calls = [], uploads = 0, failAfter = Infinity;
+let server, base, calls = [], vcCalls = [], uploads = 0, failAfter = Infinity;
 
 // speech-like test audio: 0.25 s voiced syllables with short and long pauses
 const speech = (file, seconds) => E.runFFmpeg(['-f', 'lavfi', '-i',
@@ -35,6 +35,16 @@ before(async () => {
   // Fake Chatterbox Space (Gradio REST API)
   server = http.createServer((req, res) => {
     if (req.url === '/gradio_api/upload') { uploads++; req.resume(); req.on('end', () => res.end(JSON.stringify(['/tmp/gradio/ref.wav']))); return; }
+    if (req.method === 'POST' && req.url === '/gradio_api/call/convert') {
+      let b = ''; req.on('data', (d) => (b += d));
+      req.on('end', () => { vcCalls.push(JSON.parse(b).data); res.end(JSON.stringify({ event_id: 'v' + vcCalls.length })); });
+      return;
+    }
+    if (req.method === 'GET' && req.url.startsWith('/gradio_api/call/convert/')) {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      setTimeout(() => res.end(`event: complete\ndata: ${JSON.stringify([{ path: '/tmp/vc.wav', url: `${base}/file/chunk.wav` }])}\n\n`), 10);
+      return;
+    }
     if (req.method === 'POST' && req.url === '/gradio_api/call/generate_tts_audio') {
       let b = ''; req.on('data', (d) => (b += d));
       req.on('end', () => { calls.push(JSON.parse(b).data); res.end(JSON.stringify({ event_id: 'e' + calls.length })); });
@@ -54,6 +64,9 @@ before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
   E.voice.VOICE_SPACES.en.id = base;
   E.voice.VOICE_SPACES.multi.id = base;
+  E.voice.VOICE_SPACES.vc.id = base;
+  await speech(P('sermon.wav'), 47);
+  await E.runFFmpeg(['-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=25:d=12', '-i', P('me.wav'), '-t', '12', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', P('clip.mp4')]);
 });
 after(() => { server?.close(); E.voice.local.stop(); });
 
@@ -155,4 +168,48 @@ test('phone app uses the same text rules as the desktop app', () => {
   const a = fs.readFileSync(new URL('../engine/voice_text.js', import.meta.url), 'utf8');
   const b = fs.readFileSync(new URL('../website/voice/voice_text.js', import.meta.url), 'utf8');
   assert.equal(b, a, 'website/voice/voice_text.js is out of date: copy engine/voice_text.js over it');
+});
+
+test('convert: long recordings are cut at pauses into 8-20 s parts', async () => {
+  const d = (await E.probe(P('sermon.wav'))).duration;
+  const cuts = await E.voice.findCuts(P('sermon.wav'), d);
+  const bounds = [0, ...cuts, d];
+  assert.ok(cuts.length >= 2, `cuts ${cuts}`);
+  for (let i = 1; i < bounds.length; i++) {
+    const len = bounds[i] - bounds[i - 1];
+    assert.ok(len <= 20.01 && (len >= 8 || i === bounds.length - 1), `part ${i} is ${len.toFixed(2)} s`);
+  }
+  // cuts land in the pauses (the test speech pauses between 3.4 s and 4.0 s of every 4 s)
+  assert.ok(cuts.every((c) => (c % 4) > 3.3 || (c % 4) < 0.1), `cuts ${cuts}`);
+});
+
+test('convert (cloud): every part goes to the voice-convert Space with the voice sample; video gets a copy', async () => {
+  const [v] = E.voice.listVoices();
+  vcCalls = []; uploads = 0;
+  const r = await E.voice.convertRecording({ provider: 'hf', voiceId: v.id, source: P('sermon.wav'), title: 'Sunday clip' }, { outDir: P('out') });
+  assert.equal(vcCalls.length, r.parts);
+  assert.ok(r.parts >= 3);
+  assert.equal(uploads, r.parts + 1); // voice sample once + each part
+  assert.deepEqual(vcCalls[0][1], vcCalls[1][1]); // same reference every time
+  assert.equal(r.partial, false);
+  assert.ok(fs.existsSync(r.path) && fs.existsSync(r.mp3));
+  assert.match(path.basename(r.path), /^Sunday clip \(/);
+
+  const rv = await E.voice.convertRecording({ provider: 'hf', voiceId: v.id, source: P('clip.mp4'), replaceVideo: true }, { outDir: P('out') });
+  const out = await E.probe(rv.video);
+  assert.equal(out.type, 'video');
+  assert.equal(out.hasAudio, true);
+  assert.ok(Math.abs(out.duration - 12) < 1);
+  await assert.rejects(E.voice.convertRecording({ provider: 'hf', voiceId: v.id, source: P('slide.png') }, { outDir: P('out') }), /no audio/);
+});
+
+test('convert (this PC): the local engine re-voices each part', { skip: !pyOk && 'Python with fastapi/soundfile not available' }, async () => {
+  process.env.MABRIG_VOICE_PYTHON = process.env.MABRIG_TEST_PYTHON || 'python3';
+  process.env.MVS_ENGINE = 'mock';
+  const [v] = E.voice.listVoices();
+  const r = await E.voice.convertRecording({ provider: 'local', voiceId: v.id, source: P('sermon.wav') }, { outDir: P('out') });
+  assert.equal(r.provider, 'local');
+  assert.equal(r.done, r.parts);
+  assert.ok(Math.abs(r.seconds - 47) < 1.5, `length ${r.seconds}`); // conversion keeps the timing
+  E.voice.local.stop();
 });

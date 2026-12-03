@@ -1,6 +1,6 @@
 // Service worker for vstudio.mabrigkorie.org: makes the Mabrig Voice phone app installable
 // and opens instantly offline. AI calls (Hugging Face) and downloads (GitHub) are never cached.
-const CACHE = 'mabrig-voice-v1';
+const CACHE = 'mabrig-voice-v2';
 const SHELL = [
   '/voice/', '/voice/app.js', '/voice/voice_text.js', '/voice/manifest.webmanifest',
   '/voice/icon-192.png', '/voice/icon-512.png', '/voice/apple-touch-icon.png',

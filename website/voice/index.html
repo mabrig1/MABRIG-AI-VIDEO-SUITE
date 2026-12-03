@@ -99,6 +99,20 @@
     <div class="card" id="speakCard">
       <label class="f">Voice</label>
       <select id="voiceSel"></select>
+      <div class="seg" id="modeSeg"><button data-mode="script" class="on">✍️ Script</button><button data-mode="convert">🎧 Convert recording</button></div>
+      <div id="convertMode" class="hidden">
+        <p class="muted small">Upload any recording (a voice note, a sermon clip, a video) or record one now. You get it back in your cloned voice, with the same words, timing and emotion.</p>
+        <div class="row">
+          <label class="btn grow" style="flex:1">📁 Upload audio / video<input id="cvFile" type="file" accept="audio/*,video/*,.m4a,.opus,.ogg,.wav,.mp3,.mp4,.mov" class="hidden" /></label>
+          <button id="cvRec" class="rec">● Record</button>
+        </div>
+        <div class="row hidden" id="cvRecBar" style="margin-top:8px"><span class="timer" id="cvTime">0:00</span><div class="meter"><i id="cvLevel"></i></div></div>
+        <div id="cvInfo" class="muted small" style="margin-top:8px"></div>
+        <audio id="cvPreview" controls class="hidden"></audio>
+        <button id="cvBtn" class="primary wide" style="margin-top:12px" disabled>🎧 Convert to my voice</button>
+        <p class="muted small">Clear recordings work best: one speaker, no music behind. Long recordings are split at pauses automatically (up to 10 minutes on the phone).</p>
+      </div>
+      <div id="scriptMode">
       <div class="row" style="margin-top:10px">
         <label class="f grow" style="margin:0">Script</label>
         <label class="btn link" style="padding:4px">📄 Import .txt<input id="txtFile" type="file" accept=".txt,.md,text/plain" class="hidden" /></label>
@@ -120,6 +134,7 @@
       <div class="row" style="margin-top:14px">
         <button id="testBtn">▶ Test</button>
         <button id="genBtn" class="primary grow">🔥 Make voice-over</button>
+      </div>
       </div>
       <div id="job" class="hidden">
         <div class="progress"><i id="bar"></i></div>

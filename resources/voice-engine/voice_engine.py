@@ -109,7 +109,7 @@ class EngineManager:
             pass
 
     def ensure(self, kind: str) -> None:
-        if kind not in ENGINES:
+        if kind not in ENGINES and kind != "vc":
             raise ValueError(f"Unknown engine '{kind}'. Choose one of: {', '.join(ENGINES)}")
         with self._lock:
             if self._kind == kind and (self._model is not None or self.mock):
@@ -125,6 +125,10 @@ class EngineManager:
                         from chatterbox.tts import ChatterboxTTS
 
                         self._model = ChatterboxTTS.from_pretrained(device=self.device)
+                    elif kind == "vc":
+                        from chatterbox.vc import ChatterboxVC
+
+                        self._model = ChatterboxVC.from_pretrained(device=self.device)
                     elif kind == "turbo":
                         from chatterbox.tts_turbo import ChatterboxTurboTTS
 
@@ -204,6 +208,18 @@ class EngineManager:
             return audio
 
 
+def _mock_convert(source_path: Path) -> np.ndarray:
+    """Placeholder conversion for test mode: the source, resampled and slightly quieter."""
+    import soundfile as sf
+
+    audio, sr = sf.read(str(source_path), dtype="float32", always_2d=True)
+    audio = audio.mean(axis=1)
+    if sr != SAMPLE_RATE:
+        idx = np.linspace(0, len(audio) - 1, int(len(audio) * SAMPLE_RATE / sr))
+        audio = np.interp(idx, np.arange(len(audio)), audio).astype(np.float32)
+    return (audio * 0.8).astype(np.float32)
+
+
 def _mock_speech(text: str, ref_path: Path, seed: int | None) -> np.ndarray:
     """Speech-like placeholder: syllable-shaped tones whose pitch follows the reference."""
     import soundfile as sf
@@ -231,4 +247,24 @@ def _mock_speech(text: str, ref_path: Path, seed: int | None) -> np.ndarray:
     return np.concatenate(out).astype(np.float32)
 
 
+def _convert(self: EngineManager, source_path: Path, ref_path: Path) -> np.ndarray:
+    """Speech-to-speech: re-voice `source_path` with the voice in `ref_path` (Chatterbox VC)."""
+    with self._lock:
+        self.ensure("vc")
+        if self.mock:
+            return _mock_convert(source_path)
+        import torch
+
+        with torch.inference_mode():
+            wav = self._model.generate(str(source_path), target_voice_path=str(ref_path))
+        audio = wav.squeeze(0).detach().cpu().numpy().astype(np.float32)
+        sr = getattr(self._model, "sr", SAMPLE_RATE)
+        if sr != SAMPLE_RATE:
+            import librosa
+
+            audio = librosa.resample(audio, orig_sr=sr, target_sr=SAMPLE_RATE)
+        return audio
+
+
+EngineManager.convert = _convert
 manager = EngineManager()

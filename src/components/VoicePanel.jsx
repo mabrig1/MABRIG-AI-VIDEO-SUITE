@@ -73,7 +73,10 @@ function QualityBadge({ q }) {
 }
 
 export default function VoicePanel() {
-  const { project, update, time, runJob, toast, importFiles } = useApp();
+  const { project, update, time, runJob, toast, importFiles, sel } = useApp();
+  const [mode, setMode] = useState('script'); // 'script' | 'convert'
+  const [src, setSrc] = useState(null);       // recording to convert: { path, info }
+  const [replaceVideo, setReplaceVideo] = useState(true);
   const [cfg, setCfg] = useState(null);
   const [voices, setVoices] = useState([]);
   const [voiceId, setVoiceId] = useState('');
@@ -127,6 +130,40 @@ export default function VoicePanel() {
       if (r.warning) toast(r.warning, 'error');
       if (!test && o.addToTimeline) await addToTimeline(r);
       else toast(`Voice-over ready (${fmt(r.seconds).slice(0, 5)})`, 'success', { label: 'Show file', fn: () => call('shell:show', r.path) });
+    } catch { /* toasted */ } finally { setBusy(false); }
+  };
+
+  const setSource = async (f, recorded = false) => {
+    try {
+      const info = await call('media:probe', f);
+      if (!info.hasAudio) return toast('That file has no audio to convert.', 'error');
+      setSrc({ path: f, info, recorded });
+    } catch (e) { toast(e.message, 'error'); }
+  };
+  const srcRec = useRecorder(async (wav) => {
+    try { setSource(await call('voice:saveRecording', wav), true); } catch (e) { toast(e.message, 'error'); }
+  });
+  const pickSource = async () => {
+    const [f] = await call('dialog:open', { multi: false, filters: [{ name: 'Audio or video', extensions: ['wav', 'mp3', 'm4a', 'aac', 'ogg', 'opus', 'flac', 'amr', 'mp4', 'mov', 'mkv', 'webm', 'avi'] }] });
+    if (f) setSource(f);
+  };
+  const selectedItem = sel?.kind === 'clip' ? project.clips.find((c) => c.id === sel.id)
+    : sel?.kind === 'music' ? project.music.find((m) => m.id === sel.id) : null;
+
+  const convert = async () => {
+    if (!voiceId) return toast('Create a voice first.');
+    if (!src) return toast('Choose, record or select the recording to convert.');
+    setBusy(true);
+    try {
+      const r = await runJob(`Convert to ${voice?.name || 'my voice'}`, 'job:voiceConvert', {
+        provider, voiceId, source: src.path, title: o.title || (src.recorded ? 'My recording' : ''), replaceVideo: src.info.type === 'video' && replaceVideo,
+      });
+      setResult(r);
+      if (r.warning) toast(r.warning, 'error');
+      if (r.video) await importFiles([r.video]);
+      if (o.addToTimeline) await addToTimeline(r);
+      else toast(`Converted (${fmt(r.seconds).slice(0, 5)})${r.video ? ' — the re-voiced video is in Media' : ''}`, 'success',
+        { label: 'Show file', fn: () => call('shell:show', r.video || r.path) });
     } catch { /* toasted */ } finally { setBusy(false); }
   };
 
@@ -200,7 +237,31 @@ export default function VoicePanel() {
 
       {/* ---------------- script ---------------- */}
       <div className="card">
-        <h4>📝 Script</h4>
+        <div className="seg" style={{ marginTop: 0 }}>
+          <button className={mode === 'script' ? 'on' : ''} onClick={() => setMode('script')}>✍️ Script</button>
+          <button className={mode === 'convert' ? 'on' : ''} onClick={() => setMode('convert')}>🎧 Convert recording</button>
+        </div>
+        {mode === 'convert' ? <>
+          <p className="muted small">Upload any recording (a rough take, a voice note, a sermon clip or a video) and get it back in <b>{voice?.name || 'your cloned voice'}</b>, with the same words, timing and emotion.</p>
+          <div className="row gap">
+            <button className="small" onClick={pickSource}><Icon n="folder" /> Upload audio / video</button>
+            <button className={`small ${srcRec.on ? 'danger' : ''}`} onClick={() => (srcRec.on ? srcRec.stop() : srcRec.start().catch((e) => toast(`Microphone: ${e.message}`, 'error')))}>
+              {srcRec.on ? `■ Stop · ${Math.floor(srcRec.secs)}s` : '● Record'}
+            </button>
+            {selectedItem && <button className="small" onClick={() => setSource(selectedItem.path)} title="Use the clip selected on the timeline"><Icon n="film" /> Selected clip</button>}
+          </div>
+          {srcRec.on && <div className="meter" style={{ margin: '8px 0' }}><i style={{ width: `${srcRec.level * 100}%` }} /></div>}
+          {src && !srcRec.on && <div className="voiceresult">
+            <div className="row gap"><b className="ellip" style={{ flex: 1 }}>{src.recorded ? '🎙 New recording' : baseName(src.path)}</b><span className="muted small">{fmt(src.info.duration).slice(0, 5)} · {src.info.type}</span></div>
+            {src.info.type !== 'video' && <audio controls preload="none" src={mediaUrl(src.path)} />}
+            {src.info.duration > 600 && <p className="warn small">⚠ Long recording: about {Math.ceil(src.info.duration / 20)} parts. {provider === 'hf' ? 'The free cloud converter is slow for long files; “This PC” is faster.' : ''}</p>}
+          </div>}
+          <Field label="Title (file name)"><input value={o.title} onChange={(e) => set('title')(e.target.value)} placeholder="e.g. Sunday clip in my voice" /></Field>
+          {src?.info.type === 'video' && <Check label="Also make a copy of the video with the new voice" checked={replaceVideo} onChange={setReplaceVideo} />}
+          <Check label="Add the new audio to the timeline at the playhead" checked={o.addToTimeline} onChange={set('addToTimeline')} />
+          <button className="primary wide" style={{ justifyContent: 'center' }} disabled={busy || !voice || !src || srcRec.on} onClick={convert}>🎧 Convert to {voice?.name || 'my voice'}</button>
+          <p className="muted small">Tip: the clearer the recording, the better. One speaker, no music behind it. Long files are split at pauses automatically.</p>
+        </> : <>
         <div className="row gap" style={{ marginBottom: 6 }}>
           <button className="small" onClick={fromCaptions} title="Use the captions on your timeline as the script"><Icon n="cc" /> From captions</button>
           <button className="small" onClick={importTxt}><Icon n="folder" /> Import .txt</button>
@@ -237,10 +298,12 @@ export default function VoicePanel() {
           <button disabled={busy || !voice} onClick={() => speak(TEST_TEXT[model === 'multilingual' ? o.language : 'en'] || TEST_TEXT.en, 'Voice test', { test: true })}><Icon n="play" /> Test</button>
           <button className="primary" style={{ flex: 1, justifyContent: 'center' }} disabled={busy || !voice || !o.text.trim()} onClick={() => speak(o.text, o.title)}>🔥 Generate voice-over</button>
         </div>
+        </>}
         {result && <div className="voiceresult">
           <audio controls src={mediaUrl(result.path)} />
           <div className="row gap">
-            <span className="muted small" style={{ flex: 1 }}>{fmt(result.seconds).slice(0, 5)} · {result.voice}{result.partial ? ` · ${result.done}/${result.chunks} parts` : ''}</span>
+            <span className="muted small" style={{ flex: 1 }}>{fmt(result.seconds).slice(0, 5)} · {result.voice}{result.partial ? ` · ${result.done}/${result.chunks || result.parts} parts` : ''}</span>
+            {result.video && <button className="small" onClick={() => call('shell:show', result.video)}><Icon n="film" /> Video</button>}
             <button className="small" onClick={() => addToTimeline(result)}><Icon n="plus" /> Timeline</button>
             <button className="small" onClick={() => call('shell:show', result.mp3 || result.path)}><Icon n="folder" /> File</button>
           </div>

@@ -9,6 +9,8 @@ const SPACES = {
   multi: { host: 'https://resembleai-chatterbox-multilingual-tts.hf.space', build: (d) => [d.text, d.lang, d.ref, d.ex, d.temp, d.seed, d.cfg] },
 };
 const API = 'generate_tts_audio';
+// Speech-to-speech converter (source: cloud/voice-convert-space in the suite repo). Override for a duplicate: localStorage 'mv-vcHost'.
+const VC_HOST = (() => { try { return JSON.parse(localStorage.getItem('mv-vcHost')) || 'https://mabrig-mabrig-voice-convert.hf.space'; } catch { return 'https://mabrig-mabrig-voice-convert.hf.space'; } })();
 const SCRIPTS = {
   narration: 'Every great story begins with a single step of faith. The morning was quiet, and the city had not yet woken up. I sat by the window with my notebook open, thinking about everything that had happened over the past year, the doors that closed, and the ones that opened when I least expected it.',
   teaching: 'Today I want us to look closely at something simple but powerful. Faith is not just a feeling; it is a decision. When you understand that, everything changes. Take a moment, open your notes, and let us walk through this together, one step at a time.',
@@ -129,19 +131,19 @@ function friendly(msg = '') {
   if (/sleeping|paused|building|503|starting/i.test(msg)) return 'The voice server is waking up. Try again in a minute.';
   return msg;
 }
-async function hfUpload(host, token, blob, signal) {
+async function hfUpload(host, token, blob, signal, name = 'reference.wav') {
   const fd = new FormData();
-  fd.append('files', blob, 'reference.wav');
+  fd.append('files', blob, name);
   const r = await fetch(`${host}/gradio_api/upload`, { method: 'POST', headers: hdr(token), body: fd, signal });
   if (!r.ok) throw new Error(`Upload failed (${r.status})`);
   const [path] = await r.json();
-  return { path, orig_name: 'reference.wav', meta: { _type: 'gradio.FileData' } };
+  return { path, orig_name: name, meta: { _type: 'gradio.FileData' } };
 }
-async function hfCall(host, token, data, signal, onBeat) {
-  const r = await fetch(`${host}/gradio_api/call/${API}`, { method: 'POST', signal, headers: hdr(token, { 'Content-Type': 'application/json' }), body: JSON.stringify({ data }) });
+async function hfCall(host, token, data, signal, onBeat, api = API) {
+  const r = await fetch(`${host}/gradio_api/call/${api}`, { method: 'POST', signal, headers: hdr(token, { 'Content-Type': 'application/json' }), body: JSON.stringify({ data }) });
   if (!r.ok) throw new Error(`${r.status} ${await r.text().catch(() => '')}`);
   const { event_id: id } = await r.json();
-  const s = await fetch(`${host}/gradio_api/call/${API}/${id}`, { signal, headers: hdr(token) });
+  const s = await fetch(`${host}/gradio_api/call/${api}/${id}`, { signal, headers: hdr(token) });
   if (!s.ok || !s.body) throw new Error(`${s.status}`);
   const reader = s.body.getReader();
   const dec = new TextDecoder();
@@ -401,6 +403,134 @@ function join(parts, pauseMs) {
   for (let i = 0; i < out.length; i++) out[i] *= g;
   return out;
 }
+
+// ---------- convert a recording into the cloned voice ----------
+let cvAudio = null, cvName = '', cvRec = null;
+$$('#modeSeg button').forEach((b) => (b.onclick = () => {
+  $$('#modeSeg button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#scriptMode').classList.toggle('hidden', b.dataset.mode !== 'script');
+  $('#convertMode').classList.toggle('hidden', b.dataset.mode !== 'convert');
+  showErr($('#genErr'), '');
+}));
+async function setConvertSource(blob, name) {
+  showErr($('#genErr'), '');
+  $('#cvInfo').textContent = 'Reading the recording…';
+  try {
+    const audio = await decodeMono(blob);
+    const secs = audio.length / SR;
+    if (secs < 1) throw new Error('That recording is too short.');
+    if (secs > 600) throw new Error('That recording is over 10 minutes. Trim it, or use the Windows app for long files.');
+    cvAudio = audio; cvName = name;
+    $('#cvInfo').textContent = `${name} · ${fmt(secs)} · about ${Math.ceil(secs / 20)} part${secs > 20 ? 's' : ''}`;
+    $('#cvPreview').src = URL.createObjectURL(blob); $('#cvPreview').classList.remove('hidden');
+    $('#cvBtn').disabled = false;
+  } catch (e) { cvAudio = null; $('#cvBtn').disabled = true; $('#cvInfo').textContent = ''; showErr($('#genErr'), e.message); }
+}
+$('#cvFile').onchange = (e) => { const f = e.target.files[0]; if (f) setConvertSource(f, f.name.replace(/\.[^.]+$/, '')); e.target.value = ''; };
+$('#cvRec').onclick = async () => {
+  if (cvRec) {
+    const { stream, ctx, src, proc, bufs, tick } = cvRec; cvRec = null;
+    clearInterval(tick); proc.disconnect(); src.disconnect(); stream.getTracks().forEach((t) => t.stop());
+    const len = bufs.reduce((n, b) => n + b.length, 0);
+    const pcm = new Float32Array(len); let o = 0; for (const b of bufs) { pcm.set(b, o); o += b.length; }
+    const sr = ctx.sampleRate; ctx.close();
+    $('#cvRec').textContent = '● Record'; $('#cvRecBar').classList.add('hidden');
+    return setConvertSource(encodeWav(pcm, sr), 'My recording');
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const bufs = [];
+    proc.onaudioprocess = (e) => {
+      const d = e.inputBuffer.getChannelData(0);
+      bufs.push(new Float32Array(d));
+      let q = 0; for (let i = 0; i < d.length; i += 8) q += d[i] * d[i];
+      $('#cvLevel').style.width = Math.min(100, Math.sqrt(q / (d.length / 8)) * 400) + '%';
+    };
+    src.connect(proc); proc.connect(ctx.destination);
+    const t0 = Date.now();
+    const tick = setInterval(() => { const t = (Date.now() - t0) / 1000; $('#cvTime').textContent = fmt(t); if (t >= 600) $('#cvRec').click(); }, 200);
+    cvRec = { stream, ctx, src, proc, bufs, tick };
+    $('#cvRec').textContent = '■ Stop'; $('#cvRecBar').classList.remove('hidden');
+  } catch (e) { showErr($('#genErr'), `Couldn't use the microphone: ${e.message}`); }
+};
+
+/** Split at the quietest moment between 8 and 20 s into each part (natural pauses). */
+function splitAtPauses(x) {
+  const frame = Math.round(0.02 * SR), n = Math.floor(x.length / frame);
+  const rms = new Float32Array(n);
+  for (let f = 0; f < n; f++) { let q = 0; for (let i = f * frame; i < (f + 1) * frame; i++) q += x[i] * x[i]; rms[f] = q; }
+  const MIN = 400, MAX = 1000; // frames (8 s, 20 s)
+  const parts = [];
+  let start = 0;
+  while (n - start > MAX) {
+    let best = start + MAX, score = Infinity;
+    for (let f = start + MIN; f <= start + MAX; f++) {
+      let q = 0; for (let k = -6; k < 6; k++) q += rms[f + k] || 0;
+      if (q <= score) { score = q; best = f; }
+    }
+    parts.push(x.subarray(start * frame, best * frame));
+    start = best;
+  }
+  parts.push(x.subarray(start * frame));
+  return parts;
+}
+
+$('#cvBtn').onclick = async () => {
+  const err = $('#genErr'); showErr(err, '');
+  const v = VOICES.find((x) => x.id === $('#voiceSel').value);
+  if (!v) return openTab('voices');
+  if (!cvAudio) return showErr(err, 'Upload or record the recording to convert first.');
+  const token = settings.get('hf', '');
+  const parts = splitAtPauses(cvAudio);
+  controller = new AbortController();
+  const { signal } = controller;
+  $('#cvBtn').disabled = $('#genBtn').disabled = $('#testBtn').disabled = true;
+  $('#job').classList.remove('hidden'); $('#result').innerHTML = '';
+  const prog = (p, msg) => { $('#bar').style.width = `${Math.round(p * 100)}%`; $('#jobMsg').textContent = msg; };
+  const out = [];
+  let warning = null;
+  try {
+    prog(0.02, 'Connecting to the voice converter…');
+    const ref = await hfUpload(VC_HOST, token, v.wav, signal).catch((e) => {
+      throw new Error(/404|Failed to fetch|Load failed|NetworkError/i.test(e.message)
+        ? "The voice converter isn't reachable right now. Check your internet, or try again in a few minutes."
+        : e.message);
+    });
+    for (let i = 0; i < parts.length; i++) {
+      prog(0.03 + i / parts.length * 0.93, `Converting part ${i + 1} of ${parts.length}…`);
+      try {
+        const source = await hfUpload(VC_HOST, token, encodeWav(parts[i]), signal, `part-${i + 1}.wav`);
+        const res = await hfCall(VC_HOST, token, [source, ref], signal,
+          (ev) => ev === 'heartbeat' && prog(0.03 + i / parts.length * 0.93, `Part ${i + 1} of ${parts.length}: the converter is busy or waking up…`), 'convert');
+        out.push({ audio: await hfFetchAudio(VC_HOST, token, Array.isArray(res) ? res[0] : res, signal), paraEnd: false });
+      } catch (e) {
+        if (signal.aborted || !out.length) throw e;
+        warning = `Stopped after part ${out.length} of ${parts.length}: ${friendly(e.message)}`;
+        break;
+      }
+    }
+    prog(0.98, 'Joining…');
+    const audio = join(out, 0);
+    const item = { id: uid(), created: Date.now(), voiceName: v.name, seconds: audio.length / SR, partial: !!warning,
+      title: `${cvName} (${v.name})`.slice(0, 60), blob: encodeWav(audio) };
+    await put('outputs', item);
+    prog(1, 'Done');
+    $('#result').innerHTML = outHtml(item, true);
+    bindOut($('#result'), [item]);
+    $('#result audio')?.play().catch(() => {});
+    if (warning) showErr(err, warning);
+  } catch (e) {
+    showErr(err, signal.aborted ? 'Cancelled.' : friendly(e.message).replace('The voice server returned an error (often: free GPU time used up).', 'The voice converter returned an error. Try a clearer or shorter recording, or try again in a minute.'));
+  } finally {
+    $('#job').classList.add('hidden');
+    $('#cvBtn').disabled = !cvAudio; $('#genBtn').disabled = $('#testBtn').disabled = false;
+    controller = null;
+  }
+};
 
 // ---------- library ----------
 const fileName = (o) => `${o.title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Mabrig voice'}.wav`;

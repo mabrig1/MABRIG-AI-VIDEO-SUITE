@@ -18,6 +18,11 @@ export const VOICE_SPACES = {
     // inputs: text, reference audio, exaggeration, temperature, seed (0 = random), cfg/pace, VAD trim
     build: ({ text, ref, exaggeration, temperature, seed, cfg }) => [text, ref, exaggeration, temperature, seed, cfg, false],
   },
+  // Speech-to-speech (re-voice a recording). Source: cloud/voice-convert-space in this repo.
+  vc: {
+    id: 'Mabrig/mabrig-voice-convert', api: 'convert',
+    build: ({ source, ref }) => [source, ref],
+  },
   multi: {
     id: 'ResembleAI/Chatterbox-Multilingual-TTS', api: 'generate_tts_audio',
     // inputs: text, language, reference audio, exaggeration, temperature, seed, cfg/pace
@@ -196,6 +201,137 @@ export async function speak(req, { outDir, onProgress, signal } = {}) {
 }
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, Number(x)));
+
+// ------------------------------------------------- convert a recording
+const SEG_MIN = 8, SEG_MAX = 20; // seconds per part sent to the model
+
+/** Cut points (seconds) at natural pauses so each part is SEG_MIN..SEG_MAX long. */
+export async function findCuts(file, duration) {
+  const log = await analyze(['-i', file, '-af', 'silencedetect=noise=-35dB:d=0.25', '-f', 'null', '-']);
+  const quiet = [];
+  const re = /silence_start: (-?[\d.]+)[\s\S]*?silence_end: ([\d.]+)/g;
+  for (let m; (m = re.exec(log));) {
+    const a = Math.max(0, +m[1]), b = +m[2];
+    quiet.push({ at: (a + b) / 2, len: b - a });
+  }
+  const cuts = [];
+  let start = 0;
+  while (duration - start > SEG_MAX) {
+    // prefer the longest pause in the window (a sentence break), then the later one
+    const options = quiet.filter((q) => q.at > start + SEG_MIN && q.at <= start + SEG_MAX)
+      .sort((x, y) => y.len - x.len || y.at - x.at);
+    const cut = options.length ? options[0].at : start + SEG_MAX;
+    cuts.push(+cut.toFixed(3));
+    start = cut;
+  }
+  return cuts;
+}
+
+/**
+ * Re-voice a recording (audio or video) in a cloned voice, keeping its words, timing and emotion.
+ * req: { provider:'local'|'hf', voiceId, source, title, replaceVideo, hfToken }
+ * Returns { path (wav), mp3, video (mp4 with the new voice, if requested), seconds, parts, done, partial, warning }
+ */
+export async function convertRecording(req, { outDir, onProgress, signal } = {}) {
+  const v = getVoice(req.voiceId);
+  const provider = req.provider === 'local' ? 'local' : 'hf';
+  const info = await probe(req.source).catch(() => null);
+  if (!info?.hasAudio) throw new Error('That file has no audio to convert.');
+  if (info.duration > 3600) throw new Error('That recording is over an hour long. Split it into shorter parts first.');
+
+  onProgress?.(0.01, 'Preparing the recording…');
+  const full = tmpFile('.wav');
+  await runFFmpeg(['-i', req.source, '-vn', '-ac', '1', '-ar', '24000', '-c:a', 'pcm_s16le', full]);
+  const duration = (await probe(full)).duration;
+  const cuts = await findCuts(full, duration);
+  const bounds = [0, ...cuts, duration];
+  const segs = [];
+  for (let i = 0; i < bounds.length - 1; i++) {
+    const f = tmpFile('.wav');
+    await runFFmpeg(['-ss', String(bounds[i]), '-t', String(bounds[i + 1] - bounds[i]), '-i', full, '-c:a', 'pcm_s16le', f]);
+    segs.push(f);
+  }
+
+  let convert;
+  if (provider === 'local') {
+    onProgress?.(0.02, 'Starting the voice engine on this PC…');
+    const eng = await local.start({ onProgress: (msg) => onProgress?.(0.02, msg) });
+    convert = async (seg, sig) => {
+      const r = await fetch(`${eng.url}/vc`, {
+        method: 'POST', signal: sig, headers: { 'Content-Type': 'application/json', 'X-Mabrig-Token': eng.token },
+        body: JSON.stringify({ source_path: seg, ref_path: v.reference }),
+      });
+      if (!r.ok) {
+        let msg = `${r.status}`;
+        try { msg = (await r.json()).detail || msg; } catch { /* not json */ }
+        throw new Error(`Voice engine: ${msg}`);
+      }
+      const f = tmpFile('.wav');
+      fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
+      return f;
+    };
+  } else {
+    const spec = VOICE_SPACES.vc;
+    onProgress?.(0.02, 'Connecting to the free cloud voice converter…');
+    const base = await spaceHost(spec.id, req.hfToken).catch((e) => {
+      throw new Error(`The cloud voice converter isn't reachable (${e.message}). Use “This PC”, or try again later.`);
+    });
+    const ref = await uploadFile(base, req.hfToken, v.reference);
+    convert = async (seg, sig, i, n) => {
+      const source = await uploadFile(base, req.hfToken, seg);
+      const res = await callSpace(spec, req.hfToken, spec.build({ source, ref }), sig,
+        (ev) => ev === 'heartbeat' && onProgress?.(0.03 + i / n * 0.9, `Part ${i + 1} of ${n}: waiting for the cloud converter…`))
+        .catch((e) => { throw new Error(voiceFriendly(e.message)); });
+      const f = tmpFile('.wav');
+      await downloadFileData(res.base, req.hfToken, Array.isArray(res.out) ? res.out[0] : res.out, f);
+      return f;
+    };
+  }
+
+  const done = [];
+  let warning = null;
+  for (let i = 0; i < segs.length; i++) {
+    if (signal?.aborted) throw new Error('Cancelled');
+    onProgress?.(0.03 + i / segs.length * 0.9, `Converting part ${i + 1} of ${segs.length}…`);
+    try {
+      done.push(await convert(segs[i], signal, i, segs.length));
+    } catch (e) {
+      if (signal?.aborted || e.message === 'Cancelled') throw new Error('Cancelled');
+      if (!done.length) throw e;
+      warning = `Stopped after part ${done.length} of ${segs.length}: ${e.message}`;
+      break;
+    }
+  }
+
+  onProgress?.(0.95, 'Joining the parts');
+  fs.mkdirSync(outDir, { recursive: true });
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+  const name = sanitize(req.title) || sanitize(path.parse(req.source).name) || 'Converted';
+  const base = path.join(outDir, `${name} (${sanitize(v.name) || 'my voice'}) ${stamp}`);
+  const ins = done.flatMap((f) => ['-i', f]);
+  const chains = done.map((_, i) => `[${i}:a]aformat=sample_rates=24000:channel_layouts=mono[a${i}]`).join(';');
+  await runFFmpeg([...ins, '-filter_complex',
+    `${chains};${done.map((_, i) => `[a${i}]`).join('')}concat=n=${done.length}:v=0:a=1,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[out]`,
+    '-map', '[out]', '-c:a', 'pcm_s16le', `${base}.wav`]);
+  await runFFmpeg(['-i', `${base}.wav`, '-c:a', 'libmp3lame', '-b:a', '192k', `${base}.mp3`]).catch(() => null);
+
+  let video = null;
+  if (req.replaceVideo && info.type === 'video') {
+    onProgress?.(0.98, 'Putting the new voice into a copy of the video');
+    video = `${base}.mp4`;
+    const mux = (vcodec) => runFFmpeg(['-i', req.source, '-i', `${base}.wav`, '-map', '0:v:0', '-map', '1:a:0',
+      ...vcodec, '-af', 'apad', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', video]);
+    await mux(['-c:v', 'copy']).catch(() => mux(['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p']));
+  }
+
+  for (const f of [full, ...segs, ...done]) fs.rm(f, { force: true }, () => {});
+  const seconds = (await probe(`${base}.wav`)).duration;
+  onProgress?.(1, 'Done');
+  return {
+    path: `${base}.wav`, mp3: fs.existsSync(`${base}.mp3`) ? `${base}.mp3` : null, video, seconds,
+    parts: segs.length, done: done.length, partial: done.length < segs.length, warning, provider, voice: v.name, converted: true,
+  };
+}
 
 async function hfSpeaker(v, model, s, token, onProgress, signal) {
   const spec = model === 'multilingual' ? VOICE_SPACES.multi : VOICE_SPACES.en;

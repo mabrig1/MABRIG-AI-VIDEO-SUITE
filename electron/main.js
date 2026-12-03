@@ -199,6 +199,11 @@ function registerIpc() {
   handle('voice:setProvider', (p) => { settings.voiceProvider = p === 'local' ? 'local' : 'hf'; saveSettings(); return settings.voiceProvider; });
   handle('voice:uninstallLocal', () => E.voice.local.uninstall());
   handle('job:voiceInstall', (id) => runJob(id, (j) => E.voice.local.install(j)));
+  handle('job:voiceConvert', (id, req) => runJob(id, (j) => E.voice.convertRecording(
+    { ...req, hfToken: secret.get(settings.hfToken) },
+    { ...j, outDir: voiceOut() },
+  )));
+  if (settings.voiceConvertSpace) E.voice.VOICE_SPACES.vc.id = settings.voiceConvertSpace; // e.g. your own duplicate
   handle('job:voiceSpeak', (id, req) => runJob(id, (j) => E.voice.speak(
     { ...req, hfToken: secret.get(settings.hfToken) },
     { ...j, outDir: voiceOut() },
