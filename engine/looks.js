@@ -85,4 +85,5 @@ export const TEXT_STYLES = {
   lower: { name: 'Lower Third', size: 54, color: '#FFFFFF', box: true, boxColor: '#C2410C', shadow: false, font: 'bold' },
   caption: { name: 'Caption', size: 60, color: '#FFFFFF', box: true, boxColor: '#000000', shadow: false, font: 'regular' },
   scripture: { name: 'Scripture', size: 64, color: '#FDE68A', box: false, shadow: true, font: 'serif' },
+  hook: { name: 'Hook Title', size: 76, color: '#FFFFFF', box: true, boxColor: '#EA580C', shadow: false, font: 'bold' },
 };

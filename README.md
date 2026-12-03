@@ -1,6 +1,6 @@
 # 🔥 Mabrig AI Video Suite
 
-**An offline AI video studio for Windows.** Clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
+**An offline AI video studio for Windows.** Turn a whole sermon into ready-to-post Shorts in one click, clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
 
 Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
@@ -10,6 +10,8 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 | Area | What it does | Powered by |
 |---|---|---|
+| **🆕 Sermon → Shorts** | Drop in a long sermon, teaching or podcast. The app transcribes every word offline, scores each passage on its hook, message, vocal energy and ending, and shows the best moments with a viral score and the reasons. One click exports them all as vertical 9:16 Shorts that **follow the speaker's face**, with **word-by-word animated captions**, a hook title, a progress bar and pauses cut out, plus a `.txt` with the title, caption and hashtags for posting | whisper.cpp word timings + Mabrig scoring + 1 MB face detector (MIT) |
+| **🆕 Word-by-word captions** | The spoken word lights up and pops (four looks) in any project, not only Shorts | libass |
 | **🆕 AI Generate (text/image → video)** | Up to 60 s videos from a prompt or a photo, with a scene list for storytelling. Runs on free cloud GPUs: Kaggle, Hugging Face ZeroGPU or Modal ([setup guide](gpu-worker/README.md)) | Wan 2.2 / FastWan 2.2 (Apache-2.0) |
 | **🆕 Voice cloning** | Clone a voice from 10–20 s of audio (record in the app or import a file), then type a script, paste one, or use your captions, and get a voice-over in that voice, placed on the timeline. Music ducks under it automatically. Scripture references are read naturally. 23 languages, plus delivery presets from calm teaching to fiery preaching. Runs **offline on this PC** (one-click install) or on **free Hugging Face GPUs**. Consent check per voice, and every file is watermarked. | Chatterbox by Resemble AI (MIT) |
 | **Timeline editor** | Multi-track timeline (video, text, captions, music), drag to reorder, trim edges, split (S), undo/redo, autosave, `.mabrig` project files | Mabrig engine |
@@ -31,8 +33,28 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 ## Install on Windows (end users)
 
-1. Run `Mabrig-AI-Video-Suite-Setup-1.2.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.2.0-Portable.exe` (no install needed).
-2. Open the app, go to **AI Tools → Setup**, then click **Install** (Whisper engine) and **Get** on the *base* model. Click **Get** on the background-removal model if you want that feature. These are one-time, free downloads.
+1. Run `Mabrig-AI-Video-Suite-Setup-1.3.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.3.0-Portable.exe` (no install needed).
+2. Open the app, go to **AI Tools → Setup**, then click **Install** (Whisper engine) and **Get** on the *base* model. Click **Get** on the background-removal model and the face tracker if you want those features. These are one-time, free downloads.
+
+## Sermon → Shorts (Shorts tab)
+
+1. **Choose a long video** (or *Use timeline clip*). Any length; a 1-hour sermon is fine.
+2. **Find the best moments.** Pick how many (3–10), the length (15–30, 25–60 or 45–90 s), the language and your own hashtags. Whisper transcribes the whole video with word timings (offline), then every possible window is scored on:
+   - **Hook:** opens with a question, talks to the viewer, a strong first line
+   - **Message:** density of words that carry weight (faith, fire, breakthrough, healing…)
+   - **Delivery:** pace, dead air, and **vocal energy** compared with the speaker's normal level (passion peaks)
+   - **Ending:** lands on a complete thought, "Amen!" or "Hallelujah", and doesn't trail into filler
+   - Announcements, the offering and other housekeeping are filtered out.
+3. **Review** the moments as vertical cards: play each one, edit its hook title and hashtags, untick any you don't want, or send one to the timeline (*Edit in timeline*) to finish by hand.
+4. **Export.** Each Short is 1080×1920 (or 720×1280 for WhatsApp) and gets:
+   - a crop that **follows the speaker's face** like a calm camera operator (needs the 1.3 MB face tracker; one click on first use). Centre crop or blurred-background fit are also available.
+   - **word-by-word captions:** Fire (yellow), Bold green, Orange highlight or Clean
+   - a **hook title** for the first 3.5 s, a **progress bar**, **jump cuts** over long pauses, voice clean-up, -14 LUFS loudness, an optional look and your logo
+   - a `.txt` next to it with the title, caption text and hashtags, ready to paste
+
+   Files go to `Videos\Mabrig Shorts\<video name>`.
+
+The engine is `engine/shorts.js` (scoring, jump cuts, rendering) and `engine/reframe.js` (face tracking and the crop path). Word-by-word captions live in `engine/subtitles.js` and `engine/karaoke.js`, and the Captions tab can use them in any project.
 
 ## Voice cloning (Voice tab)
 
@@ -64,7 +86,7 @@ cd mabrig-ai-video-suite
 npm install
 npm test              # renders real videos with FFmpeg to prove the engine works
 npm run dev           # live-reload development
-npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.2.0.exe
+npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.3.0.exe
 ```
 
 Building from Linux or macOS without Wine? Run `npm run dist:cross`. It makes the portable `.exe` and sets the icon with a pure-JavaScript resource editor.
@@ -79,10 +101,13 @@ engine/     the video/AI engine (plain Node, fully testable without the UI)
   render.js     timeline → FFmpeg filtergraph (transitions, looks, text, captions, music ducking, logo)
   autoedit.js   silence detection → speech segments
   enhance.js    RNNoise voice chain
-  subtitles.js  whisper.cpp transcription, SRT/ASS
+  subtitles.js  whisper.cpp transcription (lines or word timings), SRT/ASS, word-by-word captions
+  karaoke.js    caption looks shared by the renderer and the preview
+  shorts.js     Sermon → Shorts: moment scoring, jump cuts, vertical renders, batch export
+  reframe.js    face tracking (ONNX) and the smooth 9:16 crop path
   matting.js    background removal (ONNX)
   lossless.js   Quick Cut, merge, extract, compress
-  models.js     one-click downloads of Whisper and the matting model
+  models.js     one-click downloads of Whisper, the matting model and the face tracker
   voice.js      voice library, reference clean-up, voice-overs (Hugging Face or local engine)
   voice_local.js  one-click install + lifecycle of the offline Chatterbox engine
   voice_text.js   script clean-up, scripture reading, chunking (shared with the phone app)
@@ -95,10 +120,10 @@ test/       end-to-end engine tests
 ```
 
 ## Roadmap ideas
-- Word-by-word animated "karaoke" captions (whisper.cpp token timestamps)
-- Auto-reframe 16:9 → 9:16 that follows the speaker's face
 - AI B-roll suggestions from the transcript
-- Batch "sermon → 5 Shorts" clip finder
+- Follow-the-speaker reframing for clips edited by hand on the timeline (today it is applied by the Shorts export)
+- Optional local LLM to re-rank moments and write titles
+- Post Shorts straight to YouTube / TikTok / Facebook from the app
 - Swap in a permissively licensed segmentation model so it can be bundled
 
 ## Licensing

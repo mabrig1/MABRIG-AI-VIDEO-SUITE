@@ -19,6 +19,12 @@ export const RVM_MODEL = {
   url: 'https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx',
   size: '15 MB',
 };
+// Ultra-Light-Fast-Generic-Face-Detector-1MB (MIT) — lets Shorts follow the speaker's face.
+export const FACE_MODEL = {
+  file: 'face_rfb320.onnx',
+  url: 'https://raw.githubusercontent.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB/master/models/onnx/version-RFB-320.onnx',
+  size: '1.3 MB',
+};
 
 const dir = (...p) => { const d = path.join(config().dataDir, ...p); fs.mkdirSync(d, { recursive: true }); return d; };
 export const modelsDir = () => dir('models');
@@ -70,6 +76,7 @@ export function whisperBinary(custom) {
 }
 export const whisperModelPath = (size = 'base') => path.join(modelsDir(), WHISPER_MODELS[size]?.file || WHISPER_MODELS.base.file);
 export const rvmModelPath = () => path.join(modelsDir(), RVM_MODEL.file);
+export const faceModelPath = () => path.join(modelsDir(), FACE_MODEL.file);
 
 export function status(custom = {}) {
   const models = {};
@@ -78,6 +85,7 @@ export function status(custom = {}) {
     whisper: whisperBinary(custom.whisper),
     whisperModels: models,
     rvm: fs.existsSync(rvmModelPath()),
+    face: fs.existsSync(faceModelPath()),
     dataDir: config().dataDir,
   };
 }
@@ -110,4 +118,8 @@ export async function installWhisperModel(size = 'base', opts) {
 
 export async function installRvm(opts) {
   return download(RVM_MODEL.url, rvmModelPath(), opts);
+}
+
+export async function installFace(opts) {
+  return download(FACE_MODEL.url, faceModelPath(), opts);
 }

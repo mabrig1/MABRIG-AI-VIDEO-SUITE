@@ -152,7 +152,10 @@ function CueProps({ q }) {
       <h3>Caption</h3>
       <textarea rows={3} value={q.text} onChange={(e) => edit((x) => { x.text = e.target.value; }, false)} onBlur={() => edit(() => {})} />
       <div className="grid2">
-        <Field label="Start (s)"><Num value={q.start} onChange={(v) => edit((x) => { x.start = Math.max(0, v); })} /></Field>
+        <Field label="Start (s)"><Num value={q.start} onChange={(v) => edit((x) => {
+          const d = Math.max(0, v) - x.start; // keep word-by-word timings in step with the caption
+          x.start += d; x.end += d; x.words?.forEach((w) => { w.start += d; w.end += d; });
+        })} /></Field>
         <Field label="End (s)"><Num value={q.end} onChange={(v) => edit((x) => { x.end = Math.max(x.start + 0.2, v); })} /></Field>
       </div>
       <button className="danger" onClick={deleteSelected}><Icon n="trash" /> Delete caption</button>

@@ -1,6 +1,7 @@
 import React from 'react';
 
 const P = {
+  shorts: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM10.5 9v6l4.5-3z',
   gen: 'M4 6h11v12H4zM15 10l5-3v10l-5-3M7 3l.7 1.5M11 2v2M14.5 3.2L13.6 4.6',
   mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8',
   film: 'M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4',

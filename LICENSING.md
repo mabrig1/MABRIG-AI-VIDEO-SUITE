@@ -19,6 +19,7 @@
 | OBS Studio | GPL-2.0+ | ⛔ Same. **Not used.** Recording is Mabrig's own code using Chromium capture. |
 | LosslessCut | GPL-2.0 | ⛔ Same. **Not used.** Quick Cut is Mabrig's own code on FFmpeg stream-copy. |
 | Blender | GPL (v2 or later) | ⛔ Same. **Not used.** Looks and motion are Mabrig's own FFmpeg filter presets. |
+| Ultra-Light-Fast-Generic-Face-Detector-1MB | MIT | ✅ Used for Shorts face tracking with Mabrig's own ONNX code. Downloaded on first use (1.3 MB); it may also be bundled, keeping its MIT notice. |
 | Robust Video Matting | GPL-3.0 | ⚠️ Its code is **not used**. Mabrig has its own ONNX inference code. The model file lives in that GPL repo, so it is **not bundled**: users download it from the AI Tools → Setup screen. |
 
 ### What "GPL" means in practice

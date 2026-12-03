@@ -108,6 +108,7 @@ const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...args) => {
 function registerIpc() {
   const MEDIA = ['mp4', 'mov', 'mkv', 'webm', 'm4v', 'avi', 'mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'];
   handle('dialog:open', async (opts = {}) => {
+    if (process.env.MABRIG_TEST_OPEN) return [process.env.MABRIG_TEST_OPEN]; // automated UI tests only
     const r = await dialog.showOpenDialog(win, {
       properties: opts.multi === false ? ['openFile'] : ['openFile', 'multiSelections'],
       filters: opts.filters || [{ name: 'Media', extensions: MEDIA }, { name: 'All files', extensions: ['*'] }],
@@ -143,7 +144,14 @@ function registerIpc() {
   }));
 
   handle('models:status', () => E.models.status({ whisper: settings.whisperPath }));
-  handle('models:list', () => ({ whisper: E.models.WHISPER_MODELS, rvm: E.models.RVM_MODEL }));
+  handle('models:list', () => ({ whisper: E.models.WHISPER_MODELS, rvm: E.models.RVM_MODEL, face: E.models.FACE_MODEL }));
+  handle('job:installFace', (id) => runJob(id, (j) => E.models.installFace(j)));
+
+  // ---- Sermon → Shorts ----
+  handle('job:findShorts', (id, file, o = {}) => runJob(id, (j) => E.shorts.findShorts(file, { ...o, whisperPath: settings.whisperPath, ...j })));
+  handle('job:exportShorts', (id, file, moments, words, o = {}) => runJob(id, (j) => E.shorts.exportShorts(file, moments, words, {
+    ...o, ...j, outDir: o.outDir || path.join(app.getPath('videos'), 'Mabrig Shorts', path.parse(file).name.replace(/[^\p{L}\p{N} \-_.]+/gu, '').trim() || 'Shorts'),
+  })));
   handle('job:installWhisper', (id, o = {}) => runJob(id, (j) => E.models.installWhisper({ ...o, ...j })));
   handle('job:installWhisperModel', (id, size) => runJob(id, (j) => E.models.installWhisperModel(size, j)));
   handle('job:installRvm', (id) => runJob(id, (j) => E.models.installRvm(j)));

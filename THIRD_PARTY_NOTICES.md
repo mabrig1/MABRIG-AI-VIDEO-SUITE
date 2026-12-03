@@ -25,6 +25,7 @@ FFmpeg is run as a separate program; it is not linked into Mabrig. On request, M
 | Whisper ggml models | MIT (OpenAI Whisper) | https://huggingface.co/ggerganov/whisper.cpp |
 | Wan 2.2 TI2V-5B / FastWan 2.2 (run on the user's cloud GPU) | Apache-2.0 | https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers · https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers |
 | Robust Video Matting ONNX model | Distributed in a GPL-3.0 repository | https://github.com/PeterL1n/RobustVideoMatting |
+| Ultra-Light-Fast-Generic-Face-Detector-1MB (`version-RFB-320.onnx`, Shorts face tracking) | MIT, © 2019 linzai | https://github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB |
 | Chatterbox TTS (`chatterbox-tts` + model weights, voice cloning) | MIT, © Resemble AI. Output carries Resemble's Perth watermark (MIT) | https://github.com/resemble-ai/chatterbox · https://huggingface.co/ResembleAI/chatterbox |
 | uv (installs Python for the offline voice engine) | MIT or Apache-2.0 | https://github.com/astral-sh/uv |
 | Python 3.11 (python-build-standalone) | PSF License | https://github.com/astral-sh/python-build-standalone |
