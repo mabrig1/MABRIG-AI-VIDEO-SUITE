@@ -7,13 +7,14 @@ import Timeline from './components/Timeline.jsx';
 import Inspector from './components/Inspector.jsx';
 import ExportDialog from './components/ExportDialog.jsx';
 import { MediaPanel, TextPanel, AudioPanel, CaptionsPanel, LooksPanel, AIPanel, RecordPanel, ToolsPanel } from './components/Panels.jsx';
+import GeneratePanel from './components/GeneratePanel.jsx';
 import { Icon } from './components/Icon.jsx';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
 const TABS = [
-  ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
+  ['generate', 'Generate', 'gen'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
   ['looks', 'Looks', 'sparkle'], ['ai', 'AI Tools', 'wand'], ['record', 'Record', 'rec'], ['tools', 'Quick Cut', 'scissors'],
 ];
 
@@ -62,7 +63,7 @@ export default function App() {
     setToasts((t) => [...t, { id, msg, kind, action }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === 'error' ? 9000 : 5000);
   }, []);
-  useEffect(() => bridge?.onProgress(({ id, p }) => setJobs((j) => (j[id] ? { ...j, [id]: { ...j[id], p } } : j))), []);
+  useEffect(() => bridge?.onProgress(({ id, p, msg }) => setJobs((j) => (j[id] ? { ...j, [id]: { ...j[id], p, msg: msg ?? j[id].msg } } : j))), []);
   const runJob = useCallback(async (label, ch, ...args) => {
     const id = newJobId();
     setJobs((j) => ({ ...j, [id]: { label, p: 0 } }));
@@ -260,7 +261,7 @@ export default function App() {
     runJob, toast, importFiles, addToTimeline, splitAtPlayhead, deleteSelected, duplicateSelected,
     autoCutClip, autoCutAll, generateCaptions, removeBgClip, setShowExport, jobs,
   };
-  const Panel = { media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
+  const Panel = { generate: GeneratePanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
 
   return (
     <Ctx.Provider value={ctx}>
@@ -297,6 +298,7 @@ export default function App() {
             <div key={id} className="job">
               <div className="row"><span>{j.label}</span><span>{Math.round((j.p || 0) * 100)}%</span><button className="link" onClick={() => cancelJob(id)}>Cancel</button></div>
               <div className="bar"><i style={{ width: `${(j.p || 0) * 100}%` }} /></div>
+              {j.msg && <div className="muted small jobmsg">{j.msg}</div>}
             </div>
           ))}
         </div>

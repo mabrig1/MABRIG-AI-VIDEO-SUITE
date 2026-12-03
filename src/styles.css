@@ -144,3 +144,12 @@ h2 { font-size: 15px; margin: 0 0 2px; } h3 { font-size: 14px; margin: 0 0 6px; 
 .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 40; }
 .modal { width: 480px; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #3a312b; border-radius: 5px; } ::-webkit-scrollbar-track { background: transparent; }
+
+.jobmsg { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 3px; margin: 6px 0; }
+.seg button { flex: 1; justify-content: center; background: transparent; border-color: transparent; }
+.seg button.on { background: var(--bg4); border-color: var(--fire); color: var(--fire2); }
+.startimg { width: 100%; aspect-ratio: 16/9; border-radius: 8px; background: #000 center/contain no-repeat; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); cursor: pointer; margin: 6px 0; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+.status-dot.ready { background: var(--ok); } .status-dot.loading { background: var(--gold); } .status-dot.error { background: var(--red); }
+.estimate { background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; margin: 8px 0; }

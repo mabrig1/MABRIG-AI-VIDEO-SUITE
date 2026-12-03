@@ -1,5 +1,5 @@
 // Mabrig AI Video Suite — Electron main process.
-import { app, BrowserWindow, ipcMain, dialog, shell, protocol, desktopCapturer, Menu } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, protocol, desktopCapturer, Menu, safeStorage } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
@@ -96,7 +96,7 @@ const jobs = new Map();
 function runJob(id, fn) {
   const ac = new AbortController();
   jobs.set(id, ac);
-  const onProgress = (p) => win?.webContents.send('job:progress', { id, p });
+  const onProgress = (p, msg) => win?.webContents.send('job:progress', { id, p, msg });
   return fn({ onProgress, signal: ac.signal }).finally(() => jobs.delete(id));
 }
 
@@ -147,6 +147,32 @@ function registerIpc() {
   handle('job:installWhisper', (id, o = {}) => runJob(id, (j) => E.models.installWhisper({ ...o, ...j })));
   handle('job:installWhisperModel', (id, size) => runJob(id, (j) => E.models.installWhisperModel(size, j)));
   handle('job:installRvm', (id) => runJob(id, (j) => E.models.installRvm(j)));
+
+  // ---- AI video generation on a cloud GPU worker ----
+  const secret = {
+    put: (v) => (v && safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(v).toString('base64') : v || ''),
+    get: (v) => (v?.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(v.slice(4), 'base64')) : v || ''),
+  };
+  handle('gen:getWorker', () => ({ url: settings.genUrl || '', token: secret.get(settings.genToken), hasToken: !!settings.genToken }));
+  handle('gen:setWorker', (url, token) => { settings.genUrl = url; settings.genToken = secret.put(token); saveSettings(); return true; });
+  handle('gen:health', (url) => E.gen.workerHealth(url || settings.genUrl));
+  handle('job:generate', (id, req) => runJob(id, (j) => E.gen.generateVideo(
+    { url: settings.genUrl, token: secret.get(settings.genToken), ...req },
+    { ...j, outDir: path.join(app.getPath('videos'), 'Mabrig AI Generated') },
+  )));
+
+  handle('gen:getHF', () => ({ hasToken: !!settings.hfToken, user: settings.hfUser || null, spaces: settings.hfSpaces || {}, provider: settings.genProvider || 'worker' }));
+  handle('gen:setHF', async (token) => {
+    const who = await E.hf.hfWhoAmI(token.trim());
+    settings.hfToken = secret.put(token.trim()); settings.hfUser = who; saveSettings();
+    return who;
+  });
+  handle('gen:setProvider', (p) => { settings.genProvider = p; saveSettings(); return p; });
+  handle('gen:setHFSpaces', (sp) => { settings.hfSpaces = sp; saveSettings(); return sp; });
+  handle('job:generateHF', (id, req) => runJob(id, (j) => E.hf.generateVideoHF(
+    { hfToken: secret.get(settings.hfToken), spaces: settings.hfSpaces, ...req },
+    { ...j, outDir: path.join(app.getPath('videos'), 'Mabrig AI Generated') },
+  )));
 
   handle('subs:writeSrt', (file, cues) => { fs.writeFileSync(file, E.toSrt(cues), 'utf8'); return file; });
   handle('subs:readSrt', (file) => E.parseSrt(fs.readFileSync(file, 'utf8')));

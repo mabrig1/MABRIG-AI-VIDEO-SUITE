@@ -10,6 +10,7 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 | Area | What it does | Powered by |
 |---|---|---|
+| **🆕 AI Generate (text/image → video)** | Up to 60 s videos from a prompt or a photo, with a scene list for storytelling. Runs on free cloud GPUs: Kaggle, Hugging Face ZeroGPU or Modal ([setup guide](gpu-worker/README.md)) | Wan 2.2 / FastWan 2.2 (Apache-2.0) |
 | **Timeline editor** | Multi-track timeline (video, text, captions, music), drag to reorder, trim edges, split (S), undo/redo, autosave, `.mabrig` project files | Mabrig engine |
 | **Formats** | 16:9, 9:16, 1:1, 4:5. Smart framing: *blur-fill* (CapCut-style), fit, or crop | FFmpeg |
 | **Cinematic looks** | Epic Cinema, Teal & Orange, Golden Hour, Revival Fire, Noir, Vintage Film, Heavenly Glow, Cool Blue, plus 2.39:1 letterbox and fades | FFmpeg filters |
@@ -29,7 +30,7 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 ## Install on Windows (end users)
 
-1. Run `Mabrig-AI-Video-Suite-Setup-1.0.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.0.0-Portable.exe` (no install needed).
+1. Run `Mabrig-AI-Video-Suite-Setup-1.1.0.exe` (installer), or just double-click `Mabrig-AI-Video-Suite-1.1.0-Portable.exe` (no install needed).
 2. Open the app, go to **AI Tools → Setup**, then click **Install** (Whisper engine) and **Get** on the *base* model. Click **Get** on the background-removal model if you want that feature. These are one-time, free downloads.
 
 ## Build it yourself (developers)
@@ -42,7 +43,7 @@ cd mabrig-ai-video-suite
 npm install
 npm test              # renders real videos with FFmpeg to prove the engine works
 npm run dev           # live-reload development
-npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.0.0.exe
+npm run dist          # → release/Mabrig-AI-Video-Suite-Setup-1.1.0.exe
 ```
 
 Building from Linux or macOS without Wine? Run `npm run dist:cross`. It makes the portable `.exe` and sets the icon with a pure-JavaScript resource editor.

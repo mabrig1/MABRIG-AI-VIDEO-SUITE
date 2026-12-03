@@ -23,6 +23,7 @@ FFmpeg is run as a separate program; it is not linked into Mabrig. On request, M
 |---|---|---|
 | whisper.cpp (`whisper-cli.exe`) | MIT | https://github.com/ggml-org/whisper.cpp |
 | Whisper ggml models | MIT (OpenAI Whisper) | https://huggingface.co/ggerganov/whisper.cpp |
+| Wan 2.2 TI2V-5B / FastWan 2.2 (run on the user's cloud GPU) | Apache-2.0 | https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers · https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers |
 | Robust Video Matting ONNX model | Distributed in a GPL-3.0 repository | https://github.com/PeterL1n/RobustVideoMatting |
 
 ## Inspiration (no code copied)
