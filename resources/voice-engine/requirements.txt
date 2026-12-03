@@ -1,0 +1,8 @@
+# Offline voice engine (installed automatically by the Voice tab with uv).
+# Windows uses requirements-windows-lock.txt (exact versions with ready-made Windows wheels).
+chatterbox-tts==0.1.7
+fastapi>=0.110
+uvicorn>=0.27
+python-multipart>=0.0.9
+soundfile>=0.12
+scipy>=1.10

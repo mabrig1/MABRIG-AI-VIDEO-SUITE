@@ -2,6 +2,7 @@ import React from 'react';
 
 const P = {
   gen: 'M4 6h11v12H4zM15 10l5-3v10l-5-3M7 3l.7 1.5M11 2v2M14.5 3.2L13.6 4.6',
+  mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8',
   film: 'M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4',
   type: 'M5 6V4h14v2M12 4v16M9 20h6',
   music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',

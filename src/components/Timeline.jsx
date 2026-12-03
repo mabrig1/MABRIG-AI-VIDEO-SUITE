@@ -168,13 +168,13 @@ export default function Timeline() {
             ))}
           </Track>
 
-          <Track label="Music">
+          <Track label="Music / Voice">
             {project.music.map((m) => {
               const len = (m.out ?? m.info?.duration ?? 0) - (m.in || 0);
               return (
-                <Block key={m.id} cls="music" sel={isSel('music', m.id)} left={(m.start || 0) * pps} w={len * pps}
+                <Block key={m.id} cls={m.voice ? 'music voice' : 'music'} sel={isSel('music', m.id)} left={(m.start || 0) * pps} w={len * pps}
                   onBody={(e) => startDrag(e, { kind: 'music-move', id: m.id, o: { start: m.start || 0 }, select: { kind: 'music', id: m.id } })}>
-                  ♪ {m.info?.name}
+                  {m.voice ? '🎙' : '♪'} {m.info?.name}
                 </Block>
               );
             })}

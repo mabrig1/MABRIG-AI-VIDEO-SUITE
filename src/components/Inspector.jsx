@@ -127,17 +127,19 @@ function MusicProps({ m }) {
   const { deleteSelected } = useApp();
   return (
     <>
-      <h3>Music</h3>
+      <h3>{m.voice ? 'Voice-over' : 'Music'}</h3>
       <p className="muted small ellip">{m.info?.name}</p>
-      <Field label="Volume"><Slider value={m.volume ?? 0.35} onChange={(v) => edit((x) => { x.volume = v; }, false)} /></Field>
-      <Check label="Auto-duck under speech" checked={m.duck !== false} onChange={(v) => edit((x) => { x.duck = v; })} />
+      <Field label="Volume"><Slider value={m.volume ?? 0.35} max={m.voice ? 2 : 1} onChange={(v) => edit((x) => { x.volume = v; }, false)} /></Field>
+      {m.voice
+        ? <p className="muted small">Background music automatically ducks under this voice-over.</p>
+        : <Check label="Auto-duck under speech" checked={m.duck !== false} onChange={(v) => edit((x) => { x.duck = v; })} />}
       <div className="grid2">
         <Field label="Starts at (s)"><Num value={m.start || 0} onChange={(v) => edit((x) => { x.start = Math.max(0, v); })} /></Field>
         <Field label="Song from (s)"><Num value={m.in || 0} onChange={(v) => edit((x) => { x.in = Math.max(0, Math.min(v, x.out - 1)); })} /></Field>
         <Field label="Fade in (s)"><Num value={m.fadeIn || 0} onChange={(v) => edit((x) => { x.fadeIn = Math.max(0, v); })} /></Field>
         <Field label="Fade out (s)"><Num value={m.fadeOut || 0} onChange={(v) => edit((x) => { x.fadeOut = Math.max(0, v); })} /></Field>
       </div>
-      <button className="danger" onClick={deleteSelected}><Icon n="trash" /> Remove music</button>
+      <button className="danger" onClick={deleteSelected}><Icon n="trash" /> Remove {m.voice ? 'voice-over' : 'music'}</button>
     </>
   );
 }

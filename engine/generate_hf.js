@@ -30,7 +30,7 @@ const SIZES = {
 };
 
 const hdr = (token, extra = {}) => ({ ...(token ? { Authorization: `Bearer ${token}` } : {}), 'User-Agent': 'MabrigAIVideoSuite', ...extra });
-const friendly = (msg = '') => {
+export const friendly = (msg = '') => {
   if (/quota|exceeded|GPU duration|ZeroGPU/i.test(msg)) {
     return "You've used today's free Hugging Face GPU time. It resets 24 hours after first use. Hugging Face PRO gives much more, or switch to the Kaggle/Modal worker.";
   }
@@ -47,7 +47,7 @@ export async function hfWhoAmI(token) {
   return { name: j.name, pro: !!j.isPro };
 }
 
-async function spaceHost(id, token) {
+export async function spaceHost(id, token) {
   if (/^https?:\/\//.test(id)) return id.replace(/\/$/, ''); // direct URL (self-hosted Gradio app)
   try {
     const r = await fetch(`https://huggingface.co/api/spaces/${id}/host`, { headers: hdr(token) });
@@ -56,7 +56,7 @@ async function spaceHost(id, token) {
   return `https://${id.toLowerCase().replace(/[/._]/g, '-')}.hf.space`;
 }
 
-async function uploadFile(base, token, file) {
+export async function uploadFile(base, token, file) {
   const fd = new FormData();
   fd.append('files', new Blob([fs.readFileSync(file)]), path.basename(file));
   const r = await fetch(`${base}/gradio_api/upload`, { method: 'POST', headers: hdr(token), body: fd });
@@ -66,7 +66,7 @@ async function uploadFile(base, token, file) {
 }
 
 /** One Gradio call over the documented REST API: POST /call/<api> then read the SSE result stream. */
-async function callSpace(spec, token, data, signal, onBeat) {
+export async function callSpace(spec, token, data, signal, onBeat) {
   const base = await spaceHost(spec.id, token);
   const fixed = await Promise.all(data.map(async (d) => (d && d.__file ? uploadFile(base, token, d.__file) : d)));
   const r = await fetch(`${base}/gradio_api/call/${spec.api}`, {
@@ -94,7 +94,7 @@ async function callSpace(spec, token, data, signal, onBeat) {
   throw new Error('The Space closed the connection before finishing.');
 }
 
-async function downloadFileData(base, token, fd, dest) {
+export async function downloadFileData(base, token, fd, dest) {
   const url = fd?.url || (fd?.path ? `${base}/gradio_api/file=${fd.path}` : null);
   if (!url) throw new Error('The Space did not return a video.');
   const r = await fetch(url, { headers: hdr(token) });

@@ -11,3 +11,4 @@ export * as models from './models.js';
 export * from './timeline.js';
 export * as gen from './generate.js';
 export * as hf from './generate_hf.js';
+export * as voice from './voice.js';

@@ -174,6 +174,36 @@ function registerIpc() {
     { ...j, outDir: path.join(app.getPath('videos'), 'Mabrig AI Generated') },
   )));
 
+  // ---- voice cloning (Chatterbox on this PC, or free Hugging Face GPUs) ----
+  const voiceOut = () => path.join(app.getPath('videos'), 'Mabrig Voice-overs');
+  handle('voice:list', () => E.voice.listVoices());
+  handle('voice:create', (o) => E.voice.createVoice(o));
+  handle('voice:replace', (id, src) => E.voice.replaceSample(id, src));
+  handle('voice:rename', (id, name) => E.voice.renameVoice(id, name));
+  handle('voice:delete', (id) => E.voice.deleteVoice(id));
+  handle('voice:saveRecording', (bytes) => {
+    const f = E.tmpFile('.wav');
+    fs.writeFileSync(f, Buffer.from(bytes));
+    return f;
+  });
+  handle('voice:readText', (file) => {
+    if (fs.statSync(file).size > 2_000_000) throw new Error('That text file is too large (over 2 MB).');
+    return fs.readFileSync(file, 'utf8');
+  });
+  handle('voice:settings', () => ({
+    provider: settings.voiceProvider || (E.voice.local.installed() ? 'local' : 'hf'),
+    hf: { hasToken: !!settings.hfToken, user: settings.hfUser || null },
+    local: E.voice.local.status(),
+    outDir: voiceOut(),
+  }));
+  handle('voice:setProvider', (p) => { settings.voiceProvider = p === 'local' ? 'local' : 'hf'; saveSettings(); return settings.voiceProvider; });
+  handle('voice:uninstallLocal', () => E.voice.local.uninstall());
+  handle('job:voiceInstall', (id) => runJob(id, (j) => E.voice.local.install(j)));
+  handle('job:voiceSpeak', (id, req) => runJob(id, (j) => E.voice.speak(
+    { ...req, hfToken: secret.get(settings.hfToken) },
+    { ...j, outDir: voiceOut() },
+  )));
+
   handle('subs:writeSrt', (file, cues) => { fs.writeFileSync(file, E.toSrt(cues), 'utf8'); return file; });
   handle('subs:readSrt', (file) => E.parseSrt(fs.readFileSync(file, 'utf8')));
 
@@ -219,3 +249,4 @@ app.whenReady().then(() => {
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('will-quit', () => E.voice.local.stop());

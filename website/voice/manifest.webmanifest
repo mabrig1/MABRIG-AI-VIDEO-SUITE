@@ -1,0 +1,22 @@
+{
+  "id": "/voice/",
+  "name": "Mabrig Voice – clone your voice",
+  "short_name": "Mabrig Voice",
+  "description": "Clone your voice from 15 seconds of audio, then turn any script into a voice-over in your own voice. Free, on your phone.",
+  "start_url": "/voice/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0a09",
+  "theme_color": "#0c0a09",
+  "categories": ["productivity", "music", "utilities"],
+  "icons": [
+    { "src": "/voice/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/voice/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/voice/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New voice-over", "url": "/voice/#speak", "icons": [{ "src": "/voice/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Clone a voice", "url": "/voice/#voices", "icons": [{ "src": "/voice/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

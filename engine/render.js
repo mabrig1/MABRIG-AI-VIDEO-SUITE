@@ -144,9 +144,32 @@ export function buildRender(project, { preset = 'high', gpu = false, out = 'out.
     vLast = 'vscaled';
   }
 
-  // ---- music bed with auto-ducking ----
+  // ---- voice-overs (cloned voice) join the speech bus, so music ducks under them too ----
   let aLast = aCur;
-  const music = (project.music || []).filter((m) => m.path);
+  const tracks = (project.music || []).filter((m) => m.path);
+  const voices = tracks.filter((m) => m.voice);
+  const music = tracks.filter((m) => !m.voice);
+  if (voices.length) {
+    const vl = [];
+    voices.forEach((m, k) => {
+      const len = (m.out ?? m.info?.duration ?? total) - (m.in || 0);
+      const len2 = Math.min(len, total - (m.start || 0));
+      if (len2 <= 0) return;
+      inputs.push('-ss', String(r3(m.in || 0)), '-t', String(r3(len2)), '-i', m.path);
+      const mi = inputs.filter((x) => x === '-i').length - 1;
+      const delay = Math.round((m.start || 0) * 1000);
+      const ch = ['aformat=sample_rates=48000:channel_layouts=stereo', `volume=${m.volume ?? 1}`];
+      if (delay) ch.push(`adelay=${delay}|${delay}`);
+      f.push(`[${mi}:a]${ch.join(',')}[vo${k}]`);
+      vl.push(`[vo${k}]`);
+    });
+    if (vl.length) {
+      f.push(`[${aLast}]${vl.join('')}amix=inputs=${vl.length + 1}:duration=first:dropout_transition=0:normalize=0[speech]`);
+      aLast = 'speech';
+    }
+  }
+
+  // ---- music bed with auto-ducking ----
   if (music.length) {
     const labels = [];
     music.forEach((m, k) => {
