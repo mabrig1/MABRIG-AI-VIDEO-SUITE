@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mabrig AI Video Suite — Offline AI video editor for Windows</title>
+<meta name="description" content="Edit, auto-caption, auto-cut silences, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. Free AI that runs on your PC. No subscription." />
+<meta property="og:title" content="Mabrig AI Video Suite" />
+<meta property="og:description" content="Offline AI video editor for Windows. No subscriptions." />
+<meta property="og:image" content="/screenshot.jpg" />
+<link rel="icon" href="/favicon.png" />
+<style>
+  :root { --bg:#0c0a09; --bg2:#151210; --bg3:#1f1a17; --line:#2f2824; --text:#f5efe9; --muted:#a59a91; --fire:#f97316; --gold:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; line-height:1.55; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  nav { display:flex; align-items:center; gap:12px; padding:18px 0; }
+  nav img { width:36px; height:36px; }
+  nav b { letter-spacing:.08em; } nav b span { color:var(--fire); }
+  nav .sp { flex:1; } nav a.gh { color:var(--muted); text-decoration:none; font-size:14px; }
+  .hero { text-align:center; padding:56px 0 28px; background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(249,115,22,.18), transparent); }
+  .hero img.logo { width:96px; height:96px; filter:drop-shadow(0 10px 40px rgba(249,115,22,.45)); }
+  h1 { font-size:clamp(34px,5.5vw,60px); line-height:1.05; margin:18px 0 12px; letter-spacing:-.02em; }
+  h1 em { font-style:normal; background:linear-gradient(90deg,var(--fire),var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { color:var(--muted); font-size:19px; max-width:680px; margin:0 auto 28px; }
+  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 22px; border-radius:12px; font-weight:600; text-decoration:none; border:1px solid var(--line); background:var(--bg3); }
+  .btn.primary { background:linear-gradient(135deg,var(--fire),#ea580c); border-color:#c2410c; box-shadow:0 10px 30px rgba(249,115,22,.3); }
+  .btn small { display:block; font-weight:400; font-size:12px; opacity:.85; }
+  .note { color:var(--muted); font-size:13px; margin-top:14px; }
+  .shot { margin:44px auto 0; border-radius:14px; overflow:hidden; border:1px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .shot img { display:block; width:100%; height:auto; }
+  section { padding:72px 0 8px; }
+  h2 { font-size:30px; margin:0 0 8px; letter-spacing:-.01em; } .sub { color:var(--muted); margin:0 0 28px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h3 { margin:6px 0 6px; font-size:17px; } .card p { margin:0; color:var(--muted); font-size:14.5px; }
+  .card .i { font-size:24px; }
+  .steps { counter-reset:s; display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  .steps div { background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:20px 20px 20px 64px; position:relative; }
+  .steps div::before { counter-increment:s; content:counter(s); position:absolute; left:18px; top:18px; width:32px; height:32px; border-radius:50%; background:var(--fire); display:grid; place-items:center; font-weight:700; }
+  .steps b { display:block; margin-bottom:4px; } .steps span { color:var(--muted); font-size:14.5px; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; } td { padding:10px 12px; border-bottom:1px solid var(--line); } td:first-child { color:var(--muted); width:38%; }
+  footer { padding:64px 0 40px; text-align:center; color:var(--muted); font-size:14px; }
+  footer .tag { color:var(--gold); font-weight:600; font-size:16px; margin-bottom:6px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <img src="/icon.png" alt="" />
+      <b><span>MABRIG</span> AI VIDEO SUITE</b>
+      <div class="sp"></div>
+      <a class="gh" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE">GitHub</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="wrap">
+      <img class="logo" src="/icon.png" alt="Mabrig AI Video Suite logo" />
+      <h1>Pro AI video editing.<br /><em>No subscription.</em></h1>
+      <p class="lead">Edit, auto-caption, cut out silences, clean up voices, remove backgrounds and record your screen. Then export for YouTube, Shorts, Reels, TikTok and WhatsApp. All the AI runs on your own PC.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases/download/v1.0.0/Mabrig-AI-Video-Suite-Setup-1.0.0.exe">⬇ Download for Windows <small>Installer · v1.0.0 · 140 MB</small></a>
+        <a class="btn" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases/download/v1.0.0/Mabrig-AI-Video-Suite-1.0.0-Portable.exe">Portable version <small>No install needed</small></a>
+      </div>
+      <p class="note">Windows 10 / 11 (64-bit) · <a href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases">All releases</a></p>
+      <div class="shot"><img src="/screenshot.jpg" alt="Mabrig AI Video Suite editor with timeline, preview and AI tools" width="1500" height="920" /></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <h2>Everything a content creator needs</h2>
+      <p class="sub">Built for ministries, churches and creators who publish every week.</p>
+      <div class="grid">
+        <div class="card"><div class="i">🎬</div><h3>Timeline editor</h3><p>Drag-and-drop editing with video, text, captions and music tracks. Trim, split, undo and autosave.</p></div>
+        <div class="card"><div class="i">💬</div><h3>AI auto-captions</h3><p>Offline speech-to-text in 90+ languages, with styled captions burned into your video and SRT export.</p></div>
+        <div class="card"><div class="i">✂️</div><h3>Auto-cut silences</h3><p>Removes pauses and dead air from sermons, talks and vlogs in one click.</p></div>
+        <div class="card"><div class="i">🎙</div><h3>Voice enhancer</h3><p>AI noise removal, studio EQ and loudness levelled for social media.</p></div>
+        <div class="card"><div class="i">🧍</div><h3>Background removal</h3><p>Blur your background, swap it for green screen or a solid colour, or export it transparent.</p></div>
+        <div class="card"><div class="i">🔥</div><h3>Cinematic looks</h3><p>Nine colour grades, a cinema letterbox, 15 transitions and Ken Burns motion on photos.</p></div>
+        <div class="card"><div class="i">🎵</div><h3>Smart music</h3><p>Background music lowers itself automatically whenever someone speaks.</p></div>
+        <div class="card"><div class="i">⏺</div><h3>Screen recorder</h3><p>Record your screen or a window with a webcam bubble, mic and system sound.</p></div>
+        <div class="card"><div class="i">⚡</div><h3>Quick Cut</h3><p>Trim long videos instantly with no quality loss. Compress for WhatsApp or extract the MP3.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Get started in 3 steps</h2>
+      <p class="sub">Setup takes about five minutes.</p>
+      <div class="steps">
+        <div><b>Download & install</b><span>Run the installer, or use the portable version straight away.</span></div>
+        <div><b>Turn on the AI</b><span>Open <i>AI Tools → Setup</i> and click Install and Get. These are free, one-time downloads.</span></div>
+        <div><b>Create & export</b><span>Drop in your videos, add captions and a look, then export in the format your platform needs.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Formats & specs</h2>
+      <table>
+        <tr><td>Export formats</td><td>16:9 YouTube · 9:16 Shorts / Reels / TikTok · 1:1 Square · 4:5 Portrait</td></tr>
+        <tr><td>Quality presets</td><td>1080p, 4K, Web, WhatsApp (small file) · MP4 H.264 / AAC</td></tr>
+        <tr><td>Speed</td><td>Optional NVIDIA GPU encoding</td></tr>
+        <tr><td>Privacy</td><td>Your videos never leave your computer</td></tr>
+        <tr><td>Price</td><td>No monthly fees</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="tag">Stay on fire. Never stop burning.</div>
+      © 2026 Mabrig Korie Ministries · <a href="https://store.mabrigkorie.org">store.mabrigkorie.org</a>
+    </div>
+  </footer>
+</body>
+</html>

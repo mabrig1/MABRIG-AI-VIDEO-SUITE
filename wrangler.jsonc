@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serves the download website in ./website
+// (the desktop app itself is distributed via GitHub Releases).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mabrig-ai-video-suite",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./website",
+    "not_found_handling": "404-page"
+  }
+}
