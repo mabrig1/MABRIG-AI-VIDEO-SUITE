@@ -47,6 +47,33 @@ export const LAYOUTS = {
   guest: { name: 'AI guest full + you in a bubble (16:9)', w: 1920, h: 1080 },
 };
 
+export const CAMERAS = {
+  pc: { name: 'This PC (webcam + mic)' },
+  iphone: { name: 'My iPhone (camera + mic, scan a QR code)' },
+};
+
+// Phone camera: the iPhone opens this page (website/live/) and joins the same call
+// with its camera and mic. The desktop app joins with camera and mic off, and
+// records the phone + the AI guest. The page names itself with PHONE_TAG, so the
+// app can tell the phone from the AI guest.
+export const PHONE_PAGE = 'https://vstudio.mabrigkorie.org/live/';
+export const PHONE_TAG = ' · iPhone';
+export const PHONE_ROLE = 'host-phone';
+
+/** Link for the QR code. The call link goes after # so it never reaches the web server. */
+export function phoneLink(callUrl, hostName = '', base = PHONE_PAGE) {
+  const q = new URLSearchParams({ room: callUrl, name: hostName || '' });
+  return `${base}#${q.toString()}`;
+}
+
+/** Is this Daily participant the host's iPhone (not the AI guest)? */
+export const isPhone = (p) => !!p && !p.local && (p.userData?.mabrig === PHONE_ROLE || (p.user_name || '').endsWith(PHONE_TAG));
+
+/** Only Daily call links may be opened by the phone page. */
+export function isCallUrl(u) {
+  try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)daily\.co$/.test(x.hostname) && x.pathname.length > 1; } catch { return false; }
+}
+
 export const LANGUAGES = { en: 'English', fr: 'French', es: 'Spanish', pt: 'Portuguese', de: 'German', ar: 'Arabic', hi: 'Hindi', zh: 'Chinese' };
 
 /** Turn Tavus errors into messages a creator can act on. */
@@ -162,6 +189,8 @@ export async function startConversation(key, show, { pals = {}, ...o } = {}) {
       languages: [language],
     },
   };
+  // Phone camera: the desktop app and the iPhone both join, plus the AI guest.
+  if (show.camera === 'iphone') body.max_participants = 3;
   if (greeting?.trim()) body.custom_greeting = greeting.trim();
   let c;
   try {

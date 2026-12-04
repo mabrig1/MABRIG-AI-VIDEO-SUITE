@@ -64,12 +64,13 @@ Record a conversation with an AI guest, live, for YouTube, Shorts, Reels and Tik
 
 1. Create a free account at [platform.tavus.io](https://platform.tavus.io), open **API Keys**, and paste the key into the **Live AI** tab. It's stored encrypted on this PC. Tavus's free plan includes a small number of live minutes each month; longer or more shows need a paid Tavus plan. This is the suite's only feature that needs an outside account.
 2. Pick an AI guest face, a guest type (or write your own), your name, the show name and the topic. Paste today's headlines or research into **Briefing notes**: the AI doesn't browse the web, so anything recent it should talk about goes there.
-3. Choose a layout and a max length (the call ends by itself at that length, so a forgotten call can't drain your minutes), then click **Go live**. Wear headphones.
-4. When the guest appears, click **Start recording**. Stop it any time; the MP4 is saved to `Videos\Mabrig Recordings` and added to the timeline, ready for Script Lock-style trimming, captions and export. Closing the studio or the app ends the Tavus call.
+3. **Camera & mic:** pick **My iPhone** to use your phone instead of the PC's webcam and mic. When you go live, the studio shows a QR code. Scan it with the iPhone Camera app, tap **Join the show** and allow camera and microphone. The phone page (`website/live/`, served at https://vstudio.mabrigkorie.org/live/) joins the same call, shows the AI guest on the phone screen and plays its voice in your earphones. The PC joins with its camera and mic off and only records, so it needs no webcam, mic or speakers.
+4. Choose a layout and a max length (the call ends by itself at that length, so a forgotten call can't drain your minutes), then click **Go live**. Wear headphones.
+5. When the guest appears, click **Start recording**. Stop it any time; the MP4 is saved to `Videos\Mabrig Recordings` and added to the timeline, ready for Script Lock-style trimming, captions and export. Closing the studio or the app ends the Tavus call.
 
 **Griffin:** Tavus's newest, most lifelike model (October 2026) is in a limited research preview and isn't in the public API yet. The face list shows each face's model name, so Griffin faces should show up there once Tavus releases them to the API.
 
-Code: `engine/live.js` (Tavus API: faces, PALs, conversations, prompts; tested in `test/live.test.js` against a fake Tavus server) and `src/components/LiveStudio.jsx` (daily-js call, canvas show layout, audio mix, recorder). The Daily hosts in `src/index.html`'s Content-Security-Policy are only for this call.
+Code: `engine/live.js` (Tavus API: faces, PALs, conversations, prompts, iPhone link and detection; tested in `test/live.test.js` against a fake Tavus server), `src/components/LiveStudio.jsx` (daily-js call, QR code, canvas show layout, audio mix, recorder) and `website/live/` (the iPhone camera page; its tags must match `engine/live.js`, and a test checks this). The Daily hosts in `src/index.html`'s Content-Security-Policy are only for this call.
 
 ## Phone app (Mabrig Voice)
 
