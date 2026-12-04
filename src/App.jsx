@@ -10,13 +10,14 @@ import { MediaPanel, TextPanel, AudioPanel, CaptionsPanel, LooksPanel, AIPanel, 
 import GeneratePanel from './components/GeneratePanel.jsx';
 import VoicePanel from './components/VoicePanel.jsx';
 import ScriptLockPanel from './components/ScriptLockPanel.jsx';
+import LivePanel from './components/LivePanel.jsx';
 import { Icon } from './components/Icon.jsx';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
 const TABS = [
-  ['generate', 'Generate', 'gen'], ['voice', 'Voice', 'mic'], ['scriptlock', 'Script Lock', 'lock'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
+  ['generate', 'Generate', 'gen'], ['voice', 'Voice', 'mic'], ['live', 'Live AI', 'live'], ['scriptlock', 'Script Lock', 'lock'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
   ['looks', 'Looks', 'sparkle'], ['ai', 'AI Tools', 'wand'], ['record', 'Record', 'rec'], ['tools', 'Quick Cut', 'scissors'],
 ];
 
@@ -263,7 +264,7 @@ export default function App() {
     runJob, toast, importFiles, addToTimeline, splitAtPlayhead, deleteSelected, duplicateSelected,
     autoCutClip, autoCutAll, generateCaptions, removeBgClip, setShowExport, jobs,
   };
-  const Panel = { generate: GeneratePanel, voice: VoicePanel, scriptlock: ScriptLockPanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
+  const Panel = { generate: GeneratePanel, voice: VoicePanel, live: LivePanel, scriptlock: ScriptLockPanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
 
   return (
     <Ctx.Provider value={ctx}>

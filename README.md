@@ -1,6 +1,6 @@
 # 🔥 Mabrig AI Video Suite
 
-**An offline AI video studio for Windows.** Preach without memorising (Script Lock), clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC.
+**An offline AI video studio for Windows.** Preach without memorising (Script Lock), clone your voice, edit, auto-cut, caption, clean up voices, remove backgrounds, record your screen and export for YouTube, Shorts, Reels, TikTok and WhatsApp. No monthly subscription and no paid APIs. Everything runs on your own PC, except the optional Live AI Guest, which uses your own Tavus account.
 
 Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
@@ -11,6 +11,7 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 | Area | What it does | Powered by |
 |---|---|---|
 | **🆕 Script Lock** | Record with energy, mistakes and all, then paste the script you meant to say. Script Lock compares your take with the script word by word and marks every wrong, skipped and extra word, filler and restart with its time. It cuts the stumbles off the timeline in one click and makes captions from your *exact* script, timed to your delivery. It also saves a fix list for the coming voice + lip-sync regeneration step. Keeps ad-libs ("Amen"). Scripture references match as digits or words. Offline. | whisper.cpp word timestamps + Mabrig diff engine |
+| **🆕 Live AI Guest** | Talk face to face with a real-time AI video guest (a cyber threat analyst, tech explainer, respectful skeptic, interviewer, or your own) and record it as a show: split-screen 16:9, stacked 9:16 for Shorts/TikTok, or guest full-screen with you in a bubble, with the show title, topic and name tags drawn in, and the AI clearly labelled "AI GUEST". The recording lands on your timeline. Optional cloud feature: uses your own Tavus API key. | Tavus CVI + daily-js |
 | **🆕 AI Generate (text/image → video)** | Up to 60 s videos from a prompt or a photo, with a scene list for storytelling. Runs on free cloud GPUs: Kaggle, Hugging Face ZeroGPU or Modal ([setup guide](gpu-worker/README.md)) | Wan 2.2 / FastWan 2.2 (Apache-2.0) |
 | **🆕 Voice cloning** | Clone a voice from 10–20 s of audio (record in the app or import a file), then type a script, paste one, or use your captions, and get a voice-over in that voice, placed on the timeline. Music ducks under it automatically. Scripture references are read naturally. 23 languages, plus delivery presets from calm teaching to fiery preaching. Runs **offline on this PC** (one-click install) or on **free Hugging Face GPUs**. Consent check per voice, and every file is watermarked. | Chatterbox by Resemble AI (MIT) |
 | **Timeline editor** | Multi-track timeline (video, text, captions, music), drag to reorder, trim edges, split (S), undo/redo, autosave, `.mabrig` project files | Mabrig engine |
@@ -57,6 +58,19 @@ Engine: `engine/scriptlock.js` (pure JS: alignment, cut ranges, timeline mapping
 
 The offline engine is `resources/voice-engine/server.py`. It listens on 127.0.0.1 only and needs a random per-session token, so web pages can't use it.
 
+## Live AI Guest (Live AI tab)
+
+Record a conversation with an AI guest, live, for YouTube, Shorts, Reels and TikTok.
+
+1. Create a free account at [platform.tavus.io](https://platform.tavus.io), open **API Keys**, and paste the key into the **Live AI** tab. It's stored encrypted on this PC. Tavus's free plan includes a small number of live minutes each month; longer or more shows need a paid Tavus plan. This is the suite's only feature that needs an outside account.
+2. Pick an AI guest face, a guest type (or write your own), your name, the show name and the topic. Paste today's headlines or research into **Briefing notes**: the AI doesn't browse the web, so anything recent it should talk about goes there.
+3. Choose a layout and a max length (the call ends by itself at that length, so a forgotten call can't drain your minutes), then click **Go live**. Wear headphones.
+4. When the guest appears, click **Start recording**. Stop it any time; the MP4 is saved to `Videos\Mabrig Recordings` and added to the timeline, ready for Script Lock-style trimming, captions and export. Closing the studio or the app ends the Tavus call.
+
+**Griffin:** Tavus's newest, most lifelike model (October 2026) is in a limited research preview and isn't in the public API yet. The face list shows each face's model name, so Griffin faces should show up there once Tavus releases them to the API.
+
+Code: `engine/live.js` (Tavus API: faces, PALs, conversations, prompts; tested in `test/live.test.js` against a fake Tavus server) and `src/components/LiveStudio.jsx` (daily-js call, canvas show layout, audio mix, recorder). The Daily hosts in `src/index.html`'s Content-Security-Policy are only for this call.
+
 ## Phone app (Mabrig Voice)
 
 `website/voice/` is an installable web app (PWA) for Android and iPhone at **https://vstudio.mabrigkorie.org/voice/**. You record or upload your voice, type a script, and share the voice-over to WhatsApp. Voices stay on the phone (IndexedDB), and speech is generated on the same free Hugging Face Chatterbox Spaces. On Android the website offers the browser's one-tap install. On iPhone it shows the two *Add to Home Screen* steps, because Apple doesn't allow automatic installs.
@@ -99,6 +113,7 @@ engine/     the video/AI engine (plain Node, fully testable without the UI)
   models.js     one-click downloads of Whisper and the matting model
   voice.js      voice library, reference clean-up, voice-overs (Hugging Face or local engine)
   voice_local.js  one-click install + lifecycle of the offline Chatterbox engine
+  live.js       Live AI Guest: Tavus faces, PALs and real-time conversations
   voice_text.js   script clean-up, scripture reading, chunking (shared with the phone app)
   looks.js      looks, transitions, formats, export presets, text styles
   timeline.js   shared timeline maths

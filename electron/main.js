@@ -91,6 +91,15 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
+// API keys/tokens are stored encrypted with the Windows user account (DPAPI).
+const secret = {
+  put: (v) => (v && safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(v).toString('base64') : v || ''),
+  get: (v) => (v?.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(v.slice(4), 'base64')) : v || ''),
+};
+
+// Live AI Guest call that is still open (ended on quit so it stops using Tavus minutes).
+let liveConversation = null;
+
 // ---------- jobs (long tasks with progress + cancel) ----------
 const jobs = new Map();
 function runJob(id, fn) {
@@ -150,10 +159,6 @@ function registerIpc() {
   handle('job:installRvm', (id) => runJob(id, (j) => E.models.installRvm(j)));
 
   // ---- AI video generation on a cloud GPU worker ----
-  const secret = {
-    put: (v) => (v && safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(v).toString('base64') : v || ''),
-    get: (v) => (v?.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(v.slice(4), 'base64')) : v || ''),
-  };
   handle('gen:getWorker', () => ({ url: settings.genUrl || '', token: secret.get(settings.genToken), hasToken: !!settings.genToken }));
   handle('gen:setWorker', (url, token) => { settings.genUrl = url; settings.genToken = secret.put(token); saveSettings(); return true; });
   handle('gen:health', (url) => E.gen.workerHealth(url || settings.genUrl));
@@ -205,6 +210,33 @@ function registerIpc() {
     { ...j, outDir: voiceOut() },
   )));
 
+  // ---- Live AI Guest (Tavus real-time video; the user's own API key) ----
+  handle('live:get', () => ({ hasKey: !!settings.tavusKey, show: settings.liveShow || null }));
+  handle('live:setKey', async (key) => {
+    const k = (key || '').trim();
+    const r = await E.live.checkKey(k);
+    settings.tavusKey = secret.put(k); saveSettings();
+    return r;
+  });
+  handle('live:forgetKey', () => { delete settings.tavusKey; delete settings.livePals; saveSettings(); return true; });
+  handle('live:faces', () => E.live.listFaces(secret.get(settings.tavusKey)));
+  handle('live:saveShow', (show) => { settings.liveShow = show; saveSettings(); return true; });
+  handle('live:start', async (show) => {
+    const key = secret.get(settings.tavusKey);
+    if (liveConversation) await E.live.endConversation(key, liveConversation).catch(() => {});
+    const r = await E.live.startConversation(key, show, { pals: settings.livePals || {} });
+    settings.livePals = { ...(settings.livePals || {}), [r.palKey]: r.palId };
+    settings.liveShow = show;
+    saveSettings();
+    liveConversation = r.conversationId;
+    return r;
+  });
+  handle('live:end', async (id) => {
+    const target = id || liveConversation;
+    if (target === liveConversation) liveConversation = null;
+    return E.live.endConversation(secret.get(settings.tavusKey), target);
+  });
+
   handle('subs:writeSrt', (file, cues) => { fs.writeFileSync(file, E.toSrt(cues), 'utf8'); return file; });
   handle('subs:readSrt', (file) => E.parseSrt(fs.readFileSync(file, 'utf8')));
   handle('scriptlock:saveFixes', (file, data) => { fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8'); return file; });
@@ -252,3 +284,14 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('will-quit', () => E.voice.local.stop());
+let endingLive = false;
+app.on('before-quit', (e) => {
+  if (!liveConversation || endingLive) return;
+  e.preventDefault();
+  endingLive = true;
+  const id = liveConversation;
+  liveConversation = null;
+  let key = '';
+  try { key = secret.get(settings.tavusKey); } catch { /* quit anyway */ }
+  Promise.race([E.live.endConversation(key, id).catch(() => {}), new Promise((r) => setTimeout(r, 4000))]).finally(() => app.quit());
+});
