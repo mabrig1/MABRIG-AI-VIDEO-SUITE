@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: mabrig-media:; media-src 'self' blob: mabrig-media: mediastream:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws://localhost:5173 mabrig-media:" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: mabrig-media:; media-src 'self' blob: mabrig-media: mediastream: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://*.daily.co https://*.dailywebrtc.com https://*.dailywebrtc.net; worker-src 'self' blob:; connect-src 'self' ws://localhost:5173 mabrig-media: https://*.daily.co https://*.dailywebrtc.com https://*.dailywebrtc.net https://*.pluot.blue wss://*.daily.co wss://*.dailywebrtc.com wss://*.dailywebrtc.net" />
+    <!-- The Daily.co hosts above are only for the Live AI Guest video call (daily-js, avoidEval mode). -->
     <title>Mabrig AI Video Suite</title>
   </head>
   <body>

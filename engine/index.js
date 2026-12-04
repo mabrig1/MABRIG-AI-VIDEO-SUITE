@@ -13,3 +13,4 @@ export * as gen from './generate.js';
 export * as hf from './generate_hf.js';
 export * as voice from './voice.js';
 export * as scriptlock from './scriptlock.js';
+export * as live from './live.js';
