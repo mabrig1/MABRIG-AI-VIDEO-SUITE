@@ -222,3 +222,10 @@ label.check input { margin-top: 2px; accent-color: var(--fire); width: auto; fle
 .livebadge.live { color: #fff; background: #b91c1c; border-color: #ef4444; font-weight: 700; }
 .livebadge.error { color: var(--red); }
 span.warn { color: var(--gold); }
+.studio-body { display: flex; gap: 14px; align-items: flex-start; justify-content: center; min-height: 0; }
+.studio-body .studio-stage { flex: 1; margin: 0; height: 62vh; max-height: none; }
+.studio-body .studio-stage canvas { object-fit: contain; }
+.qrcard { width: 250px; flex: none; background: var(--bg3); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.qrcard img { width: 100%; border-radius: 8px; background: #fff; display: block; }
+.qrcard ol { padding-left: 18px; margin: 8px 0; line-height: 1.45; }
+.livebadge.phone { color: var(--ok); border-color: var(--ok); }

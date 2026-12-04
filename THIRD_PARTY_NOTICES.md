@@ -30,7 +30,8 @@ FFmpeg is run as a separate program; it is not linked into Mabrig. On request, M
 | Python 3.11 (python-build-standalone) | PSF License | https://github.com/astral-sh/python-build-standalone |
 | PyTorch / torchaudio | BSD-3-Clause | https://github.com/pytorch/pytorch |
 | FastAPI, Uvicorn, SoundFile, librosa (voice engine) | MIT / BSD-3-Clause / BSD-3-Clause / ISC | PyPI |
-| daily-js (video call client for Live AI Guest) | BSD-2-Clause, © Daily | https://github.com/daily-co/daily-js |
+| daily-js (video call client for Live AI Guest, desktop and iPhone page) | BSD-2-Clause, © Daily | https://github.com/daily-co/daily-js |
+| node-qrcode (QR code for the iPhone camera link) | MIT | https://github.com/soldair/node-qrcode |
 
 ## Cloud services the user can choose
 | Service | Used for |

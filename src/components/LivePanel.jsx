@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ROLES, LAYOUTS, LANGUAGES } from '@engine/live.js';
+import { ROLES, LAYOUTS, LANGUAGES, CAMERAS } from '@engine/live.js';
 import { call } from '../lib/api.js';
 import { useApp } from '../App.jsx';
 import { Icon } from './Icon.jsx';
@@ -8,7 +8,7 @@ import LiveStudio from './LiveStudio.jsx';
 
 const DEFAULT_SHOW = {
   hostName: '', showName: 'Mabrig Live', roleId: 'cyber', guestName: ROLES.cyber.guest, role: ROLES.cyber.role,
-  topic: ROLES.cyber.topic, notes: '', minutes: 5, language: 'en', layout: 'side', greeting: '', faceId: '',
+  topic: ROLES.cyber.topic, notes: '', minutes: 5, language: 'en', layout: 'side', greeting: '', faceId: '', camera: 'iphone',
 };
 
 export default function LivePanel() {
@@ -126,7 +126,11 @@ export default function LivePanel() {
           <Field label="Language"><Sel value={show.language} onChange={set('language')} options={LANGUAGES} /></Field>
         </div>
         <Field label="Recording layout"><Sel value={show.layout} onChange={set('layout')} options={LAYOUTS} /></Field>
-        <p className="muted small">The call ends by itself at the max length, so a forgotten call can't use up your Tavus minutes. Wear headphones so the AI's voice doesn't echo into your mic.</p>
+        <Field label="Your camera & mic"><Sel value={show.camera} onChange={set('camera')} options={CAMERAS} /></Field>
+        {show.camera === 'iphone'
+          ? <p className="muted small">📱 When you go live, a QR code appears. Scan it with the iPhone camera and it joins as your camera and mic, with the AI guest on its screen. This PC only records, so it needs no webcam, mic or speakers. Both need internet.</p>
+          : <p className="muted small">Wear headphones so the AI's voice doesn't echo into your mic.</p>}
+        <p className="muted small">The call ends by itself at the max length, so a forgotten call can't use up your Tavus minutes.</p>
         <button className="primary wide" disabled={!face} onClick={goLive}><Icon n="live" /> Go live with {show.guestName || 'the AI guest'}</button>
       </>}
 

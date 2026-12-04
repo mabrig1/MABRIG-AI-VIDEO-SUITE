@@ -2,7 +2,8 @@
 // guest into one show layout on a canvas, mixes both voices, and records it.
 import React, { useEffect, useRef, useState } from 'react';
 import Daily from '@daily-co/daily-js';
-import { LAYOUTS } from '@engine/live.js';
+import QRCode from 'qrcode';
+import { LAYOUTS, phoneLink, isPhone } from '@engine/live.js';
 import { fmt } from '@engine/timeline.js';
 import { call } from '../lib/api.js';
 import { useApp } from '../App.jsx';
@@ -80,7 +81,7 @@ function banner(g, W, show, top, h, lines = 1) {
   wrap(g, show.topic, W - 120, lines).forEach((l, i) => g.fillText(l, 60, top + title + sub * 1.3 * (i + 1)));
 }
 
-function drawFrame(g, layout, show, host, guest) {
+function drawFrame(g, layout, show, host, guest, { mirrorHost = true, hostWait = 'Camera starting…' } = {}) {
   const { w: W, h: H } = LAYOUTS[layout] || LAYOUTS.side;
   const bg = g.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#1c1310'); bg.addColorStop(1, '#0c0a09');
@@ -90,7 +91,7 @@ function drawFrame(g, layout, show, host, guest) {
     banner(g, W, show, 30, 200, 2);
     pane(g, guest, 40, 250, W - 80, 800, { placeholder: wait });
     nameTag(g, 70, 250 + 800 - 30, show.guestName, true, 1.1);
-    pane(g, host, 40, 1090, W - 80, 790, { mirror: true, placeholder: 'Camera starting…' });
+    pane(g, host, 40, 1090, W - 80, 790, { mirror: mirrorHost, placeholder: hostWait });
     nameTag(g, 70, 1090 + 790 - 30, show.hostName, false, 1.1);
   } else if (layout === 'guest') {
     if (!cover(g, guest, 0, 0, W, H)) {
@@ -102,14 +103,14 @@ function drawFrame(g, layout, show, host, guest) {
     nameTag(g, 60, H - 50, show.guestName, true);
     const d = 360, x = W - d - 50, y = H - d - 50;
     g.save(); g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2); g.clip();
-    g.fillStyle = '#14100e'; g.fillRect(x, y, d, d); cover(g, host, x, y, d, d, true); g.restore();
+    g.fillStyle = '#14100e'; g.fillRect(x, y, d, d); cover(g, host, x, y, d, d, mirrorHost); g.restore();
     g.lineWidth = 8; g.strokeStyle = FIRE; g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2); g.stroke();
     g.font = '700 30px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff';
     g.fillText(fit(g, show.hostName || '', d + 40), x + d / 2, y - 18); g.textAlign = 'left';
   } else {
     banner(g, W, show, 20, 150);
     const pw = (W - 120) / 2, ph = 840, py = 190;
-    pane(g, host, 40, py, pw, ph, { mirror: true, placeholder: 'Camera starting…' });
+    pane(g, host, 40, py, pw, ph, { mirror: mirrorHost, placeholder: hostWait });
     nameTag(g, 70, py + ph - 30, show.hostName, false);
     pane(g, guest, 80 + pw, py, pw, ph, { placeholder: wait });
     nameTag(g, 110 + pw, py + ph - 30, show.guestName, true);
@@ -118,30 +119,35 @@ function drawFrame(g, layout, show, host, guest) {
 
 export default function LiveStudio({ show, face, onClose }) {
   const { importFiles, addToTimeline, toast } = useApp();
+  const phone = show.camera === 'iphone';
   const [status, setStatus] = useState('starting'); // starting | waiting | live | ended | error
   const [err, setErr] = useState('');
   const [rec, setRec] = useState('off'); // off | rec | saving
   const [elapsed, setElapsed] = useState(0);
   const [recSecs, setRecSecs] = useState(0);
   const [micOn, setMicOn] = useState(true);
+  const [phoneOn, setPhoneOn] = useState(false);
+  const [qr, setQr] = useState(null); // { link, img }
   const canvas = useRef(null);
-  const hostV = useRef(null), guestV = useRef(null), guestA = useRef(null);
-  const st = useRef({ daily: null, convId: null, tracks: {}, recorder: null, ac: null, t0: 0, recT0: 0, closed: false });
+  const hostV = useRef(null), guestV = useRef(null), guestA = useRef(null), phoneA = useRef(null);
+  const st = useRef({ daily: null, convId: null, tracks: {}, guestId: null, recorder: null, ac: null, t0: 0, recT0: 0, closed: false });
   const layout = LAYOUTS[show.layout] ? show.layout : 'side';
   const { w: W, h: H } = LAYOUTS[layout];
 
   // draw loop
   useEffect(() => {
     const g = canvas.current.getContext('2d');
+    const opts = phone ? { mirrorHost: false, hostWait: 'Scan the QR code with your iPhone' } : {};
     let on = true;
-    const tick = () => { if (!on) return; drawFrame(g, layout, show, hostV.current, guestV.current); requestAnimationFrame(tick); };
+    const tick = () => { if (!on) return; drawFrame(g, layout, show, hostV.current, guestV.current, opts); requestAnimationFrame(tick); };
     tick();
     return () => { on = false; };
-  }, [layout, show]);
+  }, [layout, show, phone]);
 
   const attach = (kind, track) => {
-    st.current.tracks[kind] = track;
-    const el = { host: hostV, guest: guestV, guestAudio: guestA }[kind]?.current;
+    if (kind === 'mic') st.current.tracks.mic = track;
+    else st.current.tracks[kind] = track;
+    const el = { host: hostV, guest: guestV, guestAudio: guestA, mic: phone ? phoneA : null }[kind]?.current;
     if (!el) return;
     if (el.srcObject?.getTracks?.()[0] === track) return;
     el.srcObject = new MediaStream([track]);
@@ -157,23 +163,42 @@ export default function LiveStudio({ show, face, onClose }) {
         const r = await call('live:start', show);
         s.convId = r.conversationId;
         if (s.closed) { call('live:end', r.conversationId).catch(() => {}); return; }
+        if (phone) {
+          const link = phoneLink(r.url, show.hostName);
+          setQr({ link, img: await QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#000000', light: '#ffffff' } }) });
+        }
         daily = Daily.createCallObject({ dailyConfig: { avoidEval: true }, subscribeToTracksAutomatically: true });
         s.daily = daily;
-        daily.on('track-started', ({ participant, track, type }) => {
-          if (!participant) return;
-          if (participant.local) { if (type === 'video') attach('host', track); if (type === 'audio') s.tracks.mic = track; return; }
+        daily.on('track-started', ({ participant: p, track, type }) => {
+          if (!p) return;
+          if (p.local) { if (!phone && type === 'video') attach('host', track); if (!phone && type === 'audio') attach('mic', track); return; }
+          if (isPhone(p)) {
+            if (type === 'video') attach('host', track);
+            if (type === 'audio') attach('mic', track);
+            setPhoneOn(true);
+            daily.updateReceiveSettings({ [p.session_id]: { video: { layer: 2 } } }).catch(() => {});
+            return;
+          }
+          s.guestId = p.session_id;
           if (type === 'video') { attach('guest', track); setStatus('live'); }
           if (type === 'audio') attach('guestAudio', track);
         });
-        daily.on('participant-left', ({ participant }) => { if (!participant.local) setStatus('ended'); });
+        daily.on('participant-left', ({ participant: p }) => {
+          if (p.local) return;
+          if (isPhone(p)) { setPhoneOn(false); if (hostV.current) hostV.current.srcObject = null; s.tracks.mic = null; toast('Your iPhone left the call. Scan the QR code again to reconnect.', 'error'); return; }
+          if (!s.guestId || p.session_id === s.guestId) setStatus('ended');
+        });
         daily.on('left-meeting', () => setStatus((x) => (x === 'error' ? x : 'ended')));
         daily.on('error', (e) => { setErr(e?.errorMsg || 'The call failed.'); setStatus('error'); });
         daily.on('camera-error', (e) => toast(`Camera/mic problem: ${e?.errorMsg?.msg || e?.errorMsg || 'check Windows privacy settings'}`, 'error'));
-        await daily.join({ url: r.url, userName: show.hostName || 'Host', startVideoOff: false, startAudioOff: false });
+        // iPhone mode: this PC joins with camera and mic off; the phone brings both.
+        await daily.join({ url: r.url, userName: show.hostName || 'Host', startVideoOff: phone, startAudioOff: phone });
         s.t0 = Date.now();
-        const me = daily.participants().local?.tracks;
-        if (me?.video?.persistentTrack) attach('host', me.video.persistentTrack);
-        if (me?.audio?.persistentTrack) s.tracks.mic = me.audio.persistentTrack;
+        if (!phone) {
+          const me = daily.participants().local?.tracks;
+          if (me?.video?.persistentTrack) attach('host', me.video.persistentTrack);
+          if (me?.audio?.persistentTrack) attach('mic', me.audio.persistentTrack);
+        }
         setStatus((x) => (x === 'live' ? x : 'waiting'));
       } catch (e) {
         setErr(e.message || String(e)); setStatus('error');
@@ -244,6 +269,8 @@ export default function LiveStudio({ show, face, onClose }) {
 
   const max = show.minutes * 60;
   const left = Math.max(0, max - elapsed);
+  const inCall = status === 'live' || status === 'waiting';
+  const canRec = status === 'live' && (!phone || phoneOn);
   const label = { starting: 'Starting the call…', waiting: `Connected. Waiting for ${show.guestName || 'the AI guest'} to join…`, live: 'LIVE', ended: 'Call ended', error: 'Call failed' }[status];
 
   return (
@@ -252,28 +279,47 @@ export default function LiveStudio({ show, face, onClose }) {
         <div className="row">
           <h2>{show.showName || 'Live AI Guest'}</h2>
           <span className={`livebadge ${status}`}>{status === 'live' ? '● LIVE' : label}</span>
+          {phone && inCall && <span className={`livebadge ${phoneOn ? 'phone' : ''}`}>{phoneOn ? '📱 iPhone connected' : '📱 Waiting for iPhone'}</span>}
           <div className="spacer" />
-          {(status === 'live' || status === 'waiting') && <span className={`small ${left < 60 ? 'warn' : 'muted'}`}>Call {fmt(elapsed).slice(0, 5)} · ends in {fmt(left).slice(0, 5)}</span>}
+          {inCall && <span className={`small ${left < 60 ? 'warn' : 'muted'}`}>Call {fmt(elapsed).slice(0, 5)} · ends in {fmt(left).slice(0, 5)}</span>}
         </div>
-        <div className="studio-stage" style={{ aspectRatio: `${W} / ${H}` }}>
-          <canvas ref={canvas} width={W} height={H} />
-          {rec === 'rec' && <span className="recdot">● REC {fmt(recSecs).slice(0, 5)}</span>}
+        <div className="studio-body">
+          <div className="studio-stage">
+            <canvas ref={canvas} width={W} height={H} />
+            {rec === 'rec' && <span className="recdot">● REC {fmt(recSecs).slice(0, 5)}</span>}
+          </div>
+          {phone && qr && !phoneOn && status !== 'ended' && status !== 'error' && (
+            <div className="qrcard">
+              <h3>Scan with your iPhone</h3>
+              <img src={qr.img} alt="QR code that opens the phone camera page" />
+              <ol className="small">
+                <li>Open the iPhone <b>Camera</b> app and point it at this code.</li>
+                <li>Tap the yellow link, then <b>Join the show</b>, and allow camera and microphone.</li>
+                <li>Plug in EarPods so the AI's voice goes to your ears, not the mic.</li>
+              </ol>
+              <button className="link small" onClick={() => navigator.clipboard?.writeText(qr.link).then(() => toast('Link copied. Send it to your phone, e.g. on WhatsApp to yourself.'))}>Copy link instead</button>
+            </div>
+          )}
         </div>
         {status === 'error' && <p className="warn">⚠ {err}</p>}
-        {status === 'waiting' && <p className="muted small">Tavus usually brings the AI guest in within a few seconds. Say hello when you see them.</p>}
+        {status === 'waiting' && <p className="muted small">Tavus usually brings the AI guest in within a few seconds.{phone ? ' Your iPhone can join before or after the guest.' : ' Say hello when you see them.'}</p>}
+        {phone && status === 'live' && !phoneOn && <p className="warn small">Recording starts once your iPhone is connected.</p>}
         <div className="row gap">
-          {rec === 'off' && <button className="primary" disabled={status !== 'live'} onClick={startRec}>● Start recording</button>}
+          {rec === 'off' && <button className="primary" disabled={!canRec} onClick={startRec}>● Start recording</button>}
           {rec === 'rec' && <button className="danger" onClick={stopRec}>■ Stop recording</button>}
           {rec === 'saving' && <span className="muted">Saving & converting to MP4…</span>}
-          <button onClick={toggleMic} disabled={status !== 'live' && status !== 'waiting'}>{micOn ? '🎙 Mute mic' : '🔇 Unmute mic'}</button>
+          {!phone && <button onClick={toggleMic} disabled={!inCall}>{micOn ? '🎙 Mute mic' : '🔇 Unmute mic'}</button>}
+          {phone && <span className="muted small">Mute, flip camera and leave are on the iPhone.</span>}
           <div className="spacer" />
-          {(status === 'live' || status === 'waiting' || status === 'starting') && <button className="danger" onClick={endCall}>End call</button>}
+          {(inCall || status === 'starting') && <button className="danger" onClick={endCall}>End call</button>}
           <button onClick={close} disabled={rec !== 'off'} title={rec !== 'off' ? 'Stop the recording first' : undefined}>{status === 'ended' || status === 'error' ? 'Close' : 'Hide studio (ends call)'}</button>
         </div>
-        <p className="muted small">{face ? `${face.name}${face.model ? ` · ${face.model}` : ''} · ` : ''}Your camera and mic are used for the call. The AI guest is clearly labelled "AI GUEST" in the recording.</p>
+        <p className="muted small">{face ? `${face.name}${face.model ? ` · ${face.model}` : ''} · ` : ''}{phone ? 'Your iPhone is the camera and mic; this PC only records, so it needs no webcam, mic or speakers.' : 'Your camera and mic are used for the call.'} The AI guest is clearly labelled "AI GUEST" in the recording.</p>
         <video ref={hostV} muted playsInline style={{ display: 'none' }} />
         <video ref={guestV} muted playsInline style={{ display: 'none' }} />
-        <audio ref={guestA} autoPlay />
+        {/* In iPhone mode the guest is heard on the phone; these stay muted but keep the audio flowing into the recording. */}
+        <audio ref={guestA} autoPlay muted={phone} />
+        <audio ref={phoneA} autoPlay muted />
       </div>
     </div>
   );

@@ -105,3 +105,36 @@ test('time limit is clamped to 1–60 minutes', async () => {
   await live.startConversation('tv_good', { ...show, minutes: 500 }, { base });
   assert.equal(log.find((l) => l.url === '/conversations').body.properties.max_call_duration, 3600);
 });
+
+test('iPhone camera mode lets three people into the call (PC, iPhone, AI guest)', async () => {
+  log = [];
+  await live.startConversation('tv_good', { ...show, camera: 'iphone' }, { base });
+  assert.equal(log.find((l) => l.url === '/conversations').body.max_participants, 3);
+  log = [];
+  await live.startConversation('tv_good', { ...show, camera: 'pc' }, { base });
+  assert.equal(log.find((l) => l.url === '/conversations').body.max_participants, undefined);
+});
+
+test('phone link carries the call link after # and the phone is recognised', () => {
+  const link = live.phoneLink('https://tavus.daily.co/c_1', 'Mabrig Korie');
+  assert.ok(link.startsWith('https://vstudio.mabrigkorie.org/live/#'));
+  const p = new URLSearchParams(new URL(link).hash.slice(1));
+  assert.equal(p.get('room'), 'https://tavus.daily.co/c_1');
+  assert.equal(p.get('name'), 'Mabrig Korie');
+  assert.equal(live.isPhone({ user_name: `Mabrig Korie${live.PHONE_TAG}` }), true);
+  assert.equal(live.isPhone({ user_name: 'x', userData: { mabrig: live.PHONE_ROLE } }), true);
+  assert.equal(live.isPhone({ user_name: 'Anna' }), false);
+  assert.equal(live.isPhone({ user_name: `Me${live.PHONE_TAG}`, local: true }), false);
+  assert.equal(live.isCallUrl('https://tavus.daily.co/c_1'), true);
+  assert.equal(live.isCallUrl('https://evil.example/c_1'), false);
+  assert.equal(live.isCallUrl('https://daily.co.evil.example/c'), false);
+  assert.equal(live.isCallUrl('http://tavus.daily.co/c_1'), false);
+});
+
+test('the phone page uses the same tags as the desktop app', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../website/live/app.js', import.meta.url), 'utf8');
+  assert.ok(src.includes(`const PHONE_TAG = '${live.PHONE_TAG}';`));
+  assert.ok(src.includes(`const PHONE_ROLE = '${live.PHONE_ROLE}';`));
+  assert.ok(src.includes(`@daily-co/daily-js@${JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url))).devDependencies['@daily-co/daily-js'].replace('^', '')}/`));
+});
