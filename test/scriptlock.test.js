@@ -1,5 +1,6 @@
 // Script Lock: comparison engine and timeline operations (pure JS, no FFmpeg needed).
 import { test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { align, normalize, withActions, cutRanges, subtractRanges, sourceToTimeline, scriptCues, fixList } from '../engine/scriptlock.js';
 import { layout } from '../engine/timeline.js';
@@ -122,4 +123,10 @@ test('source times map to the timeline after cuts and give script-exact captions
   cues.forEach((c, i) => { assert.ok(c.end > c.start); if (cues[i + 1]) assert.ok(c.end <= cues[i + 1].start + 1e-9); });
   const fl = fixList({ source: 'take.mp4', take: { in: 0, out: 6 }, script, result: r, issues: r.issues });
   assert.deepEqual(fl.fixes.map((f) => f.action), ['cut', 'regenerate']);
+});
+
+test('the website copy of the engine matches engine/scriptlock.js', () => {
+  const a = fs.readFileSync(new URL('../engine/scriptlock.js', import.meta.url), 'utf8');
+  const b = fs.readFileSync(new URL('../website/scriptlock/scriptlock.js', import.meta.url), 'utf8');
+  assert.equal(b, a, 'website/scriptlock/scriptlock.js is out of date: copy engine/scriptlock.js over it');
 });

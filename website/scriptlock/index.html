@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Script Lock — preach with fire, the script keeps the words exact</title>
+<meta name="description" content="Record with energy, paste the script you meant to say, and Script Lock finds every wrong, skipped and stumbled word. Free, in your browser. Your video stays on your device." />
+<meta name="theme-color" content="#0c0a09" />
+<link rel="icon" href="/favicon.png" />
+<style>
+  :root { --bg:#0c0a09; --bg2:#151210; --bg3:#1f1a17; --bg4:#2a2420; --line:#2f2824; --text:#f5efe9; --muted:#a59a91;
+          --fire:#f97316; --fire2:#fb923c; --gold:#fbbf24; --ok:#22c55e; --bad:#fca5a5; --badbg:#4a1414; --missbg:#45330b; color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; max-width: 760px; margin: auto; }
+  header img { width: 36px; height: 36px; }
+  header h1 { font-size: 18px; margin: 0; } header .tag { color: var(--gold); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; }
+  header .sp { flex: 1; } header a { color: var(--muted); font-size: 13px; text-decoration: none; }
+  main { max-width: 760px; margin: 0 auto; padding: 4px 14px 40px; }
+  .lead { color: var(--muted); margin: 6px 2px 4px; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+  h2 .n { width: 24px; height: 24px; border-radius: 50%; background: var(--fire); display: grid; place-items: center; font-size: 13px; flex: none; }
+  h3 { font-size: 12px; margin: 18px 0 8px; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; }
+  p { margin: 6px 0; } .muted { color: var(--muted); font-size: 13px; } .small { font-size: 12px; }
+  button, .btn { font: inherit; font-weight: 600; color: var(--text); background: var(--bg4); border: 1px solid var(--line); border-radius: 11px;
+    padding: 11px 14px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; }
+  button:disabled { opacity: .45; cursor: default; }
+  .primary { background: linear-gradient(135deg, var(--fire), #ea580c); border-color: #c2410c; color: #fff; }
+  .wide { width: 100%; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); margin: 8px 0; }
+  input[type=text], select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  textarea { min-height: 190px; resize: vertical; line-height: 1.55; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--fire); outline-offset: 1px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--muted); margin: 10px 0; }
+  .check input { width: 20px; height: 20px; accent-color: var(--fire); margin-top: 1px; flex: none; }
+  video { width: 100%; max-height: 46vh; border-radius: 12px; background: #000; display: block; }
+  .pick { display: grid; place-items: center; text-align: center; border: 2px dashed var(--line); border-radius: 12px; padding: 26px 14px; cursor: pointer; }
+  .pick.over { border-color: var(--fire); background: #2a160b; }
+  .pick b { display: block; font-size: 16px; margin-bottom: 2px; }
+  .bar { height: 8px; border-radius: 9px; background: var(--bg4); overflow: hidden; margin-top: 12px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--fire); transition: width .3s; }
+  .stage { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .err { color: var(--bad); font-size: 13.5px; white-space: pre-wrap; }
+  .score { display: flex; gap: 14px; align-items: center; }
+  .big { font-size: 42px; font-weight: 800; line-height: 1; color: var(--fire2); letter-spacing: -.02em; }
+  .big small { font-size: 16px; color: var(--muted); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 6px; }
+  .chips button { min-height: 34px; padding: 4px 12px; font-size: 13px; border-radius: 999px; font-weight: 500; }
+  .chips button[aria-pressed=true] { border-color: var(--fire); color: var(--fire2); }
+  .issues { max-height: 46vh; overflow-y: auto; border-top: 1px solid var(--line); }
+  .iss { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 4px 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .iss .t { background: none; border: 0; color: var(--fire2); padding: 0; min-height: 0; font-variant-numeric: tabular-nums; align-self: start; font-weight: 500; }
+  .what { overflow-wrap: anywhere; } .what s { color: var(--muted); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 0 7px; margin-right: 6px; background: var(--bg4); }
+  .b-wrong { background: var(--badbg); color: var(--bad); } .b-missing { background: var(--missbg); color: var(--gold); } .b-adlib { background: #4a2510; color: var(--fire2); }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .acts button { min-height: 32px; padding: 3px 12px; font-size: 12.5px; border-radius: 999px; font-weight: 500; }
+  .acts button[aria-pressed=true] { background: var(--fire); border-color: var(--fire); color: #fff; }
+  .marked { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 2; max-height: 50vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .w { cursor: pointer; border-radius: 3px; padding: 0 1px; }
+  .w.now { background: var(--fire); color: #fff; }
+  .w.bad { background: var(--badbg); color: var(--bad); font-weight: 700; }
+  .w.miss { background: var(--missbg); color: var(--gold); font-weight: 700; text-decoration: underline dashed; }
+  .was { font-family: system-ui, sans-serif; font-size: 12px; color: var(--muted); text-decoration: line-through; cursor: pointer; }
+  .chip { font-family: system-ui, sans-serif; font-size: 12px; border-radius: 6px; padding: 1px 7px; cursor: pointer; white-space: nowrap; }
+  .chip.cut { background: var(--bg4); color: var(--muted); text-decoration: line-through; } .chip.keep { background: #4a2510; color: var(--fire2); }
+  .exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+  .hide { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 16px 40px; }
+  footer a { color: var(--fire2); }
+  @media (max-width: 420px) { .grid2 { grid-template-columns: minmax(0,1fr); gap: 0; } .big { font-size: 36px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt="" />
+  <div><div class="tag">Mabrig AI Video Suite</div><h1>Script Lock</h1></div>
+  <div class="sp"></div>
+  <a href="/">Windows suite →</a>
+</header>
+<main>
+  <p class="lead">Preach with fire and stop memorising. Paste the words you meant to say, and Script Lock finds every wrong, skipped and stumbled word in your video. The AI runs in this browser, so your video never leaves your device.</p>
+
+  <section class="card">
+    <h2><span class="n">1</span>Your recording</h2>
+    <label class="pick" id="pick" for="file"><div><b>Choose or record a video</b><span class="muted">Mistakes are fine. Preach with energy. MP4, MOV, WebM, MP3 or WAV.</span></div></label>
+    <input type="file" id="file" accept="video/*,audio/*" class="hide" />
+    <div id="player" class="hide">
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div class="row" style="margin-top:8px"><span class="muted small" id="fname" style="flex:1"></span><button id="change">Change</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>The correct script</h2>
+    <textarea id="script" placeholder="Paste the exact words you meant to say: your sermon, teaching or video script."></textarea>
+    <p class="muted small" id="wc">0 words</p>
+    <details>
+      <summary class="muted">Settings</summary>
+      <div class="grid2">
+        <label class="f">Accuracy
+          <select id="model">
+            <option value="tiny">Fast (40 MB download)</option>
+            <option value="base" selected>Balanced (77 MB)</option>
+            <option value="small">Best (250 MB, laptop)</option>
+          </select></label>
+        <label class="f">Language
+          <select id="lang">
+            <option value="english">English</option><option value="">Auto-detect</option><option value="yoruba">Yoruba</option>
+            <option value="hausa">Hausa</option><option value="french">French</option><option value="spanish">Spanish</option><option value="portuguese">Portuguese</option>
+          </select></label>
+      </div>
+      <label class="check hide" id="gpuRow"><input type="checkbox" id="gpu" /><span>Use the graphics card (faster on laptops, experimental)</span></label>
+      <label class="f">Ad-libs to keep (not counted as mistakes)<input type="text" id="keep" /></label>
+    </details>
+  </section>
+
+  <button class="primary wide" id="go" disabled>🔒 Check my delivery</button>
+  <p class="muted small" id="goHint" style="text-align:center">Add a recording and your script.</p>
+  <div id="prog" class="hide"><div class="bar"><i id="fill"></i></div><div class="stage" id="stage"></div></div>
+  <p class="err hide" id="err"></p>
+
+  <section class="card hide" id="results">
+    <div class="score"><div class="big" id="acc">0<small>%</small></div>
+      <div><b id="accLine"></b><div class="muted small" id="fixLine"></div></div></div>
+    <label class="check"><input type="checkbox" id="skip" checked /><span><b style="color:var(--text)">Play without stumbles</b>: the video jumps over everything marked Cut, so you can hear the clean version.</span></label>
+    <div class="chips" id="filters"></div>
+    <div class="issues" id="issues"></div>
+    <h3>Your script, marked</h3>
+    <div class="marked" id="marked"></div>
+    <p class="muted small">Tap a word to jump to it. Red: you said a different word. Amber: you skipped it. Struck through: a stumble.</p>
+    <div class="exports">
+      <button id="exSrt">💬 Captions (.srt)</button>
+      <button id="exFix">🧾 Fix list (.json)</button>
+    </div>
+    <p class="muted small">To cut the stumbles out of the video file itself, use the Script Lock tab in the <a href="/" style="color:var(--fire2)">Windows suite</a>. Fixing wrong words in your cloned voice, with lip-sync, is coming next.</p>
+  </section>
+</main>
+<footer>Stay on fire. Never stop burning. · <a href="/">Mabrig AI Video Suite</a></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
