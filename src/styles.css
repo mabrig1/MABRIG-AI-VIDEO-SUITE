@@ -222,3 +222,5 @@ label.check input { margin-top: 2px; accent-color: var(--fire); width: auto; fle
 .livebadge.live { color: #fff; background: #b91c1c; border-color: #ef4444; font-weight: 700; }
 .livebadge.error { color: var(--red); }
 span.warn { color: var(--gold); }
+
+.tabs { overflow-y:auto; }

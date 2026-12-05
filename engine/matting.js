@@ -72,33 +72,47 @@ export async function createMatte(input, { maxSide = 1280, start = 0, end, onPro
 
 /**
  * Remove / replace the background of a video.
- * background: { type: 'green'|'color'|'blur'|'image'|'transparent', color, image }
+ * background: { type: 'green'|'color'|'blur'|'image'|'video'|'transparent', color, image, video }
  */
 export async function removeBackground(input, output, { background = { type: 'green' }, onProgress, signal, maxSide, start = 0, end } = {}) {
   const info = await probe(input);
   const len = (end ?? info.duration) - start;
+  // Validate replacement media before running the expensive segmentation pass.
+  if (background.type === 'video' || background.type === 'image') {
+    const path = background.type === 'video' ? background.video : background.image;
+    if (typeof path !== 'string' || !path) throw new Error('Select a replacement background file.');
+    const replacement = await probe(path);
+    if (!replacement.hasVideo || (background.type === 'video' && (replacement.isImage || replacement.duration <= 0))) throw new Error('Select a valid replacement video or image.');
+  }
   const m = await createMatte(input, { maxSide, start, end, signal, onProgress: (p) => onProgress?.(p * 0.85) });
+  try {
+    await compositeMatte(input, output, m, { background, start, len, signal, onProgress: p => onProgress?.(0.85 + p * 0.15) });
+  } finally {
+    fs.rm(m.matte, { force: true }, () => {});
+  }
+  return output;
+}
+
+/** Composite a precomputed alpha matte. Also used by model-free rendering tests. */
+export async function compositeMatte(input, output, m, { background = { type: 'green' }, start = 0, len, signal, onProgress } = {}) {
   const { w, h } = m;
   const ins = ['-ss', String(start), '-t', String(len), '-i', input, '-i', m.matte];
   let bg;
   switch (background.type) {
     case 'blur': bg = `[0:v]scale=${w}:${h},boxblur=25:3[bg]`; break;
-    case 'image': ins.push('-loop', '1', '-i', background.image); bg = `[2:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1[bg]`; break;
+    case 'image': ins.push('-loop', '1', '-i', background.image); bg = `[2:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,fps=${m.fps},setpts=PTS-STARTPTS[bg]`; break;
+    case 'video': ins.push('-stream_loop', '-1', '-i', background.video); bg = `[2:v]scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,fps=${m.fps},setpts=PTS-STARTPTS[bg]`; break;
     case 'color': bg = `color=c=${(background.color || '#000000').replace('#', '0x')}:s=${w}x${h}:r=${m.fps}[bg]`; break;
     case 'transparent': bg = null; break;
     default: bg = `color=c=0x00FF00:s=${w}x${h}:r=${m.fps}[bg]`;
   }
-  const fg = `[0:v]scale=${w}:${h},format=rgba[fgc];[1:v]scale=${w}:${h},format=gray[al];[fgc][al]alphamerge[fg]`;
+  const fg = `[0:v]scale=${w}:${h},fps=${m.fps},setsar=1,setpts=PTS-STARTPTS,format=rgba[fgc];[1:v]scale=${w}:${h},setsar=1,setpts=PTS-STARTPTS,format=gray[al];[fgc][al]alphamerge[fg]`;
   const graph = bg ? `${fg};${bg};[bg][fg]overlay=shortest=1:format=auto,format=yuv420p[v]` : `${fg};[fg]format=yuva420p[v]`;
   const transparent = background.type === 'transparent';
   const args = [...ins, '-filter_complex', graph, '-map', '[v]', '-map', '0:a?',
     ...(transparent ? ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '30', '-row-mt', '1', '-c:a', 'libopus']
       : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart']),
     '-t', String(len), output];
-  try {
-    await runFFmpeg(args, { duration: len, signal, onProgress: (p) => onProgress?.(0.85 + p * 0.15) });
-  } finally {
-    fs.rm(m.matte, { force: true }, () => {});
-  }
+  await runFFmpeg(args, { duration: len, signal, onProgress });
   return output;
 }

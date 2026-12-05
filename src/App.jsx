@@ -11,13 +11,14 @@ import GeneratePanel from './components/GeneratePanel.jsx';
 import VoicePanel from './components/VoicePanel.jsx';
 import ScriptLockPanel from './components/ScriptLockPanel.jsx';
 import LivePanel from './components/LivePanel.jsx';
+import BackgroundPanel from './components/BackgroundPanel.jsx';
 import { Icon } from './components/Icon.jsx';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
 const TABS = [
-  ['generate', 'Generate', 'gen'], ['voice', 'Voice', 'mic'], ['live', 'Live AI', 'live'], ['scriptlock', 'Script Lock', 'lock'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
+  ['background', 'Background', 'wand'], ['generate', 'Generate', 'gen'], ['voice', 'Voice', 'mic'], ['live', 'Live AI', 'live'], ['scriptlock', 'Script Lock', 'lock'], ['media', 'Media', 'film'], ['text', 'Text', 'type'], ['audio', 'Music', 'music'], ['captions', 'Captions', 'cc'],
   ['looks', 'Looks', 'sparkle'], ['ai', 'AI Tools', 'wand'], ['record', 'Record', 'rec'], ['tools', 'Quick Cut', 'scissors'],
 ];
 
@@ -200,9 +201,9 @@ export default function App() {
     if (!clip || clip.info?.isImage) return;
     const transparent = background.type === 'transparent';
     const out = `${stripExt(clip.path)}-nobg-${Date.now().toString(36)}.${transparent ? 'webm' : 'mp4'}`;
-    await runJob('Removing background', 'job:removebg', clip.path, out, { background, start: clip.in, end: clip.out });
+    await runJob(background.type === 'video' ? 'Replacing with animated background' : 'Removing background', 'job:removebg', clip.path, out, { background, start: clip.in, end: clip.out });
     const [item] = await importFiles([out]);
-    if (item && !transparent) update((d) => { const c = d.clips.find((x) => x.id === clipId); Object.assign(c, { path: out, info: item.info, in: 0, out: item.info.duration }); });
+    if (item && !transparent) update((d) => { const c = d.clips.find((x) => x.id === clipId); if (c && c.path === clip.path) Object.assign(c, { path: out, info: item.info, thumbUrl: item.thumb, in: 0, out: item.info.duration }); });
     toast(transparent ? `Saved transparent video: ${baseName(out)}` : 'Background replaced on the timeline clip.', 'success', { label: 'Show file', fn: () => call('shell:show', out) });
   }, [project.clips, runJob, importFiles, update, toast]);
 
@@ -264,7 +265,7 @@ export default function App() {
     runJob, toast, importFiles, addToTimeline, splitAtPlayhead, deleteSelected, duplicateSelected,
     autoCutClip, autoCutAll, generateCaptions, removeBgClip, setShowExport, jobs,
   };
-  const Panel = { generate: GeneratePanel, voice: VoicePanel, live: LivePanel, scriptlock: ScriptLockPanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
+  const Panel = { background: BackgroundPanel, generate: GeneratePanel, voice: VoicePanel, live: LivePanel, scriptlock: ScriptLockPanel, media: MediaPanel, text: TextPanel, audio: AudioPanel, captions: CaptionsPanel, looks: LooksPanel, ai: AIPanel, record: RecordPanel, tools: ToolsPanel }[tab];
 
   return (
     <Ctx.Provider value={ctx}>
@@ -281,6 +282,7 @@ export default function App() {
           <input className="projname" value={project.name} onChange={(e) => update((d) => { d.name = e.target.value; }, false)} />
           <div className="spacer" />
           <span className="muted small">{ASPECTS[project.aspect]?.label} · {fmt(lay.total)}</span>
+          <button onClick={() => setTab('background')} title="Remove video background and replace with animated studio"><Icon n="wand" /> Remove &amp; Replace BG</button>
           <button className="primary" onClick={() => setShowExport(true)} disabled={!project.clips.length}><Icon n="export" /> Export</button>
         </header>
 

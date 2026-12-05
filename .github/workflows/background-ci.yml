@@ -1,0 +1,25 @@
+name: Animated background integration checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'engine/**'
+      - 'electron/**'
+      - 'test/**'
+      - '.github/workflows/background-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: node --test test/animated-background.test.js
+      - run: npm run build
