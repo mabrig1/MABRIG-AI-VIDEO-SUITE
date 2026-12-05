@@ -15,7 +15,7 @@
   fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=30', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (list) {
-      var rel = (list || []).filter(function (x) { return /^educast-v/.test(x.tag_name) && !x.draft; })[0];
+      var rel = (list || []).filter(function (x) { return /^educast-v\d/.test(x.tag_name) && !x.draft; })[0];
       if (!rel || !rel.assets) return;
       var v = rel.tag_name.replace(/^educast-v/, '');
       var setup = rel.assets.filter(function (a) { return /setup.*\.exe$/i.test(a.name); })[0];

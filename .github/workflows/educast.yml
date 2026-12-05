@@ -33,7 +33,10 @@ jobs:
       - name: Read version
         id: version
         shell: bash
-        run: echo "tag=educast-v$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_OUTPUT"
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test -n "$v"
+          echo "tag=educast-v$v" >> "$GITHUB_OUTPUT"
       - name: Check sources
         shell: bash
         run: |
@@ -45,6 +48,11 @@ jobs:
         with:
           name: Mabrig-EduCast-Windows
           path: educast/dist/*.exe
+      - name: Remove the misnamed first release (tag "educast-v" without a version)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release delete "educast-v" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
