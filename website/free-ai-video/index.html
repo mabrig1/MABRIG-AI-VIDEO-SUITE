@@ -267,6 +267,16 @@ html{scroll-padding-top:64px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
 .plans{display:grid;gap:8px}
+.wk-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.wk-bar b{font-size:15px;min-width:10em;text-align:center}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.wd{border:1px solid var(--line);border-radius:6px;padding:6px;min-height:92px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.wd.today{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.wd h4{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.wd.today h4{color:var(--red)}
+.wp{display:block;text-align:left;width:100%;border:0;border-radius:4px;padding:4px 6px;font:500 13px/1.25 Inter,sans-serif;cursor:pointer;color:#fff;overflow-wrap:anywhere}
+.st-Idea{background:#8a8a8a}.st-Scripted{background:#2d6cdf}.st-Clips{background:#b25a00}.st-Edited{background:#7a3fd1}.st-Posted{background:var(--go)}
+@media(max-width:600px){.wk{grid-template-columns:minmax(0,1fr)}.wd{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.wd h4{width:5.5em}.wp{width:auto}}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px;background:var(--bg)}
 .plan b{display:block;font-size:15px}
 .plan small{color:var(--mute);font-size:13px}
@@ -282,7 +292,7 @@ html{scroll-padding-top:64px}
     <div class="vp-grid">
       <div class="vp-in">
         <h3>Your video</h3>
-        <div class="pf"><label for="vTopic">Topic</label><input id="vTopic" value="fake WhatsApp verification codes"></div>
+        <div class="pf"><label for="vTopic" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Topic <button class="mini2" id="vIdea" type="button">💡 Give me an idea</button></label><input id="vTopic" value="fake WhatsApp verification codes"></div>
         <div class="pf"><label for="vNiche">Niche</label><select id="vNiche"><option value="cyber" selected>Cybersecurity</option><option value="gospel">Gospel and faith</option><option value="motiv">Motivation</option><option value="tech">Tech and AI tools</option></select></div>
         <div class="pf"><label for="vFormat">Format</label><select id="vFormat"><option value="s45" selected>YouTube Short, about 45 s</option><option value="s120">Longer Short, about 2 min</option><option value="long">Full video, about 10 min</option></select></div>
         <div class="pf"><label for="vGoal">Main goal</label><select id="vGoal"><option value="subs" selected>Get subscribers</option><option value="views">Get views and shares</option><option value="sell">Sell books or products</option><option value="app">Get people to try an app</option></select></div>
@@ -298,7 +308,10 @@ html{scroll-padding-top:64px}
         <div class="blk"><h3 id="vPlanTitle">Scene plan</h3><div class="beats" id="vBeats"></div></div>
         <div class="blk"><h3>Call to action and hashtags</h3><p id="vCta" style="margin:0 0 10px"></p><div class="tags" id="vTags"></div></div>
         <div class="blk"><h3>Before you publish <small id="vChkCount" style="font:500 14px Inter,sans-serif;color:var(--mute)"></small></h3><div class="chk" id="vChk"></div></div>
-        <div class="blk"><h3>My plans <small id="vPlanCount" style="font:500 14px Inter,sans-serif;color:var(--mute)"></small></h3><div class="plans" id="vPlans"></div></div>
+        <div class="blk"><h3>My plans <small id="vPlanCount" style="font:500 14px Inter,sans-serif;color:var(--mute)"></small></h3>
+          <div class="wk-bar"><button class="mini2" id="wkPrev" type="button" aria-label="Previous week">‹</button><b id="wkLabel"></b><button class="mini2" id="wkNext" type="button" aria-label="Next week">›</button><button class="mini2" id="wkToday" type="button">This week</button></div>
+          <div class="wk" id="wk"></div>
+          <div class="plans" id="vPlans"></div></div>
       </div>
     </div>
   </div>
@@ -352,11 +365,23 @@ html{scroll-padding-top:64px}
 .foot{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
 .foot .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
 .foot p{margin:0}
+.bk summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+.bk p{margin:4px 0 12px}
+.bk-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bk-file{display:inline-flex;align-items:center;cursor:pointer}
+#bkMsg{font-size:15px;color:var(--ink)}
 .foot b{color:var(--ink)}
 @media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer class="band foot">
   <div class="wrap">
+    <details class="bk" style="grid-column:1/-1">
+      <summary>Back up or move your data to another device</summary>
+      <p>Your clip log, saved prompts, video plans and checklist are stored only in this browser. To move them to your laptop or another phone, copy or download a backup here, then paste or open it on the other device.</p>
+      <div class="bk-act"><button class="ghost" id="bkCopy" type="button">Copy backup</button><button class="ghost" id="bkDown" type="button" hidden>Download backup file</button><label class="ghost bk-file" id="bkFileLbl">Open backup file<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></label></div>
+      <div class="pf" style="margin-top:12px"><label for="bkText">Or paste a backup</label><textarea id="bkText" placeholder="Paste the backup text here"></textarea></div>
+      <div class="bk-act"><button class="ghost" id="bkRestore" type="button">Restore from backup</button><span id="bkMsg" role="status"></span></div>
+    </details>
     <p><b>Clip counts are estimates.</b> Limits were checked on 4 December 2026 from each tool's help pages and recent reviews. Free plans change often, so trust the credit counter in your account.</p>
     <p><b>Before you post or sell a clip</b>, check the watermark and licence. Most free plans add a watermark, and some, such as PixVerse's, don't allow commercial use.</p>
   </div>
@@ -587,7 +612,6 @@ function renderPlanner(){
   document.getElementById("vTags").innerHTML=s.tags.map(x=>`<span>${esc(x)}</span>`).join("");
   document.getElementById("vChk").innerHTML=s.checks.map((c,i)=>`<label><input type="checkbox" data-ck="${esc(c)}" ${vchk[c]?"checked":""}> <span>${esc(c)}</span></label>`).join("");
   const done=s.checks.filter(c=>vchk[c]).length;document.getElementById("vChkCount").textContent=`${done} of ${s.checks.length} done`;
-  renderPlans();
 }
 const STATUSES=["Idea","Scripted","Clips made","Edited","Posted"];
 function renderPlans(){
@@ -604,7 +628,7 @@ function planText(){
   const s=vState();
   return [`YOUTUBE VIDEO PLAN: ${s.T}`,`Format: ${s.f.name} · Niche: ${s.n.word}`,"",`HOOK: ${s.hooks[0]}`,`Other hooks:\n- ${s.hooks.slice(1).join("\n- ")}`,"",`TITLE OPTIONS:\n- ${s.titles.join("\n- ")}`,"",`THUMBNAIL TEXT: ${s.n.thumb.join(" / ")}`,"","SCENE PLAN:",...s.beats.map(b=>`${b.tm} | ${b.name}: ${b.what}${b.clip?`\n   AI clip (${b.clip.tool}): ${b.clip.p}`:"\n   Film yourself on camera."}`),"",`CALL TO ACTION: ${s.cta}`,`HASHTAGS: ${s.tags.join(" ")}`,"",`CHECKLIST:\n- ${s.checks.join("\n- ")}`].join("\n");
 }
-Object.values(V).forEach(el=>{el.addEventListener("input",renderPlanner);el.addEventListener("change",renderPlanner)});
+Object.values(V).forEach(el=>el.addEventListener(el.tagName==="SELECT"?"change":"input",renderPlanner));
 document.getElementById("planner").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const s=vState();
   if(b.dataset.vc){const [k,i]=b.dataset.vc.split(":");copyText((k==="h"?s.hooks:s.titles)[+i],b,"Copy");return}
@@ -620,10 +644,50 @@ document.getElementById("planner").addEventListener("change",e=>{
   if(t.dataset.pd){const pl=plans.find(x=>x.id===t.dataset.pd);if(pl){pl.date=t.value;savePlans()}return}
   if(t.dataset.ps){const pl=plans.find(x=>x.id===t.dataset.ps);if(pl){pl.status=t.value;savePlans()}}
 });
-renderPlanner();
+renderPlanner();renderPlans();
+
+const onSite=/(^|\.)mabrigkorie\.org$/.test(location.hostname);
+/* Topic ideas */
+const IDEAS={cyber:["fake WhatsApp verification codes","SIM swap fraud","fake bank alert SMS","public Wi-Fi at the airport","QR code scams","AI voice-clone calls pretending to be family","fake job offers on Telegram","the passwords people still use"],
+ gospel:["waiting on God","praying when you feel nothing","the power of fasting","breaking generational curses","hearing God's voice","faith in a hard season","the fire of the Holy Spirit","forgiving those who hurt you"],
+ motiv:["starting again at 30","discipline over motivation","small daily wins","building with no money","the fear of failure","staying consistent on social media","learning skills for free","turning pain into purpose"],
+ tech:["making videos with free AI","writing with AI in 5 minutes","free AI tools for students","cloning your voice for free","AI for small businesses","turning a photo into a video","free alternatives to paid apps","coding with AI on your phone"]};
+document.getElementById("vIdea").addEventListener("click",()=>{const list=IDEAS[V.niche.value]||[];const cur=V.topic.value;let pick=cur;for(let i=0;i<8&&pick===cur;i++)pick=list[Math.floor(Math.random()*list.length)];V.topic.value=pick;renderPlanner()});
+
+/* Weekly calendar of saved plans */
+let wkOff=0;
+function weekStart(off){const d=new Date();d.setHours(0,0,0,0);const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow+off*7);return d}
+function renderWeek(){
+  const s=weekStart(wkOff),days=[...Array(7)].map((_,i)=>{const d=new Date(s);d.setDate(s.getDate()+i);return d});
+  const f=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short"});
+  document.getElementById("wkLabel").textContent=`${f.format(days[0])} – ${f.format(days[6])}`;
+  const tk=dayKey(new Date());
+  document.getElementById("wk").innerHTML=days.map(d=>{const k=dayKey(d);const items=plans.filter(p=>p.date===k);
+    return `<div class="wd ${k===tk?"today":""}"><h4>${new Intl.DateTimeFormat("en-GB",{weekday:"short"}).format(d)} ${d.getDate()}</h4>${items.map(p=>`<button class="wp st-${esc((p.status||"Idea").split(" ")[0])}" data-pl="${p.id}" title="${esc(p.status||"Idea")}">${esc(p.topic)}</button>`).join("")}</div>`}).join("");
+}
+const _renderPlans=renderPlans;renderPlans=function(){_renderPlans();renderWeek()};
+document.getElementById("wkPrev").addEventListener("click",()=>{wkOff--;renderWeek()});
+document.getElementById("wkNext").addEventListener("click",()=>{wkOff++;renderWeek()});
+document.getElementById("wkToday").addEventListener("click",()=>{wkOff=0;renderWeek()});
+document.getElementById("planner").addEventListener("change",e=>{if(e.target.dataset.pd||e.target.dataset.ps)renderWeek()});
+renderWeek();
+
+/* Backup and restore */
+const BK_KEYS=["","-mine","-plans","-vchk","-calc","-builder","-vin","-f","-seeded"].map(s=>KEY+s);
+function backupText(){const data={};BK_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)data[k]=v}catch(e){}});return JSON.stringify({app:"free-ai-video-daily",version:1,saved:new Date().toString(),data})}
+const bkMsg=document.getElementById("bkMsg");
+document.getElementById("bkCopy").addEventListener("click",e=>copyText(backupText(),e.currentTarget,"Copy backup"));
+if(onSite){const d=document.getElementById("bkDown");d.hidden=false;d.addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download=`free-ai-video-backup-${dayKey(new Date())}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)})}
+document.getElementById("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{document.getElementById("bkText").value=await f.text();bkMsg.textContent="File loaded. Tap Restore to use it."}catch(er){bkMsg.textContent="Couldn't read that file."}});
+document.getElementById("bkRestore").addEventListener("click",e=>{
+  const b=e.currentTarget;let obj;
+  try{obj=JSON.parse(document.getElementById("bkText").value)}catch(er){bkMsg.textContent="That doesn't look like a backup. Paste the whole text.";return}
+  if(!obj||obj.app!=="free-ai-video-daily"||typeof obj.data!=="object"){bkMsg.textContent="That isn't a Free AI Video Daily backup.";return}
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Tap again to replace this device's data";bkMsg.textContent="";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Restore from backup"}},4000);return}
+  try{Object.entries(obj.data).forEach(([k,v])=>{if(BK_KEYS.includes(k)&&typeof v==="string")localStorage.setItem(k,v)});bkMsg.textContent="Restored. Reloading…";setTimeout(()=>location.reload(),600)}catch(er){bkMsg.textContent="This browser blocked saving, so nothing was restored."}
+});
 
 /* Install as an app (only on the real site; the Claude preview can't install) */
-const onSite=/(^|\.)mabrigkorie\.org$/.test(location.hostname);
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const inst=document.getElementById("inst"),iBtn=document.getElementById("installBtn"),iHint=document.getElementById("iosHint");
 if(onSite&&!standalone){
