@@ -1,0 +1,11 @@
+{
+  "generated": "2026-12-05",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores",
+  "tools": { "mabrig": "engine/autoedit.js detectSpeech (FFmpeg silencedetect -35 dB, 0.45 s)", "autoEditor": "auto-editor 31.11.0 defaults, --export v3" },
+  "test": "Talk built by make-paused-talk.mjs: 40 chunks of 2-4 s audio separated by 0.2-2.0 s pauses of pink room noise (about -48 dBFS); looped 22x for the hour file. Ground truth: speech must be kept, pauses >= 0.5 s should be cut.",
+  "rows": [
+    { "file": "paused.mp4", "minutes": 2.7, "mabrig": { "speechKeptPct": 100, "longPauseRemovedPct": 80.6 }, "autoEditor": { "speechKeptPct": 100, "longPauseRemovedPct": 64.1 }, "agreementPct": 95.9 },
+    { "file": "hour.mp4", "minutes": 60.3, "mabrigSeconds": 11.8, "autoEditorSeconds": 1.29, "mabrig": { "speechKeptPct": 100, "longPauseRemovedPct": 80.3, "segments": 748 }, "autoEditor": { "speechKeptPct": 100, "longPauseRemovedPct": 63.2, "segments": 698 }, "agreementPct": 95.7 }
+  ],
+  "caveat": "Synthetic tone-like source audio, not real speech; auto-editor's margin and threshold defaults differ from Mabrig's, which explains most of the pause gap. auto-editor is about 9x faster at analysis."
+}
