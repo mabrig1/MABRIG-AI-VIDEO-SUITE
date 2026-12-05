@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI Video Daily | MABRIG Video Studio</title>
+<meta name="description" content="Daily checklist of free AI video generators: Google Flow, Kling, Dreamina, PixVerse, YouTube Shorts, Hugging Face and more, with limits, links and a footage calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool: a daily ration you use up, brisk and clear
+   IDEA a film-production slate plus a strip of frames to fill: each free clip is one frame
+   PICTURE the film strip of today's possible clips, frames lighting up as you log them
+   COLOUR white ground, ink near-black, REC red field for the header, green for "done"
+   TYPE Archivo 800 display + Inter text
+   LAYOUT red slate band with title, clock and Flow status; strip full width beneath; tool cards in a 2-col grid, 1 col on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#e3e3e3,#2c2c2c);--card:light-dark(#fafafa,#1b1b1b);--red:#e8352b;--redink:#ffffff;--go:light-dark(#0f8a4b,#38c47a);--warn:light-dark(#b25a00,#ffb15c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.slate{background:var(--red);color:var(--redink)}
+.slate .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 32px;align-items:end}
+.slate h1{font-size:clamp(34px,5vw,52px)}
+.slate p{margin:8px 0 0;max-width:46ch;opacity:.95}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid #fff;border-radius:6px;overflow:hidden}
+.meta div{padding:10px 12px;border-right:2px solid #fff}
+.meta div:last-child{border-right:0}
+.meta small{display:block;font-size:13px;opacity:.9}
+.meta b{font-family:Archivo,sans-serif;font-size:22px;white-space:nowrap}
+.flow{grid-column:1/-1;border-top:2px solid #fff;font-size:15px}
+@media(max-width:700px){.slate .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="slate band">
+  <div class="wrap">
+    <div>
+      <a href="/" style="color:#fff;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:10px">← MABRIG AI Video Suite</a>
+      <h1>Free AI Video Daily</h1>
+      <p>Your daily round of free AI video credits. Log each clip you make; the count starts over each day.</p>
+    </div>
+    <div class="meta" aria-live="polite">
+      <div><small>Port Harcourt time</small><b id="clock">--:--</b></div>
+      <div><small>Today</small><b id="today">—</b></div>
+      <div class="flow" id="flowStatus">Checking Google Flow's free window…</div>
+    </div>
+  </div>
+</header>
+
+<style>
+.strip-band{border-bottom:1px solid var(--line)}
+.tally{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+.tally h2{font-size:clamp(28px,4vw,40px)}
+.tally h2 span{color:var(--red)}
+.tally p{margin:0;color:var(--mute)}
+.strip{background:var(--ink);border-radius:6px;padding:14px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:10px;right:10px;height:6px;background:repeating-linear-gradient(90deg,var(--bg) 0 10px,transparent 10px 22px);opacity:.85}
+.strip::before{top:4px}.strip::after{bottom:4px}
+.frame{aspect-ratio:4/3;border-radius:3px;background:color-mix(in srgb,var(--bg) 14%,var(--ink));display:grid;place-items:center;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--bg) 55%,var(--ink));margin-block:6px;transition:background .25s}
+.frame.on{background:var(--red);color:#fff}
+.frame.extra{background:var(--go);color:#fff}
+.streak{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--mute);font-size:15px}
+.streak b{color:var(--ink)}
+</style>
+<section class="band strip-band">
+  <div class="wrap">
+    <div class="tally">
+      <h2><span id="made">0</span> of about <span id="cap">0</span> free clips made today</h2>
+      <p id="tallyNote">Each frame is one clip you can make free today.</p>
+    </div>
+    <div class="strip" id="strip" role="img" aria-label="Clips made today"></div>
+    <div class="streak">
+      <span>Streak: <b id="streak">0 days</b></span>
+      <span>Clips this week: <b id="week">0</b></span>
+      <span>Tools used today: <b id="used">0</b></span>
+    </div>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab,.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.done{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.card.avoid{opacity:.82}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.top h3{margin:0;font:800 21px/1.15 Archivo,sans-serif}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.t-unl{color:var(--red)}.t-daily{color:var(--go)}.t-cond{color:var(--warn)}.t-avoid{color:var(--mute)}
+.allow{margin:0;font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 8px;white-space:nowrap}
+.note{margin:0;color:var(--mute);font-size:15px}
+.use{margin:0;font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}
+.open{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:6px;background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.step button{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:20px}
+.step button:hover{background:var(--line)}
+.step output{min-width:5.5em;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<main class="band">
+  <div class="wrap">
+    <div class="bar">
+      <div class="tabs" role="group" aria-label="Filter tools">
+        <button class="tab" data-f="daily" aria-pressed="true">Refills daily</button>
+        <button class="tab" data-f="unl" aria-pressed="false">Unlimited free</button>
+        <button class="tab" data-f="cond" aria-pressed="false">Free with conditions</button>
+        <button class="tab" data-f="avoid" aria-pressed="false">Not for daily use</button>
+        <button class="tab" data-f="all" aria-pressed="false">All</button>
+      </div>
+      <button class="ghost" id="resetBtn">Reset today</button>
+    </div>
+    <div id="confirm" hidden style="margin-bottom:16px;padding:12px 14px;border:1px solid var(--red);border-radius:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <span>Clear every clip you logged today?</span>
+      <button class="tab" id="yesReset" style="background:var(--red);color:#fff;border-color:var(--red)">Clear today</button>
+      <button class="tab" id="noReset">Keep</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<style>
+.calc{background:var(--ink);color:var(--bg)}
+.calc .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 40px;align-items:start}
+.calc h2{font-size:clamp(28px,4vw,40px)}
+.calc p{margin:8px 0 0;opacity:.85}
+.fld{display:grid;gap:6px;margin-top:18px}
+.fld label{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.fld label output{font-family:Archivo,sans-serif;font-size:20px;white-space:nowrap}
+.fld input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.mini{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:var(--bg);font-size:14px;justify-self:start}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.res div{border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:8px;padding:14px}
+.res small{display:block;font-size:14px;opacity:.85}
+.res b{font-family:Archivo,sans-serif;font-size:clamp(26px,3.4vw,36px);white-space:nowrap}
+.res .big{background:var(--red);border-color:var(--red);color:#fff}
+.flowline{grid-column:1/-1;margin:0;font-size:15px;opacity:.9}
+@media(max-width:760px){.calc .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band calc" aria-labelledby="calcTitle">
+  <div class="wrap">
+    <div>
+      <h2 id="calcTitle">How much footage is that?</h2>
+      <p>Set how many usable clips you get a day and how long they run.</p>
+      <div class="fld">
+        <label for="cClips">Usable clips a day <output id="oClips">15</output></label>
+        <input type="range" id="cClips" min="1" max="60" value="15">
+        <button class="mini" id="useToday" type="button">Use today's logged count</button>
+      </div>
+      <div class="fld">
+        <label for="cSecs">Average clip length <output id="oSecs">8 s</output></label>
+        <input type="range" id="cSecs" min="4" max="15" value="8">
+      </div>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="big"><small>60-second videos a month</small><b id="rVids">60</b></div>
+      <div><small>Footage a day</small><b id="rDay">2m 0s</b></div>
+      <div><small>Footage a month</small><b id="rMonth">60 min</b></div>
+      <div><small>Clips a month</small><b id="rClips">450</b></div>
+      <div><small>Subscription cost</small><b>₦0</b></div>
+    </div>
+    <p class="flowline"><b>Suggested workflow:</b> Google Flow and Dreamina for realistic scenes, Vidu for consistent characters, PixVerse for effects, ZSky, LoreMotion or Hugging Face for extra B-roll, and YouTube Shorts for quick vertical clips. Then cut it together in DaVinci Resolve with your voice-over, music and branding.</p>
+  </div>
+</section>
+
+<style>
+.foot{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+.foot .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+.foot p{margin:0}
+.foot b{color:var(--ink)}
+@media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="band foot">
+  <div class="wrap">
+    <p><b>Clip counts are estimates.</b> Limits were checked on 4 December 2026 from each tool's help pages and recent reviews. Free plans change often, so trust the credit counter in your account.</p>
+    <p><b>Before you post or sell a clip</b>, check the watermark and licence. Most free plans add a watermark, and some, such as PixVerse's, don't allow commercial use.</p>
+  </div>
+</footer>
+
+<script>
+{
+const TOOLS=[
+ {id:"flow",name:"Google Flow",tier:"daily",url:"https://labs.google/flow",allow:"50 credits a day",clips:5,facts:["Veo 3.1 Lite","4–8 s","720p","With sound","18+"],note:"A Veo 3.1 Lite clip costs 10 credits; Omni Flash 1.2 makes up to 10 s. The visible watermark is a setting you can switch off in most regions. Free users may be blocked 02:00–05:00 UTC (03:00–06:00 in Port Harcourt). Available in Nigeria."},
+ {id:"genspark",name:"Genspark AI Video",tier:"daily",url:"https://www.genspark.ai/tools/ai-video-generator",allow:"100 credits a day",clips:2,facts:["14+ models","Kling, Veo, PixVerse, Sora","Genspark watermark"],note:"One place to try many models. Cost depends on the model; the multiplier on each model row is the only price guide."},
+ {id:"leonardo",name:"Leonardo.Ai",tier:"daily",url:"https://leonardo.ai",allow:"150 fast tokens a day",clips:3,facts:["Motion 25–50 tokens","Watermark","Public gallery"],note:"Make a still image, then animate it. Free creations are public, and using your own photo as the start frame needs a paid plan."},
+ {id:"kling",name:"Kling AI",tier:"daily",url:"https://kling.ai",allow:"66 credits a day (reported)",clips:3,facts:["720p","Watermark","Personal use"],note:"About 6 clips on older standard models, but only 1–2 on newer ones. Some accounts show monthly or promo credits instead, so check your balance."},
+ {id:"vidu",name:"Vidu",tier:"daily",url:"https://www.vidu.com",allow:"Daily login credits + sign-up bonus",clips:1,facts:["Q4 at 540p","Up to 720p","Watermark","No commercial use"],note:"Vidu doesn't publish the daily amount. Reference-to-video keeps a character's face consistent; free accounts get 10 references a month."},
+ {id:"wan",name:"Wan AI (Alibaba)",tier:"daily",url:"https://wan.video",allow:"Daily check-in credits",clips:1,facts:["One video at a time","1080p is paid","Watermark"],note:"Tap the daily check-in on wan.video; the amount isn't published. Many “free Wan” sites aren't Alibaba's, so use wan.video or Qwen Chat."},
+ {id:"hf",name:"Hugging Face Spaces",tier:"daily",url:"https://huggingface.co/spaces?search=video%20generation",allow:"5 GPU-minutes a day on a free account",clips:2,facts:["Wan 2.2, LTX-Video","Open-source models","No watermark","About 3 runs a day"],note:"Search Spaces for “Wan 2.2” or “LTX” and pick one marked “Running on Zero”. Sign in, because logged-out users get only 2 minutes. The quota resets 24 hours after your first run; a long clip can use most of it at once, and busy Spaces queue or break."},
+ {id:"viggle",name:"Viggle",tier:"daily",url:"https://viggle.ai",allow:"5 free videos a day",clips:5,facts:["Character animation","720p","Watermark","Kept 7 days"],note:"Animates a character from a photo using motion templates or a reference clip. Not full text-to-video. One generation at a time; download within a week."},
+ {id:"youtube",name:"YouTube Shorts (Veo 3 Fast)",tier:"unl",url:"https://www.youtube.com/",allow:"Free, no stated daily limit",clips:0,facts:["Phone app only","Up to 8 s","480p","With sound","AI label added"],note:"In the YouTube app: tap Create (+), then the sparkle icon, and write a prompt. Every clip gets a SynthID mark and a visible AI label. If you don't see the sparkle, it hasn't reached your account or country yet."},
+ {id:"zsky",name:"ZSky AI",tier:"unl",url:"https://zsky.ai",allow:"Unlimited on the free tier (vendor's claim)",clips:0,facts:["HD, 5 s max","With audio","Small zsky.ai wordmark"],note:"Text, image, first/last-frame and lip-sync video. The site claims commercial use on every plan; check the terms before posting. Expect queues at busy times."},
+ {id:"loremotion",name:"LoreMotion",tier:"unl",url:"https://www.loremotion.com",allow:"Unlimited LTX-Video clips",clips:0,facts:["720p MP4","With audio","No watermark","No sign-up"],note:"Ad-supported. The free model is LTX-Video; Veo, Grok and Kling there cost paid credits."},
+ {id:"dreamina",name:"Dreamina (CapCut)",tier:"daily",url:"https://dreamina.capcut.com",allow:"Daily free credits",clips:2,facts:["120/day in the US","Varies by region","720p"],note:"Clip cost depends on model and length. Text, image and reference-to-video in one place."},
+ {id:"qwen",name:"Qwen Chat (Wan)",tier:"daily",url:"https://chat.qwen.ai",allow:"Free daily video limit",clips:4,facts:["~5 s","No card needed","Soft on desktop"],note:"Uses Alibaba's Wan models. One user hit the daily cap after 4 videos."},
+ {id:"pixverse",name:"PixVerse",tier:"daily",url:"https://pixverse.ai",allow:"30 credits a day (+60 at sign-up)",clips:1,facts:["Up to 540p","Watermark","No commercial use"],note:"Good for effects and templates. Two videos can generate at once."},
+ {id:"firefly",name:"Adobe Firefly",tier:"daily",url:"https://firefly.adobe.com",allow:"Limited daily generations",clips:1,facts:["5 s","No watermark added"],note:"Adobe doesn't publish the daily number. Rare free plan with no visible watermark."},
+ {id:"bing",name:"Bing Video Creator",tier:"cond",url:"https://www.bing.com",allow:"10 fast, then slow generations",clips:1,facts:["Sora 2","Bing mobile app","Vertical"],note:"Open the Bing app, then Video Creator. Slow mode can take hours."},
+ {id:"meta",name:"Meta AI (Vibes)",tier:"cond",url:"https://www.meta.ai",allow:"No fixed number published",clips:1,facts:["Text or photo to video","Posts to IG/FB"],note:"Check that video generation is open in Nigeria on your account."},
+ {id:"grok",name:"Grok Imagine",tier:"avoid",url:"https://grok.com/imagine",allow:"Paid plans only",clips:0,facts:["X Premium / SuperGrok"],note:"Free video was removed for regular users."},
+ {id:"hailuo",name:"Hailuo (MiniMax)",tier:"avoid",url:"https://hailuoai.video",allow:"200 credits once",clips:0,facts:["Expires in 3 days","Watermark"],note:"A one-time welcome pack, not a daily refill."},
+ {id:"runway",name:"Runway",tier:"avoid",url:"https://runwayml.com",allow:"125 credits once",clips:0,facts:["Never refilled","Watermark"],note:"Fine for one test of a pro tool."},
+ {id:"pika",name:"Pika",tier:"avoid",url:"https://pika.art",allow:"No daily credits",clips:0,facts:["480p on free"],note:"Reports conflict between no free credits and 80 a month. Either way it's not a daily refill."},
+ {id:"luma",name:"Luma Dream Machine",tier:"avoid",url:"https://lumalabs.ai/dream-machine",allow:"Limited Draft Mode",clips:0,facts:["Watermark","Non-commercial"],note:"Free video is restricted to draft quality."},
+ {id:"krea",name:"Krea",tier:"cond",url:"https://www.krea.ai/features/video",allow:"100 compute units a day",clips:1,facts:["Free video models only","No commercial licence"],note:"Krea's pages disagree: the video page says free units make short clips on free models, but its own blog says the free plan doesn't render video. Try it once."}
+];
+const USE={youtube:"Shorts with sound, made right inside the YouTube app",hf:"Open-source models (Wan, LTX) with no watermark",flow:"Cinematic realism, dialogue and scenes with sound",dreamina:"Realistic people and cinematic camera moves",pixverse:"Action, effects and futuristic holographic looks",vidu:"Keeping one character consistent across shots",kling:"Smooth complex motion",genspark:"Trying several models on one prompt",leonardo:"Designing a still first, then animating it",qwen:"Quick extra drafts",wan:"Quick extra drafts",firefly:"Clean promo footage without a watermark",viggle:"Making a photo of a person move or dance",zsky:"Extra B-roll and lip-sync tests",loremotion:"Clean, watermark-free B-roll",bing:"Short vertical clips for Shorts and Reels",meta:"Clips to post straight to Instagram and Facebook",krea:"Testing Krea's free models"};
+const TAGS={unl:["Unlimited","t-unl"],daily:["Refills daily","t-daily"],cond:["Conditions","t-cond"],avoid:["Not daily","t-avoid"]};
+const KEY="fav-daily-log-v1";
+const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+let log={};
+try{log=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){log={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+let filter="daily";
+try{filter=localStorage.getItem(KEY+"-f")||"daily"}catch(e){}
+const today=()=>dayKey(new Date());
+const todayLog=()=>log[today()]||{};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const grid=document.getElementById("grid");
+function renderCards(){
+  const t=todayLog();
+  const list=TOOLS.filter(x=>filter==="all"||x.tier===filter);
+  grid.innerHTML=list.map(x=>{
+    const n=t[x.id]||0,[lab,cls]=TAGS[x.tier];
+    const done=x.clips>0&&n>=x.clips;
+    const stepper=x.tier==="avoid"?"":`<div class="step"><button data-d="-1" data-id="${x.id}" aria-label="One fewer clip from ${esc(x.name)}">−</button><output aria-live="polite">${x.tier==="unl"?`${n} clip${n===1?"":"s"}`:`${n} / ~${x.clips} clips`}</output><button data-d="1" data-id="${x.id}" aria-label="Log a clip from ${esc(x.name)}">+</button></div>`;
+    return `<article class="card ${done?"done":""} ${x.tier==="avoid"?"avoid":""}">
+      <div class="top"><h3>${esc(x.name)}</h3><span class="tag ${cls}">${done?"Done today":lab}</span></div>
+      <p class="allow">${esc(x.allow)}${x.clips?` · about ${x.clips} clip${x.clips>1?"s":""}`:""}</p>
+      <div class="facts">${x.facts.map(f=>`<span>${esc(f)}</span>`).join("")}</div>
+      ${USE[x.id]?`<p class="use"><b>Best for:</b> ${esc(USE[x.id])}</p>`:""}
+      <p class="note">${esc(x.note)}</p>
+      <div class="act"><a class="open" href="${x.url}" target="_blank" rel="noopener">Open ${esc(x.name.split(" (")[0])}</a>${stepper}</div>
+    </article>`}).join("");
+  document.querySelectorAll(".tab[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filter));
+}
+
+function renderStrip(){
+  const t=todayLog();
+  const cap=TOOLS.filter(x=>x.tier!=="avoid").reduce((a,x)=>a+x.clips,0);
+  const made=Object.values(t).reduce((a,v)=>a+v,0);
+  document.getElementById("made").textContent=made;
+  document.getElementById("cap").textContent=cap;
+  const total=Math.max(cap,made);
+  let h="";
+  for(let i=0;i<total;i++)h+=`<div class="frame ${i<made?(i<cap?"on":"extra"):""}">${i+1}</div>`;
+  document.getElementById("strip").innerHTML=h;
+  document.getElementById("tallyNote").textContent=made>=cap?"Daily credits used up. YouTube Shorts, ZSky and LoreMotion have no daily cap; green frames are extras.":`About ${cap-made} credit-based clip${cap-made===1?"":"s"} left today, plus YouTube Shorts, ZSky and LoreMotion with no daily cap.`;
+  document.getElementById("used").textContent=Object.values(t).filter(v=>v>0).length;
+  let s=0,d=new Date();
+  const has=k=>Object.values(log[k]||{}).some(v=>v>0);
+  if(!has(dayKey(d)))d.setDate(d.getDate()-1);
+  while(has(dayKey(d))){s++;d.setDate(d.getDate()-1)}
+  document.getElementById("streak").textContent=s+(s===1?" day":" days");
+  let w=0;const w0=new Date();
+  for(let i=0;i<7;i++){const k=dayKey(w0);w+=Object.values(log[k]||{}).reduce((a,v)=>a+v,0);w0.setDate(w0.getDate()-1)}
+  document.getElementById("week").textContent=w;
+}
+
+function tick(){
+  const now=new Date();
+  document.getElementById("clock").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit"}).format(now);
+  document.getElementById("today").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"short"}).format(now);
+  const h=now.getUTCHours(),fs=document.getElementById("flowStatus");
+  if(h>=2&&h<5){
+    const mins=(5-h)*60-now.getUTCMinutes();
+    fs.innerHTML=`<b style="font-size:16px">Google Flow may be paused for free users</b> · back in about ${Math.floor(mins/60)} h ${mins%60} min`;
+  }else{
+    let mins=((26-h)%24)*60-now.getUTCMinutes();if(mins<0)mins+=1440;
+    fs.innerHTML=`<b style="font-size:16px">Google Flow is open for free users</b> · peak-hour pause starts in about ${Math.floor(mins/60)} h ${mins%60} min`;
+  }
+}
+
+const cC=document.getElementById("cClips"),cS=document.getElementById("cSecs");
+function calc(){
+  const n=+cC.value,s=+cS.value,day=n*s,month=day*30;
+  document.getElementById("oClips").textContent=n;
+  document.getElementById("oSecs").textContent=s+" s";
+  document.getElementById("rDay").textContent=Math.floor(day/60)+"m "+(day%60)+"s";
+  document.getElementById("rMonth").textContent=(month/60).toFixed(month%60?1:0)+" min";
+  document.getElementById("rClips").textContent=n*30;
+  document.getElementById("rVids").textContent=Math.floor(month/60);
+  try{localStorage.setItem(KEY+"-calc",JSON.stringify([n,s]))}catch(e){}
+}
+try{const v=JSON.parse(localStorage.getItem(KEY+"-calc")||"null");if(v){cC.value=v[0];cS.value=v[1]}}catch(e){}
+cC.addEventListener("input",calc);cS.addEventListener("input",calc);
+document.getElementById("useToday").addEventListener("click",()=>{const m=Object.values(todayLog()).reduce((a,v)=>a+v,0);cC.value=Math.max(1,Math.min(60,m));calc()});
+calc();
+let lastDay=today();
+grid.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-id]");if(!b)return;
+  const k=today();log[k]=log[k]||{};
+  const v=Math.max(0,(log[k][b.dataset.id]||0)+Number(b.dataset.d));
+  log[k][b.dataset.id]=v;save();renderCards();renderStrip();
+});
+document.querySelectorAll(".tab[data-f]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;try{localStorage.setItem(KEY+"-f",filter)}catch(e){}renderCards()}));
+const cf=document.getElementById("confirm");
+document.getElementById("resetBtn").addEventListener("click",()=>{cf.hidden=false;cf.style.display="flex"});
+document.getElementById("noReset").addEventListener("click",()=>{cf.hidden=true;cf.style.display="none"});
+document.getElementById("yesReset").addEventListener("click",()=>{delete log[today()];save();cf.hidden=true;cf.style.display="none";renderCards();renderStrip()});
+cf.style.display="none";
+
+let seeded=false;
+try{seeded=localStorage.getItem(KEY+"-seeded")==="1"}catch(e){}
+if(!seeded&&!Object.keys(log).length){
+  /* Sample entries so the app opens mid-use; cleared by "Reset today" */
+  log[today()]={flow:2,qwen:1};save();
+  try{localStorage.setItem(KEY+"-seeded","1")}catch(e){}
+}
+renderCards();renderStrip();tick();
+const timer=setInterval(()=>{tick();if(today()!==lastDay){lastDay=today();renderCards();renderStrip()}},30000);
+}
+</script>
+</body>
+</html>
