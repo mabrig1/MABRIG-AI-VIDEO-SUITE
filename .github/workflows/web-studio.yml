@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check website/studio/studio.js && node --check website/studio/holographic.js
+      - run: node --check website/studio/studio.js && node --check website/studio/holographic.js && node --test test/web-editing.test.js
       - run: node -e "import('./website/studio/holographic.js').then(m=>{if(m.TEMPLATES.length!==10)process.exit(1)})"
       - run: curl --fail --retry 2 --silent --show-error --location 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/vision_bundle.mjs' -o /tmp/vision.mjs
       - run: curl --fail --retry 2 --silent --show-error --location 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite' -o /tmp/selfie.tflite
