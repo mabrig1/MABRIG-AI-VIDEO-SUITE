@@ -1,4 +1,5 @@
 // Script Lock web app. Engine shared with the Windows suite (scriptlock.js is a copy of engine/scriptlock.js).
+import * as Kit from './sermonkit.js';
 import { align, withActions, cutRanges, scriptCues, fixList, ISSUE_TYPES, ACTIONS_FOR, DEFAULT_KEEP } from './scriptlock.js';
 import { findReferences, checkQuotes, scriptureCards, createBible, parseVersePerLine, kjvFileName, summary as verseSummary } from './versecheck.js';
 
@@ -38,7 +39,7 @@ function refresh() {
 function setFile(f) {
   if (!f) return;
   file = f; words = null; actions = {}; verses = []; cards = []; verseFor = null;
-  $('results').classList.add('hide'); $('verseCard').classList.add('hide');
+  $('results').classList.add('hide'); $('verseCard').classList.add('hide'); $('kitCard').classList.add('hide'); kit = null;
   if (video.src) URL.revokeObjectURL(video.src);
   video.src = URL.createObjectURL(f);
   $('fname').textContent = `${f.name} · ${(f.size / 1048576).toFixed(1)} MB`;
@@ -109,7 +110,7 @@ $('go').addEventListener('click', async () => {
 // ---------- review ----------
 let verseFor = null;
 function recompute() {
-  if (words !== verseFor) { verseFor = words; runVerseCheck(); }
+  if (words !== verseFor) { verseFor = words; runVerseCheck(); runToolkit(); }
   if (!wordCount()) { $('results').classList.add('hide'); result = null; issues = []; cuts = []; timed = []; return; }
   result = align($('script').value, words, $('keep').value);
   issues = withActions(result.issues, actions);
@@ -194,6 +195,7 @@ video.addEventListener('timeupdate', () => {
     if (c) { video.currentTime = c.end; return; }
   }
   showCard(t);
+  privacyMute(t);
   if (!timed.length) return;
   let lo = 0, hi = timed.length - 1, hit = -1;
   while (lo <= hi) { const m = (lo + hi) >> 1; if (timed[m].s <= t) { hit = m; lo = m + 1; } else hi = m - 1; }
@@ -290,6 +292,7 @@ async function runVerseCheck() {
   verses = checkQuotes(refs, words, b);
   cards = scriptureCards(verses);
   renderVerses();
+  renderDesc();
 }
 
 const STATUS = { exact: 'Exact', misquoted: 'Misquoted', paraphrased: 'Paraphrased', cited: 'Cited', unknown: 'Not found' };
@@ -324,6 +327,82 @@ $('exCards').addEventListener('click', () => {
 $('exVerses').addEventListener('click', () => {
   download(`${base()}.verses.json`, JSON.stringify({ tool: 'Mabrig Verse Check', version: 1, source: file?.name, summary: verseSummary(verses),
     verses: verses.map(({ label, status, accuracy, coverage, start, end, said, text, translation, differences, quoteStart, quoteEnd }) => ({ label, status, accuracy, coverage, start, end, said, text, translation, quoteStart, quoteEnd, differences })) }, null, 2), 'application/json');
+});
+
+
+
+// ---------- Sermon Toolkit ----------
+let kit = null, kitMuted = false;
+function runToolkit() {
+  if (!words?.length) { $('kitCard').classList.add('hide'); kit = null; return; }
+  const refs = findReferences(words);
+  kit = {
+    clips: Kit.findClips(words, { refs, avoid: Kit.privacyScan(words) }),
+    chapters: Kit.chapters(words, { refs }),
+    delivery: Kit.deliveryReport(words),
+    privacy: Kit.privacyScan(words),
+    captions: Kit.accessibleCaptions(words),
+  };
+  kit.mutes = Kit.muteRanges(kit.privacy);
+  $('kitCard').classList.remove('hide');
+  renderKit(); renderDesc();
+}
+function renderKit() {
+  const { clips, delivery: d, privacy, captions } = kit;
+  $('kClipsK').textContent = clips.length ? `${clips.length} found` : 'none yet';
+  $('kClips').innerHTML = clips.length ? clips.map((c, i) => `<div class="vref"><button class="t" data-play="${c.start}">${fmt(c.start)}</button><div><b>Clip ${i + 1}</b> · ${Math.round(c.duration)} s · ${esc(c.reasons.join(', ') || 'complete thought')}<div class="txt">${esc(c.title)}</div></div></div>`).join('')
+    : '<p class="muted small">No 15–60 s moment stood out. Longer recordings give better clips.</p>';
+  $('kPaceK').textContent = d ? `${d.wpm} words/min · ${d.fillers} fillers` : '';
+  const max = Math.max(1, ...(d?.perMinute || []).map((p) => p.wpm));
+  $('kBars').innerHTML = (d?.perMinute || []).map((p) => `<i class="${p.wpm > 185 ? 'hi' : p.wpm && p.wpm < 110 ? 'lo' : ''}" style="height:${Math.round(100 * p.wpm / max)}%" title="Minute ${p.minute + 1}: ${p.wpm} words"></i>`).join('');
+  $('kTips').innerHTML = (d?.tips || []).map((t) => `<li>${esc(t)}</li>`).join('');
+  $('kPrivK').textContent = privacy.length ? `${privacy.length} to check` : 'nothing found';
+  const TYPE = { phone: 'Phone number', card: 'Card number', email: 'Email', address: 'Address', name: 'Name (prayer request)' };
+  $('kPriv').innerHTML = privacy.length ? privacy.map((f) => `<div class="vref"><button class="t" data-play="${f.start}">${fmt(f.start)}</button><div><b>${TYPE[f.type]}</b><div class="txt">“${esc(f.said)}”</div></div></div>`).join('')
+    : '<p class="muted small">No personal details found. Still listen to prayer-request segments before posting.</p>';
+  const chk = Kit.checkCaptions(captions), naive = Kit.checkCaptions(Kit.naiveCaptions(words, 10));
+  $('kCapK').textContent = `${chk.passed}% pass`;
+  $('kCap').textContent = `${captions.length} captions, max 42 characters a line, 2 lines, 17 characters a second. ${chk.passed}% meet every rule (plain 10-word captions: ${naive.passed}%). Fillers are left out.`;
+  renderLabel();
+}
+function renderDesc() {
+  if (!kit) return;
+  $('kChapK').textContent = kit.chapters.length ? `${kit.chapters.length} chapters` : 'needs 3+ min';
+  $('kDesc').value = Kit.youtubeDescription({ title: base(), chapters: kit.chapters, verses });
+}
+function provenanceData(sha) {
+  const steps = [
+    { tool: 'Transcribe', ai: true, model: `Whisper ${$('model').value} (on device)`, detail: 'transcribe speech' },
+    ...(verses.length ? [{ tool: 'Verse Check', ai: false, detail: 'check scripture quotes' }] : []),
+    ...(result ? [{ tool: 'Script Lock', ai: false, detail: 'compare the take with the script' }] : []),
+    ...(cuts.length ? [{ tool: 'Cut stumbles', ai: false, detail: `${cuts.length} cuts` }] : []),
+    ...(kit?.mutes.length ? [{ tool: 'Privacy mute', ai: false, detail: `${kit.mutes.length} muted ranges` }] : []),
+  ];
+  return Kit.provenance({ source: { name: file?.name, size: file?.size, sha256: sha, duration: video.duration || null }, steps,
+    edits: { cuts: cuts.map(({ start, end }) => ({ start, end })), muted: kit?.mutes || [], captions: 'script-exact or accessible captions' } });
+}
+function renderLabel() { $('kLabel').textContent = provenanceData(null).label; }
+function privacyMute(t) {
+  const on = !!kit && $('muteSafe').checked && kit.mutes.some((r) => t >= r.start && t < r.end);
+  if (on !== kitMuted) { video.muted = on; kitMuted = on; }
+}
+const copy = async (text, btn) => { try { await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = '✅ Copied'; setTimeout(() => { btn.textContent = o; }, 1500); } catch { download(`${base()}.txt`, text, 'text/plain'); } };
+['kClips', 'kPriv'].forEach((id) => $(id).addEventListener('click', (e) => { const p = e.target.closest('[data-play]'); if (p) play(+p.dataset.play); }));
+$('exClips').addEventListener('click', () => download(`${base()}.clips.txt`, ['# Vertical 1080x1920 clips. Run in the folder with your video (needs FFmpeg).', ...kit.clips.map((c, i) => `# Clip ${i + 1} (${Math.round(c.duration)} s): ${c.title}\n${Kit.clipCommand(file?.name || 'video.mp4', c, i + 1)}`)].join('\n\n'), 'text/plain'));
+$('exClipsJson').addEventListener('click', () => download(`${base()}.clips.json`, JSON.stringify({ tool: 'Mabrig Clip Finder', source: file?.name, clips: kit.clips }, null, 2), 'application/json'));
+$('cpDesc').addEventListener('click', (e) => copy($('kDesc').value, e.currentTarget));
+$('exMute').addEventListener('click', () => download(`${base()}.privacy.txt`, `# Mutes ${kit.mutes.length} range(s) with personal details.\n${kit.privacy.map((f) => `# ${fmt(f.start)} ${f.type}: ${f.said}`).join('\n')}\nffmpeg -i "${file?.name || 'video.mp4'}" -af "${Kit.muteFilter(kit.mutes)}" -c:v copy "${base()}.private.mp4"\n`, 'text/plain'));
+$('muteSafe').addEventListener('change', () => privacyMute(video.currentTime));
+$('exCap').addEventListener('click', () => download(`${base()}.accessible.srt`, kit.captions.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join('\n'), 'text/plain'));
+const guide = () => Kit.studyGuide({ title: base(), words, chapters: kit.chapters, verses, date: new Date().toLocaleDateString() });
+$('exGuide').addEventListener('click', () => download(`${base()}.study-guide.md`, guide(), 'text/markdown'));
+$('cpGuide').addEventListener('click', (e) => copy(guide(), e.currentTarget));
+$('cpLabel').addEventListener('click', (e) => copy($('kLabel').textContent, e.currentTarget));
+$('exProv').addEventListener('click', async (e) => {
+  const btn = e.currentTarget, o = btn.textContent; btn.textContent = '⏳ Fingerprinting…';
+  let sha = null; try { if (file) sha = await Kit.sha256(await file.arrayBuffer()); } catch { /* very large file */ }
+  btn.textContent = o;
+  download(`${base()}.provenance.json`, JSON.stringify(provenanceData(sha).manifest, null, 2), 'application/json');
 });
 
 

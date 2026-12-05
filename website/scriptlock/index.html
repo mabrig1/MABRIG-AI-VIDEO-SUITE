@@ -74,6 +74,17 @@
   .ov { position: absolute; left: 6%; right: 6%; bottom: 14%; text-align: center; color: #FDE68A; font: 600 clamp(13px, 2.6vw, 22px)/1.35 Georgia, 'Times New Roman', serif;
         text-shadow: 0 2px 6px #000, 0 0 2px #000; white-space: pre-line; pointer-events: none; }
   .ov small { display: block; color: #fff; font: 600 .7em system-ui, sans-serif; margin-top: 4px; letter-spacing: .02em; }
+  .kit details { border-top: 1px solid var(--line); padding: 10px 2px; }
+  .kit summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; gap: 8px; align-items: center; }
+  .kit summary::-webkit-details-marker { display: none; }
+  .kit summary .k { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 13px; }
+  .kit .body { margin-top: 8px; }
+  .kit textarea { width: 100%; min-height: 150px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 64px; margin: 8px 0 2px; }
+  .bars i { flex: 1; background: var(--fire); border-radius: 2px 2px 0 0; min-height: 2px; opacity: .85; }
+  .bars i.hi { background: var(--bad); } .bars i.lo { background: var(--gold); }
+  .kit ul { margin: 6px 0; padding-left: 20px; } .kit li { margin: 3px 0; }
+  .label { background: var(--bg4, #222); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 14px; }
   .vref { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 4px 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
   .vref .t { background: none; border: 0; color: var(--fire2); padding: 0; min-height: 0; font-variant-numeric: tabular-nums; align-self: start; font-weight: 500; }
   .vref .txt { font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; color: var(--muted); margin-top: 4px; }
@@ -157,6 +168,36 @@
       <button id="exVerses">🧾 Verse report (.json)</button>
     </div>
     <p class="muted small" id="vNote"></p>
+  </section>
+
+  <section class="card hide kit" id="kitCard">
+    <h2>🧰 Sermon Toolkit<span class="new">NEW</span></h2>
+    <p class="muted small">Seven more tools from the same transcript. They run on this device and nothing is uploaded.</p>
+    <details open><summary>✂️ Clip Finder: Shorts and Reels<span class="k" id="kClipsK"></span></summary><div class="body">
+      <p class="muted small">The strongest 15–60 s moments: hooks, scripture and lines spoken to "you". Tap a time to watch it.</p>
+      <div class="issues" id="kClips"></div>
+      <div class="exports"><button id="exClips">✂️ Clip commands (.txt)</button><button id="exClipsJson">🧾 Clips (.json)</button></div></div></details>
+    <details><summary>📑 Chapters and YouTube description<span class="k" id="kChapK"></span></summary><div class="body">
+      <textarea id="kDesc" readonly></textarea>
+      <div class="exports"><button id="cpDesc">📋 Copy description</button></div></div></details>
+    <details><summary>🎙️ Delivery Coach<span class="k" id="kPaceK"></span></summary><div class="body">
+      <div class="muted small">Words a minute, minute by minute (amber: slow, red: very fast)</div>
+      <div class="bars" id="kBars"></div><ul id="kTips"></ul></div></details>
+    <details><summary>🛡️ Privacy Guard<span class="k" id="kPrivK"></span></summary><div class="body">
+      <p class="muted small">Phone numbers, emails, card numbers, addresses and names in prayer requests said out loud. Mute them before you post.</p>
+      <div class="issues" id="kPriv"></div>
+      <label class="check"><input type="checkbox" id="muteSafe" checked /><span><b style="color:var(--text)">Mute them in the preview</b></span></label>
+      <div class="exports"><button id="exMute">🔇 Mute filter for FFmpeg (.txt)</button></div></div></details>
+    <details><summary>♿ Accessible captions<span class="k" id="kCapK"></span></summary><div class="body">
+      <p class="muted small" id="kCap"></p>
+      <div class="exports"><button id="exCap">💬 Accessible captions (.srt)</button></div></div></details>
+    <details><summary>📝 Study guide<span class="k">small groups</span></summary><div class="body">
+      <p class="muted small">Outline with times, every scripture with its text, key lines and discussion questions, ready for a cell group or the church bulletin.</p>
+      <div class="exports"><button id="exGuide">📝 Study guide (.md)</button><button id="cpGuide">📋 Copy</button></div></div></details>
+    <details><summary>🏷️ AI disclosure and provenance<span class="k">for AI-label rules</span></summary><div class="body">
+      <p class="muted small">YouTube, Meta and TikTok ask creators to label AI content, and EU rules on labelling AI content apply from August 2026. This writes a plain label and an edit record, with a fingerprint (SHA-256) of your original file.</p>
+      <div class="label" id="kLabel"></div>
+      <div class="exports"><button id="cpLabel">📋 Copy label</button><button id="exProv">🏷️ Provenance record (.json)</button></div></div></details>
   </section>
 
   <section class="card hide" id="results">
