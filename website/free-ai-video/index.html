@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free AI Video Daily | MABRIG Video Studio</title>
 <meta name="description" content="Daily checklist of free AI video generators: Google Flow, Kling, Dreamina, PixVerse, YouTube Shorts, Hugging Face and more, with limits, links and a footage calculator.">
+<meta property="og:title" content="Free AI Video Daily">
+<meta property="og:description" content="23 free AI video generators, their daily limits, a clip counter and ready-to-use prompts. From MABRIG AI Video Suite.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vstudio.mabrigkorie.org/free-ai-video/">
+<meta property="og:image" content="https://vstudio.mabrigkorie.org/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="https://vstudio.mabrigkorie.org/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 <header class="slate band">
   <div class="wrap">
     <div>
-      <a href="/" style="color:#fff;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:10px">← MABRIG AI Video Suite</a>
+      <a href="https://vstudio.mabrigkorie.org/" style="color:#fff;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:10px">← MABRIG AI Video Suite</a>
       <h1>Free AI Video Daily</h1>
       <p>Your daily round of free AI video credits. Log each clip you make; the count starts over each day.</p>
     </div>
@@ -92,6 +99,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tab,.ghost{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{min-height:44px;font:inherit;font-size:16px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(220px,100%)}
+#q:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.empty{grid-column:1/-1;color:var(--mute);padding:24px 0}
+.facts .rs{border-color:var(--go);color:var(--go)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -123,7 +135,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
         <button class="tab" data-f="avoid" aria-pressed="false">Not for daily use</button>
         <button class="tab" data-f="all" aria-pressed="false">All</button>
       </div>
-      <button class="ghost" id="resetBtn">Reset today</button>
+      <div class="tools-r">
+        <input type="search" id="q" placeholder="Search tools" aria-label="Search tools" autocomplete="off">
+        <button class="ghost" id="copyLog">Copy today's log</button>
+        <button class="ghost" id="resetBtn">Reset today</button>
+      </div>
     </div>
     <div id="confirm" hidden style="margin-bottom:16px;padding:12px 14px;border:1px solid var(--red);border-radius:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
       <span>Clear every clip you logged today?</span>
@@ -133,6 +149,39 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
     <div class="grid" id="grid"></div>
   </div>
 </main>
+
+<style>
+.pl{border-top:1px solid var(--line)}
+.pl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
+.pl-head h2{font-size:clamp(28px,4vw,40px)}
+.pl-head p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.pc h3{margin:0;font:800 19px/1.2 Archivo,sans-serif}
+.pc .try{font-size:14px;color:var(--mute);margin:0}
+.pc .try b{color:var(--ink)}
+.pc blockquote{margin:0;padding:12px 14px;border-left:4px solid var(--red);background:var(--card);border-radius:0 6px 6px 0;font-size:15px;line-height:1.5}
+.pc .cp{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+</style>
+<section class="band pl" aria-labelledby="plTitle">
+  <div class="wrap">
+    <div class="pl-head">
+      <div>
+        <h2 id="plTitle">Prompts ready to copy</h2>
+        <p>Written for your kinds of content and short free clips. Add your logo, captions and on-screen text in your editor afterwards, because AI-generated text in video often comes out garbled.</p>
+      </div>
+      <div class="tabs" role="group" aria-label="Prompt topic" id="ptabs">
+        <button class="tab" data-p="all" aria-pressed="true">All</button>
+        <button class="tab" data-p="gospel" aria-pressed="false">Gospel</button>
+        <button class="tab" data-p="cyber" aria-pressed="false">Cybersecurity</button>
+        <button class="tab" data-p="motiv" aria-pressed="false">Motivational</button>
+        <button class="tab" data-p="shorts" aria-pressed="false">Shorts hooks</button>
+      </div>
+    </div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+</section>
 
 <style>
 .calc{background:var(--ink);color:var(--bg)}
@@ -220,6 +269,7 @@ const TOOLS=[
  {id:"krea",name:"Krea",tier:"cond",url:"https://www.krea.ai/features/video",allow:"100 compute units a day",clips:1,facts:["Free video models only","No commercial licence"],note:"Krea's pages disagree: the video page says free units make short clips on free models, but its own blog says the free plan doesn't render video. Try it once."}
 ];
 const USE={youtube:"Shorts with sound, made right inside the YouTube app",hf:"Open-source models (Wan, LTX) with no watermark",flow:"Cinematic realism, dialogue and scenes with sound",dreamina:"Realistic people and cinematic camera moves",pixverse:"Action, effects and futuristic holographic looks",vidu:"Keeping one character consistent across shots",kling:"Smooth complex motion",genspark:"Trying several models on one prompt",leonardo:"Designing a still first, then animating it",qwen:"Quick extra drafts",wan:"Quick extra drafts",firefly:"Clean promo footage without a watermark",viggle:"Making a photo of a person move or dance",zsky:"Extra B-roll and lip-sync tests",loremotion:"Clean, watermark-free B-roll",bing:"Short vertical clips for Shorts and Reels",meta:"Clips to post straight to Instagram and Facebook",krea:"Testing Krea's free models"};
+const RESET={flow:"Daily",kling:"Midnight UTC (reported)",leonardo:"Every 24 h",hf:"24 h after first run",pixverse:"Daily",dreamina:"Daily",viggle:"Daily",genspark:"Daily",firefly:"Daily",vidu:"Daily login",wan:"Daily check-in"};
 const TAGS={unl:["Unlimited","t-unl"],daily:["Refills daily","t-daily"],cond:["Conditions","t-cond"],avoid:["Not daily","t-avoid"]};
 const KEY="fav-daily-log-v1";
 const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -235,7 +285,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const grid=document.getElementById("grid");
 function renderCards(){
   const t=todayLog();
-  const list=TOOLS.filter(x=>filter==="all"||x.tier===filter);
+  const qv=(document.getElementById("q").value||"").trim().toLowerCase();
+  const list=TOOLS.filter(x=>(qv?true:(filter==="all"||x.tier===filter))&&(!qv||[x.name,x.allow,x.note,USE[x.id]||"",...x.facts].join(" ").toLowerCase().includes(qv)));
+  if(!list.length){grid.innerHTML=`<p class="empty">No tool matches “${esc(qv)}”. Try a model name like Veo, Wan or Kling.</p>`;return}
   grid.innerHTML=list.map(x=>{
     const n=t[x.id]||0,[lab,cls]=TAGS[x.tier];
     const done=x.clips>0&&n>=x.clips;
@@ -243,7 +295,7 @@ function renderCards(){
     return `<article class="card ${done?"done":""} ${x.tier==="avoid"?"avoid":""}">
       <div class="top"><h3>${esc(x.name)}</h3><span class="tag ${cls}">${done?"Done today":lab}</span></div>
       <p class="allow">${esc(x.allow)}${x.clips?` · about ${x.clips} clip${x.clips>1?"s":""}`:""}</p>
-      <div class="facts">${x.facts.map(f=>`<span>${esc(f)}</span>`).join("")}</div>
+      <div class="facts">${RESET[x.id]?`<span class="rs">Resets: ${esc(RESET[x.id])}</span>`:""}${x.facts.map(f=>`<span>${esc(f)}</span>`).join("")}</div>
       ${USE[x.id]?`<p class="use"><b>Best for:</b> ${esc(USE[x.id])}</p>`:""}
       <p class="note">${esc(x.note)}</p>
       <div class="act"><a class="open" href="${x.url}" target="_blank" rel="noopener">Open ${esc(x.name.split(" (")[0])}</a>${stepper}</div>
@@ -287,6 +339,27 @@ function tick(){
   }
 }
 
+const PROMPTS=[
+ {c:"gospel",t:"Revival fire at dawn",tool:"Google Flow (Veo, with sound)",p:"Cinematic wide shot at dawn: a small open-air church on a green hill in southeastern Nigeria, the congregation with hands raised as a golden sunrise breaks through mist behind them. Slow dolly push-in toward the crowd. Warm amber light, gentle lens flare, shallow depth of field. Sound: a distant choir humming, birds, soft wind."},
+ {c:"gospel",t:"Hands raised in the light",tool:"Dreamina or Kling",p:"Close-up in slow motion: hands lifted in worship against beams of stage light, dust drifting through the light, deep red and gold tones. The camera slowly tilts up from the hands to the glowing light above. No faces, no text."},
+ {c:"gospel",t:"Open Bible, rising flame",tool:"Leonardo or PixVerse",p:"A worn leather Bible open on a wooden pulpit at night. A soft flame of light rises from its pages and breaks into glowing embers that float upward. Slow orbit around the Bible. Dark background, warm firelight, cinematic."},
+ {c:"cyber",t:"Intrusion alert in the ops room",tool:"Google Flow (Veo, with sound)",p:"A security analyst's desk in a dark operations room, three monitors glowing blue with scrolling logs. One screen suddenly flashes red with a warning alert. Slow push-in over the analyst's shoulder, face not visible. Sound: low electronic hum, a sharp alert beep, fast keyboard typing."},
+ {c:"cyber",t:"The phishing link cracks",tool:"PixVerse",p:"Macro shot of a smartphone showing an email with a glowing link. As a finger hovers over it, the link cracks and red digital shards spill across the screen. Dark background, neon red and cyan, stylised, 5 seconds."},
+ {c:"cyber",t:"Shield of light (B-roll)",tool:"Hugging Face (Wan 2.2) or LoreMotion",p:"Abstract 3D animation: a padlock made of blue light assembles itself from thousands of particles above a dark circuit-board landscape, then a hexagon shield pulses outward. Slow, smooth camera rotation, clean tech look."},
+ {c:"motiv",t:"Summit at sunrise",tool:"Google Flow (Veo, with sound)",p:"Silhouette of a lone climber reaching a rocky summit at sunrise and raising one arm, clouds rolling below, the sun bursting over the horizon. Drone shot circling slowly around the climber. Sound: wind, then a rising orchestral swell."},
+ {c:"motiv",t:"City hustle at night",tool:"Dreamina",p:"A busy Nigerian city street at night: car lights streaking, market stalls glowing, a young entrepreneur walking forward through the crowd with a laptop bag. The camera tracks alongside at shoulder height. Vibrant, cinematic, shallow depth of field."},
+ {c:"shorts",t:"Eye into the galaxy",tool:"YouTube Shorts (Veo 3 Fast)",p:"Vertical 9:16. Extreme close-up of a human eye; the camera rushes into the pupil, which opens into a vast glowing galaxy. 3 seconds, dramatic whoosh sound."},
+ {c:"shorts",t:"Paper to phoenix: stay on fire",tool:"YouTube Shorts or Bing Video Creator",p:"Vertical 9:16. A sheet of paper on a dark table catches fire from the edges inward; the flames form a rising phoenix before bursting into sparks. Slow motion, warm firelight, crackling fire sound."}
+];
+const pgrid=document.getElementById("pgrid");let ptopic="all";
+function renderPrompts(){
+  const list=PROMPTS.filter(x=>ptopic==="all"||x.c===ptopic);
+  pgrid.innerHTML=list.map((x,i)=>`<article class="pc"><h3>${esc(x.t)}</h3><p class="try"><b>Try in:</b> ${esc(x.tool)}</p><blockquote>${esc(x.p)}</blockquote><button class="cp" data-i="${PROMPTS.indexOf(x)}">Copy prompt</button></article>`).join("");
+  document.querySelectorAll("#ptabs .tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===ptopic));
+}
+pgrid.addEventListener("click",e=>{const b=e.target.closest(".cp");if(b)copyText(PROMPTS[+b.dataset.i].p,b,"Copy prompt")});
+document.querySelectorAll("#ptabs .tab").forEach(b=>b.addEventListener("click",()=>{ptopic=b.dataset.p;renderPrompts()}));
+renderPrompts();
 const cC=document.getElementById("cClips"),cS=document.getElementById("cSecs");
 function calc(){
   const n=+cC.value,s=+cS.value,day=n*s,month=day*30;
@@ -310,6 +383,22 @@ grid.addEventListener("click",e=>{
   log[k][b.dataset.id]=v;save();renderCards();renderStrip();
 });
 document.querySelectorAll(".tab[data-f]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;try{localStorage.setItem(KEY+"-f",filter)}catch(e){}renderCards()}));
+document.getElementById("q").addEventListener("input",renderCards);
+async function copyText(t,btn,label){
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(e2){}
+  }
+  btn.textContent=ok?"Copied ✓":"Couldn't copy";
+  setTimeout(()=>{btn.textContent=label},1800);
+}
+document.getElementById("copyLog").addEventListener("click",e=>{
+  const t=todayLog(),rows=TOOLS.filter(x=>(t[x.id]||0)>0).map(x=>`${x.name}: ${t[x.id]}`);
+  const total=Object.values(t).reduce((a,v)=>a+v,0);
+  const day=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+  const txt=rows.length?`Free AI video log, ${day}\n${rows.join("\n")}\nTotal: ${total} clip${total===1?"":"s"}`:`Free AI video log, ${day}\nNo clips logged yet.`;
+  copyText(txt,e.currentTarget,"Copy today's log");
+});
 const cf=document.getElementById("confirm");
 document.getElementById("resetBtn").addEventListener("click",()=>{cf.hidden=false;cf.style.display="flex"});
 document.getElementById("noReset").addEventListener("click",()=>{cf.hidden=true;cf.style.display="none"});
