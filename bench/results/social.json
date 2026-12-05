@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-05T11:08:20.717Z",
+  "node": "v22.23.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "results": {
+    "scheduler": [
+      {
+        "posts": 100,
+        "slots_per_platform": 8760,
+        "heap_ms": 15.33,
+        "naive_ms": 169.19,
+        "speedup": 11,
+        "same_quality": true,
+        "scheduled": 100
+      },
+      {
+        "posts": 1000,
+        "slots_per_platform": 8760,
+        "heap_ms": 18.04,
+        "naive_ms": 1772.28,
+        "speedup": 98.2,
+        "same_quality": true,
+        "scheduled": 1000
+      },
+      {
+        "posts": 5000,
+        "slots_per_platform": 8760,
+        "heap_ms": 20.41,
+        "naive_ms": 8182.88,
+        "speedup": 400.9,
+        "same_quality": true,
+        "scheduled": 5000
+      }
+    ],
+    "adapter": {
+      "posts": 1000,
+      "platforms": 11,
+      "variants": 11000,
+      "ms_total": 183.1,
+      "variants_per_sec": 60065,
+      "naive_crosspost_rejected": 0.730909090909091,
+      "adapted_text_rejected": 0,
+      "adapted_blocked_only_by_media": 0.18872727272727272
+    },
+    "quality": {
+      "fixed_9am_6pm": {
+        "pct_of_oracle_12_weeks": 0.3799902900999025,
+        "pct_of_oracle_week_12": 0.37999029009990254
+      },
+      "random": {
+        "pct_of_oracle_12_weeks": 0.3838463808755919,
+        "pct_of_oracle_week_12": 0.3917558316762308
+      },
+      "static_best_time_table": {
+        "pct_of_oracle_12_weeks": 0.5180429824543544,
+        "pct_of_oracle_week_12": 0.5180429824543544
+      },
+      "mabrig_adaptive": {
+        "pct_of_oracle_12_weeks": 0.7900323052345628,
+        "pct_of_oracle_week_12": 0.8657042929598513
+      },
+      "oracle": {
+        "pct_of_oracle_12_weeks": 1,
+        "pct_of_oracle_week_12": 1
+      }
+    },
+    "quality_setup": {
+      "platforms": [
+        "x",
+        "instagram",
+        "linkedin",
+        "tiktok"
+      ],
+      "weeks": 12,
+      "posts_per_platform_per_week": 10,
+      "seeds": 5,
+      "audience": "shifted from the default curve by +3, −4, 0, +6 and −2 hours (one per seed), with its own ±60% per-hour habits"
+    },
+    "queue": {
+      "naive_fire_and_forget": {
+        "delivered_of_deliverable": 0.7505050505050505,
+        "duplicate_posts": 109,
+        "rate_limit_hits": 208,
+        "fatal_dead_lettered": 22,
+        "minutes_to_drain": 199
+      },
+      "mabrig_queue": {
+        "delivered_of_deliverable": 1,
+        "duplicate_posts": 0,
+        "rate_limit_hits": 12,
+        "fatal_dead_lettered": 20,
+        "minutes_to_drain": 199.4
+      }
+    },
+    "agent_offline": [
+      {
+        "goal": "Plan 5 posts about faith over fear for next week",
+        "status": "done",
+        "turns": 4,
+        "tool_calls": 7,
+        "ms": 15.7,
+        "drafts": 5,
+        "scheduled": 55,
+        "valid_variants": 1
+      },
+      {
+        "goal": "Plan 7 posts promoting Sunday revival service for the next 7 days",
+        "status": "done",
+        "turns": 4,
+        "tool_calls": 9,
+        "ms": 4.3,
+        "drafts": 7,
+        "scheduled": 77,
+        "valid_variants": 1
+      },
+      {
+        "goal": "Plan 10 posts about prayer for the next 14 days",
+        "status": "done",
+        "turns": 4,
+        "tool_calls": 12,
+        "ms": 6.1,
+        "drafts": 10,
+        "scheduled": 110,
+        "valid_variants": 1
+      },
+      {
+        "goal": "Plan 3 posts about our new sermon series this week",
+        "status": "done",
+        "turns": 4,
+        "tool_calls": 5,
+        "ms": 3.5,
+        "drafts": 3,
+        "scheduled": 33,
+        "valid_variants": 1
+      }
+    ]
+  }
+}

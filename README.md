@@ -10,6 +10,7 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 
 | Area | What it does | Powered by |
 |---|---|---|
+| **🆕 Mabrig Social (AI social media manager)** | An agent that plans, writes, adapts and schedules a campaign for 11 platforms (Instagram, TikTok, YouTube Shorts, Facebook, X, LinkedIn, Threads, Bluesky, Mastodon, Pinterest, WhatsApp Status). One post is adapted to every platform's rules: character counting, threads, hashtags, links and video length/shape. Posts go to the slots where *your* audience engages, learned from your results (it even works out a different time zone). Nothing publishes until you approve it. Publishes to Bluesky and Mastodon directly, and to anything else through a webhook (Zapier, Make, n8n). Runs offline without a key, or with Claude. [Benchmark](docs/SOCIAL_BENCHMARK.md) | Claude (optional) + Mabrig social engine |
 | **🆕 Script Lock** | Record with energy, mistakes and all, then paste the script you meant to say. Script Lock compares your take with the script word by word and marks every wrong, skipped and extra word, filler and restart with its time. It cuts the stumbles off the timeline in one click and makes captions from your *exact* script, timed to your delivery. It also saves a fix list for the coming voice + lip-sync regeneration step. Keeps ad-libs ("Amen"). Scripture references match as digits or words. Offline. | whisper.cpp word timestamps + Mabrig diff engine |
 | **🆕 Live AI Guest** | Talk face to face with a real-time AI video guest (a cyber threat analyst, tech explainer, respectful skeptic, interviewer, or your own) and record it as a show: split-screen 16:9, stacked 9:16 for Shorts/TikTok, or guest full-screen with you in a bubble, with the show title, topic and name tags drawn in, and the AI clearly labelled "AI GUEST". The recording lands on your timeline. Optional cloud feature: uses your own Tavus API key. | Tavus CVI + daily-js |
 | **🆕 AI Generate (text/image → video)** | Up to 60 s videos from a prompt or a photo, with a scene list for storytelling. Runs on free cloud GPUs: Kaggle, Hugging Face ZeroGPU or Modal ([setup guide](gpu-worker/README.md)) | Wan 2.2 / FastWan 2.2 (Apache-2.0) |
@@ -47,6 +48,29 @@ Built for Mabrig Korie Ministries · *Stay on fire. Never stop burning.*
 **In the browser:** https://vstudio.mabrigkorie.org/scriptlock/ (`website/scriptlock/`) does the check, review, play-without-stumbles preview, captions and fix list on any phone or laptop. Whisper runs in the browser through Transformers.js, so the video never leaves the device. `website/scriptlock/scriptlock.js` is a copy of `engine/scriptlock.js`, and a test checks that the two copies match.
 
 Engine: `engine/scriptlock.js` (pure JS: alignment, cut ranges, timeline mapping, script captions) and `transcribeWords()` in `engine/subtitles.js`.
+
+## Mabrig Social (AI social media manager)
+
+**In the browser:** https://vstudio.mabrigkorie.org/social/ (`website/social/`). Nothing to install, and your data stays in your browser.
+
+1. **Brand & accounts:** set your name, voice, audience, content pillars, words never to use, and platforms. To use Claude, add your Anthropic API key. It is stored only in this browser. For publishing, add a webhook (Zapier/Make/n8n), a Bluesky app password, or a Mastodon token.
+2. **Agent:** type a goal such as *"Plan 7 posts about faith over fear for the next 7 days"*. The agent drafts every post, adapts it to each platform, fixes what breaks a rule or the brand checks, and puts each post in its best slot. The **Offline planner** needs no key; **Claude** writes the posts itself (`claude-opus-5-5` by default).
+3. **Compose:** write one master post, attach a video, and see every platform's version live, with counts, errors and warnings.
+4. **Queue:** approve, remove, export to your calendar (`.ics`) or CSV, then **Publish approved posts when due**.
+5. **Insights:** import your results (`platform,datetime,engagements,reach`). The model learns your audience's real hours and shifts the schedule to match.
+
+Engine: `engine/social/` (pure JS, also copied to `website/social/engine/`; a test checks the copies match).
+
+| File | What it does |
+|---|---|
+| `platforms.js` | Limits for 11 platforms, plus typical engagement curves by hour of the week |
+| `compose.js` | Platform-accurate character counting (X weights, Bluesky graphemes), thread splitting that never cuts a link, smart shortening, hashtag budgets, media checks |
+| `learner.js` | A Bayesian engagement model: works out your audience's clock shift, then learns each hour (Gamma-Poisson, Thompson sampling) |
+| `scheduler.js` | A heap-based slot assignment with spacing, daily caps, quiet hours and per-post windows. It gives the same result as an exhaustive scan, about 100× faster at 1,000 posts |
+| `queue.js` | A publish queue: idempotency keys, per-platform token buckets, retry with exponential backoff and jitter (honouring Retry-After), and a dead-letter list. Publishers for webhooks, Bluesky and Mastodon |
+| `agent.js` | A tool-using agent loop on the Claude Messages API (official SDK), plus an offline planner with the same interface |
+
+Benchmark: `node bench/social.bench.js` (add `--live` to include one Claude run). Results are in [docs/SOCIAL_BENCHMARK.md](docs/SOCIAL_BENCHMARK.md).
 
 ## Voice cloning (Voice tab)
 
@@ -117,6 +141,8 @@ engine/     the video/AI engine (plain Node, fully testable without the UI)
   voice_text.js   script clean-up, scripture reading, chunking (shared with the phone app)
   looks.js      looks, transitions, formats, export presets, text styles
   timeline.js   shared timeline maths
+  social/       Mabrig Social: platform rules, adapter, audience learner, scheduler, publish queue, agent
+bench/      benchmarks (social.bench.js → docs/SOCIAL_BENCHMARK.md)
 src/        React UI (Vite)
 resources/  bundled RNNoise model, voice-engine/ (Python Chatterbox server)
 website/    download site (Cloudflare Workers) + voice/ phone app (PWA)

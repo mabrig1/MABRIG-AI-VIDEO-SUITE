@@ -1,0 +1,21 @@
+name: Mabrig Social checks
+on:
+  push:
+    branches: [main]
+    paths: ['engine/social/**', 'website/social/**', 'test/social.test.js', 'bench/social.bench.js', '.github/workflows/social.yml']
+  pull_request:
+    paths: ['engine/social/**', 'website/social/**', 'test/social.test.js', 'bench/social.bench.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check website/social/app.js
+      - run: node --test test/social.test.js
+      - run: node bench/social.bench.js > /dev/null && cat docs/SOCIAL_BENCHMARK.md >> "$GITHUB_STEP_SUMMARY"

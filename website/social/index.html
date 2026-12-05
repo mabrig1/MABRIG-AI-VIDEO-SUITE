@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mabrig Social: AI social media manager</title>
+<meta name="description" content="Plan, write, adapt and schedule posts for 11 platforms with an AI agent that learns when your audience is online. Free, in your browser." />
+<meta name="theme-color" content="#0c0a09" />
+<link rel="icon" href="/favicon.png" />
+<style>
+  :root { --bg:#0c0a09; --bg2:#151210; --bg3:#1f1a17; --bg4:#2a2420; --line:#2f2824; --text:#f5efe9; --muted:#a59a91;
+          --fire:#f97316; --gold:#fbbf24; --ok:#22c55e; --bad:#fca5a5; --badbg:#4a1414; --warnbg:#45330b; color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 4px; max-width: 1100px; margin: auto; }
+  header img { width: 34px; height: 34px; } header h1 { font-size: 18px; margin: 0; }
+  header .tag { color: var(--gold); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; }
+  header .sp { flex: 1; } header a { color: var(--muted); font-size: 13px; text-decoration: none; }
+  nav { display: flex; gap: 6px; max-width: 1100px; margin: 8px auto 0; padding: 0 14px; overflow-x: auto; }
+  nav button { background: none; border: 1px solid transparent; color: var(--muted); padding: 8px 12px; border-radius: 10px; min-height: 40px; font-weight: 600; }
+  nav button[aria-selected=true] { color: var(--text); background: var(--bg3); border-color: var(--line); }
+  main { max-width: 1100px; margin: 0 auto; padding: 4px 14px 48px; }
+  [hidden] { display: none !important; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; } h3 { font-size: 12px; margin: 14px 0 6px; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; }
+  p { margin: 6px 0; } .muted { color: var(--muted); font-size: 13px; } .small { font-size: 12px; }
+  button, .btn { font: inherit; font-weight: 600; color: var(--text); background: var(--bg4); border: 1px solid var(--line); border-radius: 11px; padding: 9px 13px; min-height: 42px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .primary { background: linear-gradient(135deg, var(--fire), #ea580c); border-color: #c2410c; color: #fff; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); margin: 8px 0; }
+  input[type=text], input[type=password], input[type=url], select, textarea { width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--fire); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips label { display: inline-flex; gap: 6px; align-items: center; background: var(--bg3); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+  .chips input { accent-color: var(--fire); }
+  .log { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 360px; overflow: auto; font-size: 13px; white-space: pre-wrap; }
+  .log .tool { color: var(--gold); } .log .err { color: var(--bad); } .log .say { color: var(--text); }
+  .pv { background: var(--bg3); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .pv h4 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between; }
+  .pv .post { white-space: pre-wrap; font-size: 13.5px; background: var(--bg); border-radius: 8px; padding: 8px; margin: 6px 0; }
+  .pv .count { color: var(--muted); font-weight: 400; }
+  .e { background: var(--badbg); color: var(--bad); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; margin: 4px 0; }
+  .w { background: var(--warnbg); color: var(--gold); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; } th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .status { font-size: 11.5px; border-radius: 999px; padding: 2px 8px; background: var(--bg4); white-space: nowrap; }
+  .status.awaiting_approval { background: var(--warnbg); color: var(--gold); } .status.approved { background: #12351f; color: var(--ok); }
+  .status.published { background: #12351f; color: var(--ok); } .status.failed { background: var(--badbg); color: var(--bad); }
+  .heat { display: grid; grid-template-columns: 34px repeat(24, 1fr); gap: 2px; font-size: 10px; color: var(--muted); }
+  .heat div { height: 16px; border-radius: 3px; } .heat .lab { height: auto; background: none; }
+  .note { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--fire); padding-left: 10px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt="" />
+  <div><h1>Mabrig Social</h1><div class="tag">AI social media manager</div></div>
+  <span class="sp"></span>
+  <a href="/">Mabrig AI Video Suite</a>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="agent" aria-selected="true">Agent</button>
+  <button role="tab" data-tab="compose">Compose</button>
+  <button role="tab" data-tab="queue">Queue <span id="qcount"></span></button>
+  <button role="tab" data-tab="insights">Insights</button>
+  <button role="tab" data-tab="settings">Brand & accounts</button>
+</nav>
+<main>
+  <section id="tab-agent">
+    <div class="card">
+      <h2>Tell the agent what you need</h2>
+      <textarea id="goal" rows="3">Plan 7 posts about faith over fear for the next 7 days</textarea>
+      <div class="row" style="margin-top:8px">
+        <select id="engine" style="width:auto">
+          <option value="offline">Offline planner (free, no key)</option>
+          <option value="claude">Claude (your API key)</option>
+        </select>
+        <button class="primary" id="run">Plan and schedule</button>
+        <button id="stop" hidden>Stop</button>
+        <span class="muted" id="runstat"></span>
+      </div>
+      <p class="note">The agent writes, adapts, checks and schedules. It never publishes: every post waits for you in the Queue.</p>
+    </div>
+    <div class="card"><h2>What the agent is doing</h2><div class="log" id="log" aria-live="polite">Nothing yet.</div></div>
+  </section>
+
+  <section id="tab-compose" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Master post</h2>
+        <textarea id="mtext" rows="8" placeholder="Hook in the first line. Then the message. Then one call to action."></textarea>
+        <label class="f">Hashtags (comma separated, most important first)<input type="text" id="mtags" /></label>
+        <label class="f">Link<input type="url" id="mlink" placeholder="https://" /></label>
+        <label class="f">Video or photo<input type="file" id="mfile" accept="video/*,image/*" /></label>
+        <label class="f" id="altwrap" hidden>Alt text for the photo<input type="text" id="malt" /></label>
+        <div class="muted small" id="mmeta"></div>
+        <div id="mcheck"></div>
+        <div class="row"><button class="primary" id="addq">Schedule in best slots</button></div>
+      </div>
+      <div class="card"><h2>Every platform, live</h2><div id="previews" class="grid2" style="grid-template-columns:1fr"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-queue" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Queue</h2>
+        <div class="row">
+          <button id="approveall">Approve all</button>
+          <button class="primary" id="publish">Publish approved posts when due</button>
+          <button id="ics">Export calendar (.ics)</button>
+          <button id="csv">Export CSV</button>
+          <button id="clearq">Clear</button>
+        </div>
+      </div>
+      <p class="muted small" id="pubstat">Publishing needs this tab open. Set up accounts or a webhook under Brand & accounts.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>When</th><th>Platform</th><th>Post</th><th>Status</th><th></th></tr></thead><tbody id="qbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="tab-insights" hidden>
+    <div class="card">
+      <h2>Teach it your audience</h2>
+      <p class="muted">Import your results as CSV with columns <code>platform,datetime,engagements,reach</code> (export them from each platform's analytics). The model works out when your audience is really online, including a different time zone.</p>
+      <div class="row"><input type="file" id="results" accept=".csv,text/csv" /><button id="resetmodel">Reset learning</button></div>
+      <p class="muted small" id="learnstat"></p>
+    </div>
+    <div class="card"><h2>Best hours</h2><select id="hplat" style="width:auto"></select><div id="heat" style="margin-top:10px"></div><p class="muted small" id="shift"></p></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Brand</h2>
+        <label class="f">Name<input type="text" id="bname" /></label>
+        <label class="f">Voice<input type="text" id="bvoice" /></label>
+        <label class="f">Audience<input type="text" id="baud" /></label>
+        <label class="f">Content pillars (comma separated)<input type="text" id="bpillars" /></label>
+        <label class="f">Words never to use (comma separated)<input type="text" id="bbanned" /></label>
+        <label class="f">Default call to action<input type="text" id="bcta" /></label>
+        <h3>Platforms</h3><div class="chips" id="plats"></div>
+        <h3>Posting rules</h3>
+        <div class="row"><label class="f">Hours between posts<input type="text" id="rgap" /></label><label class="f">Max posts a day per platform<input type="text" id="rmax" /></label></div>
+      </div>
+      <div class="card">
+        <h2>Claude</h2>
+        <label class="f">API key (stored only in this browser)<input type="password" id="akey" autocomplete="off" placeholder="sk-ant-…" /></label>
+        <label class="f">Model<select id="amodel"><option value="claude-opus-5-5">Claude Opus 5.5</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option></select></label>
+        <h2 style="margin-top:18px">Publishing</h2>
+        <label class="f">Webhook (Zapier, Make, n8n…) for any platform<input type="url" id="hook" placeholder="https://hooks.zapier.com/…" /></label>
+        <label class="f">Bluesky handle<input type="text" id="bsh" placeholder="you.bsky.social" /></label>
+        <label class="f">Bluesky app password<input type="password" id="bsp" autocomplete="off" /></label>
+        <label class="f">Mastodon instance<input type="url" id="mi" placeholder="https://mastodon.social" /></label>
+        <label class="f">Mastodon access token<input type="password" id="mt" autocomplete="off" /></label>
+        <p class="note">Keys stay in this browser's storage and go only to the service they belong to. Bluesky and Mastodon post directly. Every other platform goes through your webhook.</p>
+        <button class="primary" id="save">Save</button> <span class="muted" id="savestat"></span>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
