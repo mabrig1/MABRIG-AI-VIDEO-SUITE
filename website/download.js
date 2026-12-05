@@ -101,7 +101,7 @@
   } else if (isWindows) {
     device.hidden = false;
     device.textContent = '💻 Windows PC detected';
-    autoDownload(params.has('download'));
+    if (params.has('download')) autoDownload(true);
   } else {
     device.hidden = false;
     device.textContent = isMac ? '💻 Mac detected: the suite is for Windows, but the Voice app works in your browser' : '💻 The suite is for Windows. The Voice app works in any browser';

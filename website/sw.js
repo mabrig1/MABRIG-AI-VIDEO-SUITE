@@ -1,6 +1,6 @@
 // Service worker for vstudio.mabrigkorie.org: makes the Mabrig Voice phone app installable
 // and opens instantly offline. AI calls (Hugging Face) and downloads (GitHub) are never cached.
-const CACHE = 'mabrig-voice-v1';
+const CACHE = 'mabrig-voice-v2';
 const SHELL = [
   '/voice/', '/voice/app.js', '/voice/voice_text.js', '/voice/manifest.webmanifest',
   '/voice/icon-192.png', '/voice/icon-512.png', '/voice/apple-touch-icon.png',
@@ -18,6 +18,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // HF, GitHub: straight to network
+  if (url.pathname.startsWith('/studio/')) return; // studio modules must never receive an offline voice HTML fallback
   // Network first (always fresh when online), cache as offline fallback.
   e.respondWith(
     fetch(e.request)
