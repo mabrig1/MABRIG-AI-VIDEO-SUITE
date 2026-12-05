@@ -143,6 +143,27 @@ function registerIpc() {
   handle('job:transcribeWords', (id, file, o = {}) => runJob(id, (j) => E.transcribeWords(file, { ...o, whisperPath: settings.whisperPath, ...j })));
   handle('job:enhance', (id, input, out, o = {}) => runJob(id, (j) => E.enhanceFile(input, out, { ...o, ...j })));
   handle('job:removebg', (id, input, out, o = {}) => runJob(id, (j) => E.removeBackground(input, out, { ...o, ...j })));
+  // Fixed-rate frame sequence: no wall-clock recording jitter or paid video API.
+  handle('job:template', (id, name, frames) => runJob(id, async (j) => {
+    if (!/^[a-z]{1,24}$/.test(name) || !Array.isArray(frames) || frames.length !== 144 ||
+      frames.some(f => !(f instanceof Uint8Array) || f.byteLength === 0 || f.byteLength > 2_000_000) ||
+      frames.reduce((n,f)=>n+f.byteLength,0)>100_000_000) throw new Error('Invalid background animation frames.');
+    const dir = E.tmpFile('-frames');
+    const destination = path.join(app.getPath('videos'), 'Mabrig Backgrounds');
+    fs.mkdirSync(destination, { recursive: true });
+    fs.mkdirSync(dir, { recursive: true });
+    const output = path.join(destination, 'mabrig-' + name + '-' + path.basename(E.tmpFile('.mp4')));
+    try {
+      for (let i=0;i<frames.length;i++) {
+        if(j.signal?.aborted) throw new Error('Cancelled');
+        fs.writeFileSync(path.join(dir,'frame-'+String(i).padStart(4,'0')+'.jpg'),Buffer.from(frames[i]));
+      }
+      await E.runFFmpeg(['-framerate','24','-i',path.join(dir,'frame-%04d.jpg'),'-frames:v','144','-an','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',output],{...j,duration:6});
+      return output;
+    } catch(e) {
+      fs.rmSync(output,{force:true});throw e;
+    } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+  }));
   handle('job:lossless', (id, file, segs, o = {}) => runJob(id, (j) => E.losslessExport(file, segs, { ...o, ...j })));
   handle('job:extractAudio', (id, file, out) => runJob(id, (j) => E.extractAudio(file, out, j)));
   handle('job:compress', (id, file, out, o = {}) => runJob(id, (j) => E.compress(file, out, { ...o, ...j })));

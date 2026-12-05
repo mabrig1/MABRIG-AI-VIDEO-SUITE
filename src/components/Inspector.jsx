@@ -4,6 +4,7 @@ import { fmt, clipDuration } from '@engine/timeline.js';
 import { call, baseName } from '../lib/api.js';
 import { useApp } from '../App.jsx';
 import { Icon } from './Icon.jsx';
+import AnimatedBackground from './AnimatedBackground.jsx';
 
 export const Field = ({ label, children, hint }) => (
   <label className="field"><span>{label}</span>{children}{hint && <small className="muted">{hint}</small>}</label>
@@ -49,9 +50,11 @@ function useEdit(kind, id) {
 }
 
 function ClipProps({ c }) {
-  const { autoCutClip, removeBgClip, duplicateSelected, deleteSelected, project } = useApp();
+  const { autoCutClip, removeBgClip, duplicateSelected, deleteSelected, project, toast } = useApp();
   const edit = useEdit('clip', c.id);
   const [bg, setBg] = useState('blur');
+  const [customPath,setCustomPath]=useState('');
+  const [customColor,setCustomColor]=useState('#000000');
   const [busy, setBusy] = useState(false);
   const isImg = c.info?.isImage;
   const isLast = project.clips[project.clips.length - 1]?.id === c.id;
@@ -86,9 +89,16 @@ function ClipProps({ c }) {
         <h4>AI on this clip</h4>
         <button disabled={busy || !c.info?.hasAudio} onClick={() => wrap(() => autoCutClip(c.id))}><Icon n="scissors" /> Auto-cut silences</button>
         <Field label="Background removal">
-          <Sel value={bg} onChange={setBg} options={{ blur: 'Blur the background', green: 'Green screen', color: 'Solid black', transparent: 'Transparent (.webm file)' }} />
+          <Sel value={bg} onChange={v=>{setBg(v);setCustomPath('');}} options={{ blur:'Blur the background',green:'Green screen',color:'Solid colour',transparent:'Transparent (.webm file)',image:'Custom image',video:'Custom animation or video',template:'Animated studio templates' }} />
         </Field>
-        <button disabled={busy} onClick={() => wrap(() => removeBgClip(c.id, { type: bg, color: '#000000' }))}><Icon n="wand" /> Remove background</button>
+        {bg==='template'?<AnimatedBackground key={c.id} clip={c} disabled={busy} onApply={background=>wrap(()=>removeBgClip(c.id,background))}/>:<>
+          {bg==='color'&&<Field label="Background colour"><input type="color" value={customColor} onChange={e=>setCustomColor(e.target.value)}/></Field>}
+          {(bg==='image'||bg==='video')&&<>
+            <button disabled={busy} onClick={async()=>{try{const [p]=await call('dialog:open',{multi:false,filters:[{name:bg==='image'?'Images':'Videos',extensions:bg==='image'?['png','jpg','jpeg','webp','bmp']:['mp4','mov','mkv','webm','avi','m4v']}]});if(p)setCustomPath(p);}catch(e){toast(e.message,'error');}}}>Choose replacement file</button>
+            <p className="muted small ellip" title={customPath}>{customPath?baseName(customPath):'No file selected'}</p>
+          </>}
+          <button disabled={busy||((bg==='image'||bg==='video')&&!customPath)} onClick={()=>wrap(()=>removeBgClip(c.id,{type:bg,color:customColor,image:bg==='image'?customPath:undefined,video:bg==='video'?customPath:undefined}))}><Icon n="wand" /> {bg==='image'||bg==='video'?'Remove & replace':'Remove background'}</button>
+        </>}
       </>}
       <div className="row gap">
         <button onClick={duplicateSelected}><Icon n="copy" /> Duplicate</button>

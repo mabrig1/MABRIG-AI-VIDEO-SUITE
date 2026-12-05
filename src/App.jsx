@@ -200,9 +200,9 @@ export default function App() {
     if (!clip || clip.info?.isImage) return;
     const transparent = background.type === 'transparent';
     const out = `${stripExt(clip.path)}-nobg-${Date.now().toString(36)}.${transparent ? 'webm' : 'mp4'}`;
-    await runJob('Removing background', 'job:removebg', clip.path, out, { background, start: clip.in, end: clip.out });
+    await runJob(background.type === 'video' ? 'Replacing with animated background' : 'Removing background', 'job:removebg', clip.path, out, { background, start: clip.in, end: clip.out });
     const [item] = await importFiles([out]);
-    if (item && !transparent) update((d) => { const c = d.clips.find((x) => x.id === clipId); Object.assign(c, { path: out, info: item.info, in: 0, out: item.info.duration }); });
+    if (item && !transparent) update((d) => { const c = d.clips.find((x) => x.id === clipId); if (c && c.path === clip.path) Object.assign(c, { path: out, info: item.info, thumbUrl: item.thumb, in: 0, out: item.info.duration }); });
     toast(transparent ? `Saved transparent video: ${baseName(out)}` : 'Background replaced on the timeline clip.', 'success', { label: 'Show file', fn: () => call('shell:show', out) });
   }, [project.clips, runJob, importFiles, update, toast]);
 

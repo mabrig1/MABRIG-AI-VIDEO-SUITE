@@ -205,7 +205,7 @@ export function AIPanel() {
 
       <div className="card">
         <h4>🧍 Background removal</h4>
-        <p className="muted small">Select a clip on the timeline, then use “Remove BG” in the right panel.</p>
+        <p className="muted small">Select a video clip, then use Background removal in the right panel. Choose a custom image, a looping video, or Animated studio templates (10 local holographic designs).</p>
       </div>
 
       <div className="card">
