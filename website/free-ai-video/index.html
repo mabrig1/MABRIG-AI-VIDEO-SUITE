@@ -12,6 +12,11 @@
 <meta property="og:image" content="https://vstudio.mabrigkorie.org/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="https://vstudio.mabrigkorie.org/favicon.png">
+<link rel="manifest" href="/free-ai-video/manifest.webmanifest">
+<link rel="apple-touch-icon" href="https://vstudio.mabrigkorie.org/free-ai-video/apple-touch-icon.png">
+<meta name="theme-color" content="#e8352b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Free AI Video">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -41,6 +46,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .slate .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 32px;align-items:end}
 .slate h1{font-size:clamp(34px,5vw,52px)}
 .slate p{margin:8px 0 0;max-width:46ch;opacity:.95}
+.inst{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px}
+.inst button{min-height:44px;padding:0 18px;border-radius:6px;border:2px solid #fff;background:#fff;color:var(--red);font-weight:700}
 .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid #fff;border-radius:6px;overflow:hidden}
 .meta div{padding:10px 12px;border-right:2px solid #fff}
 .meta div:last-child{border-right:0}
@@ -55,6 +62,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
       <a href="https://vstudio.mabrigkorie.org/" style="color:#fff;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:10px">← MABRIG AI Video Suite</a>
       <h1>Free AI Video Daily</h1>
       <p>Your daily round of free AI video credits. Log each clip you make; the count starts over each day.</p>
+      <div class="inst" id="inst" hidden>
+        <button id="installBtn" type="button" hidden>⬇ Install app</button>
+        <span id="iosHint" hidden>To install on iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span>
+      </div>
     </div>
     <div class="meta" aria-live="polite">
       <div><small>Port Harcourt time</small><b id="clock">--:--</b></div>
@@ -63,6 +74,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
     </div>
   </div>
 </header>
+
+<style>
+.jump{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.jump a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.jump a:hover{border-color:var(--ink)}
+@media(min-width:900px){.jump{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:64px}
+</style>
+<nav class="jump" aria-label="Sections"><a href="#tools">Free tools</a><a href="#plTitle">Prompts</a><a href="#planner">Viral video planner</a><a href="#calcTitle">Footage calculator</a></nav>
 
 <style>
 .strip-band{border-bottom:1px solid var(--line)}
@@ -125,7 +145,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .step button:hover{background:var(--line)}
 .step output{min-width:5.5em;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
-<main class="band">
+<main class="band" id="tools">
   <div class="wrap">
     <div class="bar">
       <div class="tabs" role="group" aria-label="Filter tools">
@@ -162,7 +182,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 .pc .try{font-size:14px;color:var(--mute);margin:0}
 .pc .try b{color:var(--ink)}
 .pc blockquote{margin:0;padding:12px 14px;border-left:4px solid var(--red);background:var(--card);border-radius:0 6px 6px 0;font-size:15px;line-height:1.5}
-.pc .cp{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.pb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-bottom:22px;padding:16px;border:2px solid var(--ink);border-radius:10px}
+@media(max-width:760px){.pb{grid-template-columns:minmax(0,1fr)}}
+.pb h3{margin:0 0 10px;font:800 19px/1.2 Archivo,sans-serif}
+.pf{display:grid;gap:4px;margin-bottom:10px}
+.pf label{font-size:14px;font-weight:600}
+.pf small{font-weight:400;color:var(--mute)}
+.pf input,.pf select,.pf textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.pf textarea{min-height:110px;resize:vertical}
+.prow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:480px){.prow{grid-template-columns:minmax(0,1fr)}}
+.pb-out{display:flex;flex-direction:column;gap:10px}
+.pb-out blockquote{margin:0;padding:14px;border-left:4px solid var(--red);background:var(--card);border-radius:0 6px 6px 0;font-size:16px;line-height:1.55;flex:1}
+.pb .act,.pc .act{display:flex;flex-wrap:wrap;gap:8px}
+.pc .ghost{min-height:44px}
+.pc .cp,.pb .cp{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
 </style>
 <section class="band pl" aria-labelledby="plTitle">
   <div class="wrap">
@@ -177,9 +211,96 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
         <button class="tab" data-p="cyber" aria-pressed="false">Cybersecurity</button>
         <button class="tab" data-p="motiv" aria-pressed="false">Motivational</button>
         <button class="tab" data-p="shorts" aria-pressed="false">Shorts hooks</button>
+        <button class="tab" data-p="mine" aria-pressed="false">My prompts <span id="mineCount"></span></button>
+      </div>
+    </div>
+    <div class="pb" id="pb">
+      <div class="pb-in">
+        <h3>Prompt builder</h3>
+        <div class="pf"><label for="bSubject">Subject</label><input id="bSubject" value="a young pastor praying alone at the altar"></div>
+        <div class="pf"><label for="bSetting">Setting</label><input id="bSetting" value="an empty church at night lit by candles"></div>
+        <div class="prow">
+          <div class="pf"><label for="bShot">Shot</label><select id="bShot"><option>Cinematic wide shot</option><option>Medium shot</option><option selected>Close-up</option><option>Extreme close-up</option><option>Aerial drone shot</option><option>Over-the-shoulder shot</option><option>Macro shot</option></select></div>
+          <div class="pf"><label for="bMove">Camera move</label><select id="bMove"><option selected>slow push-in</option><option>slow orbit around the subject</option><option>tracking alongside the subject</option><option>slow tilt up</option><option>handheld, gentle sway</option><option>static locked-off camera</option><option>fast dolly zoom</option></select></div>
+          <div class="pf"><label for="bLight">Light and mood</label><select id="bLight"><option>golden-hour sunlight, warm and hopeful</option><option selected>warm candle and firelight, reverent</option><option>moody blue night, mysterious</option><option>neon red and cyan, high-tech</option><option>bright natural daylight, clean</option><option>dramatic stage spotlights with haze</option></select></div>
+          <div class="pf"><label for="bStyle">Style</label><select id="bStyle"><option selected>photorealistic, cinematic film look, shallow depth of field</option><option>documentary realism</option><option>stylised 3D animation</option><option>anime style</option><option>epic movie-trailer look</option></select></div>
+          <div class="pf"><label for="bFormat">Format</label><select id="bFormat"><option value="">16:9 landscape (YouTube)</option><option value="Vertical 9:16.">9:16 vertical (Shorts, Reels, TikTok)</option><option value="Square 1:1.">1:1 square</option></select></div>
+        </div>
+        <div class="pf"><label for="bSound">Sound <small>(for tools with audio, like Veo)</small></label><input id="bSound" value="soft piano, distant thunder, a whispered prayer"></div>
+      </div>
+      <div class="pb-out">
+        <h3>Your prompt</h3>
+        <blockquote id="bOut" aria-live="polite"></blockquote>
+        <p class="try"><span id="bWords"></span> · Keep it under about 80 words for free tools.</p>
+        <div class="act"><button class="cp" id="bCopy" type="button">Copy prompt</button><button class="ghost" id="bSave" type="button">Save to My prompts</button></div>
       </div>
     </div>
     <div class="pgrid" id="pgrid"></div>
+  </div>
+</section>
+
+<style>
+.vp{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.vp-head h2{font-size:clamp(28px,4vw,40px)}
+.vp-head p{margin:6px 0 18px;color:var(--mute);max-width:64ch}
+.vp-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:20px;align-items:start}
+@media(max-width:860px){.vp-grid{grid-template-columns:minmax(0,1fr)}}
+.vp-in{border:2px solid var(--ink);border-radius:10px;padding:16px;background:var(--bg)}
+@media(min-width:861px){.vp-in{position:sticky;top:72px}}
+.vp-in h3,.vp-out h3{margin:0 0 10px;font:800 19px/1.2 Archivo,sans-serif}
+.vp-out{display:grid;gap:14px}
+.blk{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.pick{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pick li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:6px 6px 6px 12px}
+.pick li span{min-width:0}
+.pick button,.mini2{flex:none;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
+.beats{display:grid;gap:10px}
+.beat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.beat:last-child{border-bottom:0;padding-bottom:0}
+.beat .tm{font:800 15px/1.3 Archivo,sans-serif;color:var(--red);white-space:nowrap;grid-row:span 3}
+.beat b{font-size:16px}
+.beat p{margin:0;font-size:15px}
+.beat .clip{color:var(--mute);font-size:14px}
+.chk{display:grid;gap:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;font-size:15px;min-height:32px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--go);flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.plans{display:grid;gap:8px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px;background:var(--bg)}
+.plan b{display:block;font-size:15px}
+.plan small{color:var(--mute);font-size:13px}
+.plan input,.plan select{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
+@media(max-width:600px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan>div:first-child{grid-column:1/-1}}
+</style>
+<section class="band vp" id="planner" aria-labelledby="vpTitle">
+  <div class="wrap">
+    <div class="vp-head">
+      <h2 id="vpTitle">YouTube viral video planner</h2>
+      <p>Plan a Short or a full video in a few minutes: hook, title, thumbnail text, a second-by-second scene plan with the AI clip to make for each scene, and a checklist before you publish. It uses proven templates, not live YouTube data, so it can't promise views; your hook and the first three seconds still do the heavy lifting.</p>
+    </div>
+    <div class="vp-grid">
+      <div class="vp-in">
+        <h3>Your video</h3>
+        <div class="pf"><label for="vTopic">Topic</label><input id="vTopic" value="fake WhatsApp verification codes"></div>
+        <div class="pf"><label for="vNiche">Niche</label><select id="vNiche"><option value="cyber" selected>Cybersecurity</option><option value="gospel">Gospel and faith</option><option value="motiv">Motivation</option><option value="tech">Tech and AI tools</option></select></div>
+        <div class="pf"><label for="vFormat">Format</label><select id="vFormat"><option value="s45" selected>YouTube Short, about 45 s</option><option value="s120">Longer Short, about 2 min</option><option value="long">Full video, about 10 min</option></select></div>
+        <div class="pf"><label for="vGoal">Main goal</label><select id="vGoal"><option value="subs" selected>Get subscribers</option><option value="views">Get views and shares</option><option value="sell">Sell books or products</option><option value="app">Get people to try an app</option></select></div>
+        <div class="act" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+          <button class="cp" id="vCopy" type="button" style="min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600">Copy full plan</button>
+          <button class="ghost" id="vSave" type="button">Save to my plans</button>
+        </div>
+      </div>
+      <div class="vp-out" aria-live="polite">
+        <div class="blk"><h3>Hooks for the first 3 seconds</h3><ul class="pick" id="vHooks"></ul></div>
+        <div class="blk"><h3>Title options</h3><ul class="pick" id="vTitles"></ul></div>
+        <div class="blk"><h3>Thumbnail text</h3><div class="tags" id="vThumb"></div><p class="note" id="vThumbNote" style="margin-top:8px"></p></div>
+        <div class="blk"><h3 id="vPlanTitle">Scene plan</h3><div class="beats" id="vBeats"></div></div>
+        <div class="blk"><h3>Call to action and hashtags</h3><p id="vCta" style="margin:0 0 10px"></p><div class="tags" id="vTags"></div></div>
+        <div class="blk"><h3>Before you publish <small id="vChkCount" style="font:500 14px Inter,sans-serif;color:var(--mute)"></small></h3><div class="chk" id="vChk"></div></div>
+        <div class="blk"><h3>My plans <small id="vPlanCount" style="font:500 14px Inter,sans-serif;color:var(--mute)"></small></h3><div class="plans" id="vPlans"></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -352,14 +473,167 @@ const PROMPTS=[
  {c:"shorts",t:"Paper to phoenix: stay on fire",tool:"YouTube Shorts or Bing Video Creator",p:"Vertical 9:16. A sheet of paper on a dark table catches fire from the edges inward; the flames form a rising phoenix before bursting into sparks. Slow motion, warm firelight, crackling fire sound."}
 ];
 const pgrid=document.getElementById("pgrid");let ptopic="all";
-function renderPrompts(){
-  const list=PROMPTS.filter(x=>ptopic==="all"||x.c===ptopic);
-  pgrid.innerHTML=list.map((x,i)=>`<article class="pc"><h3>${esc(x.t)}</h3><p class="try"><b>Try in:</b> ${esc(x.tool)}</p><blockquote>${esc(x.p)}</blockquote><button class="cp" data-i="${PROMPTS.indexOf(x)}">Copy prompt</button></article>`).join("");
-  document.querySelectorAll("#ptabs .tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===ptopic));
+const MKEY=KEY+"-mine";
+let mine=[];try{mine=JSON.parse(localStorage.getItem(MKEY)||"[]")||[]}catch(e){mine=[]}
+const saveMine=()=>{try{localStorage.setItem(MKEY,JSON.stringify(mine))}catch(e){}document.getElementById("mineCount").textContent=mine.length?`(${mine.length})`:""};
+let editing=null;
+function mineForm(){
+  const e=editing?mine.find(m=>m.id===editing):null;
+  return `<article class="pc" id="mineForm"><h3>${e?"Edit prompt":"New prompt"}</h3>
+    <div class="pf"><label for="mTitle">Title</label><input id="mTitle" value="${esc(e?e.t:"")}" placeholder="e.g. Sunday service opener"></div>
+    <div class="pf"><label for="mTool">Best tool <small>(optional)</small></label><input id="mTool" value="${esc(e?e.tool:"")}" placeholder="e.g. Google Flow"></div>
+    <div class="pf"><label for="mText">Prompt</label><textarea id="mText" placeholder="Describe the shot, camera move, light, style and sound">${esc(e?e.p:"")}</textarea></div>
+    <div class="act"><button class="cp" id="mSave" type="button">${e?"Update":"Save prompt"}</button>${e?`<button class="ghost" id="mCancel" type="button">Cancel</button>`:""}</div></article>`;
 }
-pgrid.addEventListener("click",e=>{const b=e.target.closest(".cp");if(b)copyText(PROMPTS[+b.dataset.i].p,b,"Copy prompt")});
-document.querySelectorAll("#ptabs .tab").forEach(b=>b.addEventListener("click",()=>{ptopic=b.dataset.p;renderPrompts()}));
-renderPrompts();
+function renderPrompts(){
+  document.querySelectorAll("#ptabs .tab").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===ptopic));
+  if(ptopic==="mine"){
+    pgrid.innerHTML=mineForm()+(mine.length?mine.map(m=>`<article class="pc"><h3>${esc(m.t||"Untitled prompt")}</h3>${m.tool?`<p class="try"><b>Try in:</b> ${esc(m.tool)}</p>`:""}<blockquote>${esc(m.p)}</blockquote><div class="act"><button class="cp" data-mc="${m.id}">Copy prompt</button><button class="ghost" data-me="${m.id}">Edit</button><button class="ghost" data-md="${m.id}">Delete</button></div></article>`).join(""):`<p class="empty">Nothing saved yet. Write one here, or use “Save to My prompts” in the builder or on any prompt card.</p>`);
+    return;
+  }
+  const list=PROMPTS.filter(x=>ptopic==="all"||x.c===ptopic);
+  pgrid.innerHTML=list.map(x=>`<article class="pc"><h3>${esc(x.t)}</h3><p class="try"><b>Try in:</b> ${esc(x.tool)}</p><blockquote>${esc(x.p)}</blockquote><div class="act"><button class="cp" data-i="${PROMPTS.indexOf(x)}">Copy prompt</button><button class="ghost" data-s="${PROMPTS.indexOf(x)}">Save to My prompts</button></div></article>`).join("");
+}
+function addMine(t,tool,text){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);mine.unshift({id,t,tool,p:text});saveMine();return id}
+pgrid.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.i!==undefined)return copyText(PROMPTS[+b.dataset.i].p,b,"Copy prompt");
+  if(b.dataset.s!==undefined){const x=PROMPTS[+b.dataset.s];addMine(x.t,x.tool,x.p);b.textContent="Saved ✓";return}
+  if(b.dataset.mc){const m=mine.find(m=>m.id===b.dataset.mc);if(m)copyText(m.p,b,"Copy prompt");return}
+  if(b.dataset.me){editing=b.dataset.me;renderPrompts();document.getElementById("mTitle").focus();return}
+  if(b.dataset.md){
+    if(b.dataset.armed){mine=mine.filter(m=>m.id!==b.dataset.md);if(editing===b.dataset.md)editing=null;saveMine();renderPrompts()}
+    else{b.dataset.armed="1";b.textContent="Tap again to delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Delete"}},3000)}
+    return;
+  }
+  if(b.id==="mCancel"){editing=null;renderPrompts();return}
+  if(b.id==="mSave"){
+    const t=document.getElementById("mTitle").value.trim(),tool=document.getElementById("mTool").value.trim(),text=document.getElementById("mText").value.trim();
+    if(!text){const ta=document.getElementById("mText");ta.focus();ta.placeholder="Write the prompt first";return}
+    if(editing){const m=mine.find(m=>m.id===editing);if(m){m.t=t;m.tool=tool;m.p=text}editing=null;saveMine()}else addMine(t,tool,text);
+    renderPrompts();
+  }
+});
+document.querySelectorAll("#ptabs .tab").forEach(b=>b.addEventListener("click",()=>{ptopic=b.dataset.p;editing=null;renderPrompts()}));
+saveMine();renderPrompts();
+
+/* Prompt builder */
+const bIds=["bSubject","bSetting","bShot","bMove","bLight","bStyle","bFormat","bSound"];
+const bEl=Object.fromEntries(bIds.map(i=>[i,document.getElementById(i)]));
+try{const v=JSON.parse(localStorage.getItem(KEY+"-builder")||"null");if(v)bIds.forEach(i=>{if(v[i]!==undefined)bEl[i].value=v[i]})}catch(e){}
+function buildPrompt(){
+  const v=Object.fromEntries(bIds.map(i=>[i,bEl[i].value.trim()]));
+  const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+  let t=(v.bFormat?v.bFormat+" ":"")+`${v.bShot}${v.bSubject?" of "+v.bSubject:""}${v.bSetting?", in "+v.bSetting:""}. `+`Camera: ${v.bMove}. Lighting: ${v.bLight}. Style: ${v.bStyle}.`;
+  if(v.bSound)t+=` Sound: ${v.bSound}.`;
+  t=t.replace(/\s+/g," ").replace(/\.\./g,".").trim();
+  document.getElementById("bOut").textContent=cap(t);
+  const n=t.split(" ").filter(Boolean).length;document.getElementById("bWords").textContent=n+" words";
+  try{localStorage.setItem(KEY+"-builder",JSON.stringify(v))}catch(e){}
+  return cap(t);
+}
+bIds.forEach(i=>{bEl[i].addEventListener("input",buildPrompt);bEl[i].addEventListener("change",buildPrompt)});
+document.getElementById("bCopy").addEventListener("click",e=>copyText(buildPrompt(),e.currentTarget,"Copy prompt"));
+document.getElementById("bSave").addEventListener("click",e=>{const v=bEl.bSubject.value.trim();addMine(v?cap1(v):"Built prompt","",buildPrompt());e.currentTarget.textContent="Saved ✓";setTimeout(()=>{e.target.textContent="Save to My prompts"},1600);if(ptopic==="mine")renderPrompts()});
+function cap1(s){return s[0].toUpperCase()+s.slice(1)}
+buildPrompt();
+
+/* YouTube viral video planner */
+const V={topic:document.getElementById("vTopic"),niche:document.getElementById("vNiche"),format:document.getElementById("vFormat"),goal:document.getElementById("vGoal")};
+const NICHE={cyber:{word:"cybersecurity",cat:"cyber",setup:"Say who this targets and what they lose if they fall for it.",payoff:"Show the safe way: the exact steps to protect yourself today.",thumb:["DON'T TAP THIS","YOU'RE BEING SCAMMED","CHECK THIS NOW"],tags:["#CyberSecurity","#ScamAlert","#OnlineSafety","#Nigeria"],hook:"This is how scammers use {T} against you, and how to stop it."},
+ gospel:{word:"faith",cat:"gospel",setup:"Name the struggle or question people carry about this.",payoff:"Bring the scripture and the breakthrough: what God says and what to do now.",thumb:["GOD SAID THIS","DON'T MISS THIS","YOUR SEASON IS HERE"],tags:["#Gospel","#Faith","#Jesus","#ChristianShorts"],hook:"What the Bible really says about {T} will surprise you."},
+ motiv:{word:"motivation",cat:"motiv",setup:"Describe the moment people feel stuck or ready to quit.",payoff:"Give the turning point: one action they can take today.",thumb:["DON'T QUIT","READ THIS","START TODAY"],tags:["#Motivation","#NeverGiveUp","#Mindset"],hook:"If you're struggling with {T}, watch this to the end."},
+ tech:{word:"AI and tech",cat:"shorts",setup:"Show the problem: the slow or costly way people do it now.",payoff:"Show the result on screen: before and after in a few seconds.",thumb:["FREE AI TOOL","DO THIS INSTEAD","10X FASTER"],tags:["#AITools","#FreeAI","#TechTips"],hook:"This free AI trick for {T} feels illegal to know."}};
+const HOOKS=["Nobody tells you this about {T}.","Stop scrolling if {T} has ever confused you.","You're doing {T} wrong. Here's the fix.","3 things about {T} I wish I knew sooner."];
+const TITLES=["{T}: what nobody tells you","How {T} really works (in 60 seconds)","Stop making this {T} mistake","{T}, explained simply","Watch this before {T} catches you out"];
+const FORMATS={
+ s45:{name:"Short, about 45 seconds",short:true,beats:[["0–3 s","Hook","Say your hook line while showing the most striking shot. No logo or intro.",0],["3–10 s","Setup","{setup}",1],["10–17 s","Point 1","One clear point. Change the shot every 2–4 seconds.",2],["17–24 s","Point 2","Second point, new visual.",0],["24–32 s","Point 3","Strongest point last.",1],["32–40 s","Payoff","{payoff}",2],["40–45 s","Call to action + loop","{cta} End on a line that leads back into your first sentence, so the Short loops.",-1]]},
+ s120:{name:"Longer Short, about 2 minutes",short:true,beats:[["0–3 s","Hook","Say your hook line over your most striking shot.",0],["3–15 s","Setup","{setup}",1],["15–45 s","Point 1","First point with a quick example.",2],["45–75 s","Point 2","Second point. Keep cutting every few seconds.",0],["75–100 s","Point 3","Strongest point, with proof or a story.",1],["100–112 s","Payoff","{payoff}",2],["112–120 s","Call to action + loop","{cta}",-1]]},
+ long:{name:"Full video, about 10 minutes",short:false,beats:[["0:00–0:30","Hook + promise","Hook line, then promise exactly what they'll get by the end.",0],["0:30–1:30","Story or context","{setup}",1],["1:30–3:30","Point 1","First section. Add a chapter marker here.",2],["3:30–5:30","Point 2","Second section. Re-hook: tease what's coming next.",0],["5:30–7:30","Point 3","Third section, the strongest.",1],["7:30–9:00","Payoff","{payoff}",2],["9:00–10:00","Call to action + end screen","{cta} Point to your next video on the end screen.",-1]]}};
+const CTA={subs:"Subscribe for a new {W} video every week.",views:"Share this with one person who needs to see it.",sell:"Get the full book at store.mabrigkorie.org. The link is in the pinned comment.",app:"Try it free at vstudio.mabrigkorie.org. The link is in the pinned comment."};
+const CHECK_ALL=["Hook spoken and shown in the first 3 seconds","First frame is your most striking shot, with no logo intro","Big, centred captions burned into the video","Title under about 60 characters, keyword near the start","Pinned comment with your link","Realistic AI clips disclosed in YouTube Studio (“Altered or synthetic content”)","Post an hour or two before your viewers' peak (Studio → Analytics → Audience)"];
+const CHECK_SHORT=["Vertical 9:16 and under 3 minutes","Last line leads back into the first, so it loops"];
+const CHECK_LONG=["Custom thumbnail with 2–4 big words","Chapters in the description (0:00 Intro …)","End screen pointing to your next video"];
+let vchk={};try{vchk=JSON.parse(localStorage.getItem(KEY+"-vchk")||"{}")||{}}catch(e){}
+let plans=[];try{plans=JSON.parse(localStorage.getItem(KEY+"-plans")||"[]")||[]}catch(e){}
+const savePlans=()=>{try{localStorage.setItem(KEY+"-plans",JSON.stringify(plans))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem(KEY+"-vin")||"null");if(v)Object.keys(V).forEach(k=>{if(v[k]!==undefined)V[k].value=v[k]})}catch(e){}
+let vClips=[];
+function vState(){
+  const T=V.topic.value.trim()||"this topic",n=NICHE[V.niche.value],f=FORMATS[V.format.value];
+  const cta=CTA[V.goal.value].replace("{W}",n.word);
+  const fill=s=>s.replace(/\{T\}/g,T);
+  const hooks=[fill(n.hook),...HOOKS.map(fill)];
+  const titles=TITLES.map(x=>{const t=fill(x);return t[0].toUpperCase()+t.slice(1)});
+  const pool=PROMPTS.filter(p=>p.c===n.cat);
+  const beats=f.beats.map(([tm,name,what,ci])=>({tm,name,what:what.replace("{setup}",n.setup).replace("{payoff}",n.payoff).replace("{cta}",cta),clip:ci>=0&&pool.length?pool[ci%pool.length]:null}));
+  const tagWord="#"+T.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).slice(0,3).map(w=>w[0].toUpperCase()+w.slice(1)).join("");
+  const tags=[...(f.short?["#Shorts"]:[]),...n.tags,...(tagWord.length>2?[tagWord]:[])];
+  const checks=[...CHECK_ALL.slice(0,3),...(f.short?CHECK_SHORT:CHECK_LONG),...CHECK_ALL.slice(3)];
+  return {T,n,f,cta,hooks,titles,beats,tags,checks};
+}
+function renderPlanner(){
+  const s=vState();
+  try{localStorage.setItem(KEY+"-vin",JSON.stringify(Object.fromEntries(Object.keys(V).map(k=>[k,V[k].value]))))}catch(e){}
+  const li=(arr,kind)=>arr.map((x,i)=>`<li><span>${esc(x)}</span><button data-vc="${kind}:${i}">Copy</button></li>`).join("");
+  document.getElementById("vHooks").innerHTML=li(s.hooks,"h");
+  document.getElementById("vTitles").innerHTML=li(s.titles,"t");
+  document.getElementById("vThumb").innerHTML=s.n.thumb.map(x=>`<span>${esc(x)}</span>`).join("");
+  document.getElementById("vThumbNote").textContent=s.f.short?"Shorts mostly show a frame from your video, so put this text on screen in your opening seconds.":"Use 2–4 big words, a close-up face or object, and high contrast. Don't repeat the title.";
+  document.getElementById("vPlanTitle").textContent="Scene plan: "+s.f.name;
+  vClips=s.beats.map(b=>b.clip);
+  document.getElementById("vBeats").innerHTML=s.beats.map((b,i)=>`<div class="beat"><span class="tm">${esc(b.tm)}</span><b>${esc(b.name)}</b><p>${esc(b.what)}</p>${b.clip?`<p class="clip">AI clip: ${esc(b.clip.t)} → ${esc(b.clip.tool)} <button class="mini2" data-vp="${i}">Copy clip prompt</button></p>`:`<p class="clip">Film yourself on camera for this part.</p>`}</div>`).join("");
+  document.getElementById("vCta").textContent=s.cta;
+  document.getElementById("vTags").innerHTML=s.tags.map(x=>`<span>${esc(x)}</span>`).join("");
+  document.getElementById("vChk").innerHTML=s.checks.map((c,i)=>`<label><input type="checkbox" data-ck="${esc(c)}" ${vchk[c]?"checked":""}> <span>${esc(c)}</span></label>`).join("");
+  const done=s.checks.filter(c=>vchk[c]).length;document.getElementById("vChkCount").textContent=`${done} of ${s.checks.length} done`;
+  renderPlans();
+}
+const STATUSES=["Idea","Scripted","Clips made","Edited","Posted"];
+function renderPlans(){
+  const el=document.getElementById("vPlans");
+  document.getElementById("vPlanCount").textContent=plans.length?`(${plans.length})`:"";
+  if(!plans.length){el.innerHTML=`<p class="empty" style="padding:4px 0">No saved plans yet. Tap “Save to my plans” to keep this one and give it a date.</p>`;return}
+  const sorted=[...plans].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  el.innerHTML=sorted.map(pl=>`<div class="plan"><div><b>${esc(pl.topic)}</b><small>${esc(FORMATS[pl.format]?FORMATS[pl.format].name:"")} · ${esc(NICHE[pl.niche]?NICHE[pl.niche].word:"")}</small></div>
+    <input type="date" aria-label="Planned date" data-pd="${pl.id}" value="${esc(pl.date||"")}">
+    <select aria-label="Status" data-ps="${pl.id}">${STATUSES.map(st=>`<option ${st===pl.status?"selected":""}>${st}</option>`).join("")}</select>
+    <span style="display:flex;gap:6px"><button class="mini2" data-pl="${pl.id}">Open</button><button class="mini2" data-px="${pl.id}">Delete</button></span></div>`).join("");
+}
+function planText(){
+  const s=vState();
+  return [`YOUTUBE VIDEO PLAN: ${s.T}`,`Format: ${s.f.name} · Niche: ${s.n.word}`,"",`HOOK: ${s.hooks[0]}`,`Other hooks:\n- ${s.hooks.slice(1).join("\n- ")}`,"",`TITLE OPTIONS:\n- ${s.titles.join("\n- ")}`,"",`THUMBNAIL TEXT: ${s.n.thumb.join(" / ")}`,"","SCENE PLAN:",...s.beats.map(b=>`${b.tm} | ${b.name}: ${b.what}${b.clip?`\n   AI clip (${b.clip.tool}): ${b.clip.p}`:"\n   Film yourself on camera."}`),"",`CALL TO ACTION: ${s.cta}`,`HASHTAGS: ${s.tags.join(" ")}`,"",`CHECKLIST:\n- ${s.checks.join("\n- ")}`].join("\n");
+}
+Object.values(V).forEach(el=>{el.addEventListener("input",renderPlanner);el.addEventListener("change",renderPlanner)});
+document.getElementById("planner").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const s=vState();
+  if(b.dataset.vc){const [k,i]=b.dataset.vc.split(":");copyText((k==="h"?s.hooks:s.titles)[+i],b,"Copy");return}
+  if(b.dataset.vp!==undefined){const c=vClips[+b.dataset.vp];if(c)copyText(c.p,b,"Copy clip prompt");return}
+  if(b.id==="vCopy"){copyText(planText(),b,"Copy full plan");return}
+  if(b.id==="vSave"){plans.push({id:Date.now().toString(36),topic:s.T,niche:V.niche.value,format:V.format.value,goal:V.goal.value,date:dayKey(new Date()),status:"Idea"});savePlans();renderPlans();b.textContent="Saved ✓";setTimeout(()=>{b.textContent="Save to my plans"},1600);return}
+  if(b.dataset.pl){const pl=plans.find(x=>x.id===b.dataset.pl);if(pl){V.topic.value=pl.topic;V.niche.value=pl.niche;V.format.value=pl.format;V.goal.value=pl.goal;renderPlanner();V.topic.scrollIntoView({block:"center"})}return}
+  if(b.dataset.px){if(b.dataset.armed){plans=plans.filter(x=>x.id!==b.dataset.px);savePlans();renderPlans()}else{b.dataset.armed="1";b.textContent="Tap again";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Delete"}},3000)}}
+});
+document.getElementById("planner").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.ck!==undefined){vchk[t.dataset.ck]=t.checked;try{localStorage.setItem(KEY+"-vchk",JSON.stringify(vchk))}catch(er){}const s=vState();document.getElementById("vChkCount").textContent=`${s.checks.filter(c=>vchk[c]).length} of ${s.checks.length} done`;return}
+  if(t.dataset.pd){const pl=plans.find(x=>x.id===t.dataset.pd);if(pl){pl.date=t.value;savePlans()}return}
+  if(t.dataset.ps){const pl=plans.find(x=>x.id===t.dataset.ps);if(pl){pl.status=t.value;savePlans()}}
+});
+renderPlanner();
+
+/* Install as an app (only on the real site; the Claude preview can't install) */
+const onSite=/(^|\.)mabrigkorie\.org$/.test(location.hostname);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const inst=document.getElementById("inst"),iBtn=document.getElementById("installBtn"),iHint=document.getElementById("iosHint");
+if(onSite&&!standalone){
+  try{if("serviceWorker" in navigator)navigator.serviceWorker.register("/free-ai-video/sw.js",{scope:"/free-ai-video/"}).catch(()=>{})}catch(e){}
+  let deferred=null;
+  addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();deferred=ev;inst.hidden=false;iBtn.hidden=false});
+  iBtn.addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;iBtn.hidden=true;inst.hidden=true});
+  addEventListener("appinstalled",()=>{inst.hidden=true});
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){inst.hidden=false;iHint.hidden=false}
+}else if(onSite){try{navigator.serviceWorker&&navigator.serviceWorker.register("/free-ai-video/sw.js",{scope:"/free-ai-video/"}).catch(()=>{})}catch(e){}}
 const cC=document.getElementById("cClips"),cS=document.getElementById("cSecs");
 function calc(){
   const n=+cC.value,s=+cS.value,day=n*s,month=day*30;
