@@ -18,8 +18,8 @@ export const Slider = ({ value, onChange, min = 0, max = 1, step = 0.01, show = 
 export const Check = ({ label, checked, onChange }) => (
   <label className="check"><input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} /> {label}</label>
 );
-export const Sel = ({ value, onChange, options }) => (
-  <select value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
+export const Sel = ({ value, onChange, options, disabled }) => (
+  <select disabled={disabled} value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
     {Object.entries(options).map(([k, v]) => <option key={k} value={k}>{typeof v === 'string' ? v : v.name || v.label}</option>)}
   </select>
 );
@@ -50,11 +50,8 @@ function useEdit(kind, id) {
 }
 
 function ClipProps({ c }) {
-  const { autoCutClip, removeBgClip, duplicateSelected, deleteSelected, project, toast } = useApp();
+  const { autoCutClip, duplicateSelected, deleteSelected, project } = useApp();
   const edit = useEdit('clip', c.id);
-  const [bg, setBg] = useState('blur');
-  const [customPath,setCustomPath]=useState('');
-  const [customColor,setCustomColor]=useState('#000000');
   const [busy, setBusy] = useState(false);
   const isImg = c.info?.isImage;
   const isLast = project.clips[project.clips.length - 1]?.id === c.id;
@@ -88,8 +85,28 @@ function ClipProps({ c }) {
       {!isImg && <>
         <h4>AI on this clip</h4>
         <button disabled={busy || !c.info?.hasAudio} onClick={() => wrap(() => autoCutClip(c.id))}><Icon n="scissors" /> Auto-cut silences</button>
+        <BackgroundControls key={c.id} c={c} disabled={busy} initialMode="blur" />
+      </>}
+      <div className="row gap">
+        <button onClick={duplicateSelected}><Icon n="copy" /> Duplicate</button>
+        <button className="danger" onClick={deleteSelected}><Icon n="trash" /> Delete</button>
+      </div>
+    </>
+  );
+}
+
+
+export function BackgroundControls({c,disabled=false,initialMode='template'}) {
+  const {removeBgClip,toast}=useApp();
+  const [bg,setBg]=useState(initialMode);
+  const [customPath,setCustomPath]=useState('');
+  const [customColor,setCustomColor]=useState('#000000');
+  const [working,setWorking]=useState(false);
+  const busy=disabled||working;
+  const wrap=async fn=>{setWorking(true);try{await fn();}catch{/* job error is shown by app */}finally{setWorking(false);}};
+  return <div>
         <Field label="Background removal">
-          <Sel value={bg} onChange={v=>{setBg(v);setCustomPath('');}} options={{ blur:'Blur the background',green:'Green screen',color:'Solid colour',transparent:'Transparent (.webm file)',image:'Custom image',video:'Custom animation or video',template:'Animated studio templates' }} />
+          <Sel disabled={busy} value={bg} onChange={v=>{if(!busy){setBg(v);setCustomPath('');}}} options={{ blur:'Blur the background',green:'Green screen',color:'Solid colour',transparent:'Transparent (.webm file)',image:'Custom image',video:'Custom animation or video',template:'Animated studio templates' }} />
         </Field>
         {bg==='template'?<AnimatedBackground key={c.id} clip={c} disabled={busy} onApply={background=>wrap(()=>removeBgClip(c.id,background))}/>:<>
           {bg==='color'&&<Field label="Background colour"><input type="color" value={customColor} onChange={e=>setCustomColor(e.target.value)}/></Field>}
@@ -99,13 +116,7 @@ function ClipProps({ c }) {
           </>}
           <button disabled={busy||((bg==='image'||bg==='video')&&!customPath)} onClick={()=>wrap(()=>removeBgClip(c.id,{type:bg,color:customColor,image:bg==='image'?customPath:undefined,video:bg==='video'?customPath:undefined}))}><Icon n="wand" /> {bg==='image'||bg==='video'?'Remove & replace':'Remove background'}</button>
         </>}
-      </>}
-      <div className="row gap">
-        <button onClick={duplicateSelected}><Icon n="copy" /> Duplicate</button>
-        <button className="danger" onClick={deleteSelected}><Icon n="trash" /> Delete</button>
-      </div>
-    </>
-  );
+  </div>;
 }
 
 function TextProps({ t }) {
