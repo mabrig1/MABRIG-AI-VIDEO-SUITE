@@ -1,0 +1,57 @@
+{
+  "generated": "2026-12-05T12:11:52.003Z",
+  "node": "v22.23.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "memGB": 16,
+  "rows": [
+    {
+      "step": "Voice enhancer",
+      "model": "RNNoise (arnndn) + EQ, compressor, loudnorm",
+      "mediaSeconds": 60,
+      "seconds": 3.02,
+      "rtf": 0.05,
+      "note": "video stream copied"
+    },
+    {
+      "step": "Auto-edit (silence removal)",
+      "model": "FFmpeg silencedetect",
+      "mediaSeconds": 60,
+      "seconds": 0.12,
+      "rtf": 0.002,
+      "note": "15 segments kept"
+    },
+    {
+      "step": "Full render, 1080p H.264",
+      "model": "FFmpeg filtergraph (look, transition, captions, enhance)",
+      "mediaSeconds": 59.5,
+      "seconds": 114.97,
+      "rtf": 1.932,
+      "note": "libx264, CPU"
+    },
+    {
+      "step": "Render, WhatsApp preset 720p",
+      "model": "same timeline",
+      "mediaSeconds": 59.5,
+      "seconds": 110.2,
+      "rtf": 1.852,
+      "note": "libx264, CPU"
+    },
+    {
+      "step": "Background matting, 360p",
+      "model": "Robust Video Matting MobileNetV3, ONNX Runtime CPU",
+      "mediaSeconds": 10,
+      "seconds": 28.07,
+      "rtf": 2.807,
+      "note": "300 frames, 10.7 fps"
+    },
+    {
+      "step": "Background matting, 720p",
+      "model": "Robust Video Matting MobileNetV3, ONNX Runtime CPU",
+      "mediaSeconds": 10,
+      "seconds": 36.51,
+      "rtf": 3.651,
+      "note": "300 frames, 8.2 fps"
+    }
+  ]
+}

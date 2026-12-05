@@ -1,0 +1,1499 @@
+{
+  "generated": "2026-12-05T12:13:07.967Z",
+  "node": "v22.23.5",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "grid": [
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0,
+      "asrModel": "none",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 100,
+        "recall": 99.2,
+        "f1": 99.6
+      },
+      "falseAlarmRate": 0,
+      "stumbleTimeRemoved": 99.2,
+      "goodSpeechTimeLost": 0,
+      "perType": {
+        "wrong": {
+          "n": 82,
+          "detected": 100,
+          "correctType": 100
+        },
+        "restart": {
+          "n": 51,
+          "detected": 100,
+          "correctType": 100
+        },
+        "adlib": {
+          "n": 67,
+          "detected": 100,
+          "correctType": 95.5
+        },
+        "filler": {
+          "n": 44,
+          "detected": 100,
+          "correctType": 97.7
+        },
+        "missing": {
+          "n": 42,
+          "detected": 100,
+          "correctType": 95.2
+        },
+        "extra": {
+          "n": 36,
+          "detected": 100,
+          "correctType": 100
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0,
+      "asrModel": "none",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 96.9,
+        "recall": 96.9,
+        "f1": 96.9
+      },
+      "falseAlarmRate": 0,
+      "stumbleTimeRemoved": 96.9,
+      "goodSpeechTimeLost": 0.1,
+      "perType": {
+        "filler": {
+          "n": 111,
+          "detected": 100,
+          "correctType": 99.1
+        },
+        "restart": {
+          "n": 153,
+          "detected": 96.1,
+          "correctType": 95.4
+        },
+        "adlib": {
+          "n": 167,
+          "detected": 98.2,
+          "correctType": 95.2
+        },
+        "missing": {
+          "n": 109,
+          "detected": 100,
+          "correctType": 93.6
+        },
+        "extra": {
+          "n": 96,
+          "detected": 100,
+          "correctType": 93.8
+        },
+        "wrong": {
+          "n": 158,
+          "detected": 100,
+          "correctType": 100
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0,
+      "asrModel": "none",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 97.4,
+        "recall": 93.8,
+        "f1": 95.6
+      },
+      "falseAlarmRate": 0,
+      "stumbleTimeRemoved": 94.1,
+      "goodSpeechTimeLost": 0.1,
+      "perType": {
+        "wrong": {
+          "n": 406,
+          "detected": 100,
+          "correctType": 100
+        },
+        "adlib": {
+          "n": 284,
+          "detected": 100,
+          "correctType": 94.7
+        },
+        "extra": {
+          "n": 228,
+          "detected": 100,
+          "correctType": 96.1
+        },
+        "filler": {
+          "n": 187,
+          "detected": 100,
+          "correctType": 95.2
+        },
+        "restart": {
+          "n": 262,
+          "detected": 92.7,
+          "correctType": 86.6
+        },
+        "missing": {
+          "n": 201,
+          "detected": 100,
+          "correctType": 88.6
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.05,
+      "asrModel": "mutate",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 100,
+        "recall": 84.2,
+        "f1": 91.4
+      },
+      "falseAlarmRate": 5.1,
+      "stumbleTimeRemoved": 84.4,
+      "goodSpeechTimeLost": 0,
+      "perType": {
+        "extra": {
+          "n": 37,
+          "detected": 100,
+          "correctType": 86.5
+        },
+        "wrong": {
+          "n": 90,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 43,
+          "detected": 100,
+          "correctType": 83.7
+        },
+        "adlib": {
+          "n": 60,
+          "detected": 100,
+          "correctType": 93.3
+        },
+        "restart": {
+          "n": 40,
+          "detected": 87.5,
+          "correctType": 82.5
+        },
+        "missing": {
+          "n": 46,
+          "detected": 100,
+          "correctType": 87
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.05,
+      "asrModel": "mutate",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 91.3,
+        "recall": 84.2,
+        "f1": 87.6
+      },
+      "falseAlarmRate": 5,
+      "stumbleTimeRemoved": 83.4,
+      "goodSpeechTimeLost": 0.2,
+      "perType": {
+        "filler": {
+          "n": 89,
+          "detected": 100,
+          "correctType": 83.1
+        },
+        "extra": {
+          "n": 98,
+          "detected": 100,
+          "correctType": 88.8
+        },
+        "restart": {
+          "n": 111,
+          "detected": 81.1,
+          "correctType": 77.5
+        },
+        "adlib": {
+          "n": 134,
+          "detected": 98.5,
+          "correctType": 82.1
+        },
+        "wrong": {
+          "n": 200,
+          "detected": 100,
+          "correctType": 100
+        },
+        "missing": {
+          "n": 119,
+          "detected": 100,
+          "correctType": 89.1
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.05,
+      "asrModel": "mutate",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 93.2,
+        "recall": 83.6,
+        "f1": 88.1
+      },
+      "falseAlarmRate": 5.1,
+      "stumbleTimeRemoved": 83.3,
+      "goodSpeechTimeLost": 0.3,
+      "perType": {
+        "adlib": {
+          "n": 296,
+          "detected": 100,
+          "correctType": 83.8
+        },
+        "wrong": {
+          "n": 414,
+          "detected": 100,
+          "correctType": 100
+        },
+        "restart": {
+          "n": 252,
+          "detected": 82.9,
+          "correctType": 72.6
+        },
+        "extra": {
+          "n": 195,
+          "detected": 99.5,
+          "correctType": 89.2
+        },
+        "filler": {
+          "n": 195,
+          "detected": 100,
+          "correctType": 87.2
+        },
+        "missing": {
+          "n": 198,
+          "detected": 99.5,
+          "correctType": 80.8
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.1,
+      "asrModel": "mutate",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 96.1,
+        "recall": 81,
+        "f1": 87.9
+      },
+      "falseAlarmRate": 10.1,
+      "stumbleTimeRemoved": 80.2,
+      "goodSpeechTimeLost": 0,
+      "perType": {
+        "extra": {
+          "n": 32,
+          "detected": 100,
+          "correctType": 68.8
+        },
+        "adlib": {
+          "n": 67,
+          "detected": 100,
+          "correctType": 91
+        },
+        "missing": {
+          "n": 37,
+          "detected": 100,
+          "correctType": 89.2
+        },
+        "restart": {
+          "n": 46,
+          "detected": 89.1,
+          "correctType": 76.1
+        },
+        "wrong": {
+          "n": 78,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 43,
+          "detected": 100,
+          "correctType": 93
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.1,
+      "asrModel": "mutate",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 91.2,
+        "recall": 78.1,
+        "f1": 84.1
+      },
+      "falseAlarmRate": 9.7,
+      "stumbleTimeRemoved": 79.1,
+      "goodSpeechTimeLost": 0.2,
+      "perType": {
+        "restart": {
+          "n": 136,
+          "detected": 80.1,
+          "correctType": 71.3
+        },
+        "extra": {
+          "n": 94,
+          "detected": 98.9,
+          "correctType": 81.9
+        },
+        "wrong": {
+          "n": 224,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 89,
+          "detected": 100,
+          "correctType": 82
+        },
+        "adlib": {
+          "n": 137,
+          "detected": 97.8,
+          "correctType": 73
+        },
+        "missing": {
+          "n": 85,
+          "detected": 100,
+          "correctType": 77.6
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.1,
+      "asrModel": "mutate",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 87.8,
+        "recall": 69,
+        "f1": 77.3
+      },
+      "falseAlarmRate": 9.9,
+      "stumbleTimeRemoved": 68.8,
+      "goodSpeechTimeLost": 0.5,
+      "perType": {
+        "filler": {
+          "n": 219,
+          "detected": 100,
+          "correctType": 69.4
+        },
+        "extra": {
+          "n": 217,
+          "detected": 100,
+          "correctType": 78.8
+        },
+        "restart": {
+          "n": 264,
+          "detected": 69.3,
+          "correctType": 58
+        },
+        "adlib": {
+          "n": 285,
+          "detected": 99.3,
+          "correctType": 73.7
+        },
+        "wrong": {
+          "n": 358,
+          "detected": 99.7,
+          "correctType": 97.5
+        },
+        "missing": {
+          "n": 190,
+          "detected": 99.5,
+          "correctType": 72.1
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.05,
+      "asrModel": "vocab",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 94.5,
+        "recall": 86.7,
+        "f1": 90.4
+      },
+      "falseAlarmRate": 5,
+      "stumbleTimeRemoved": 85.4,
+      "goodSpeechTimeLost": 0,
+      "perType": {
+        "extra": {
+          "n": 37,
+          "detected": 100,
+          "correctType": 89.2
+        },
+        "wrong": {
+          "n": 90,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 43,
+          "detected": 100,
+          "correctType": 93
+        },
+        "adlib": {
+          "n": 60,
+          "detected": 100,
+          "correctType": 98.3
+        },
+        "restart": {
+          "n": 40,
+          "detected": 85,
+          "correctType": 77.5
+        },
+        "missing": {
+          "n": 46,
+          "detected": 100,
+          "correctType": 80.4
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.05,
+      "asrModel": "vocab",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 96.6,
+        "recall": 84.6,
+        "f1": 90.2
+      },
+      "falseAlarmRate": 5,
+      "stumbleTimeRemoved": 84.2,
+      "goodSpeechTimeLost": 0.1,
+      "perType": {
+        "filler": {
+          "n": 89,
+          "detected": 100,
+          "correctType": 91
+        },
+        "extra": {
+          "n": 98,
+          "detected": 100,
+          "correctType": 83.7
+        },
+        "restart": {
+          "n": 111,
+          "detected": 86.5,
+          "correctType": 77.5
+        },
+        "adlib": {
+          "n": 134,
+          "detected": 100,
+          "correctType": 93.3
+        },
+        "wrong": {
+          "n": 200,
+          "detected": 100,
+          "correctType": 100
+        },
+        "missing": {
+          "n": 119,
+          "detected": 100,
+          "correctType": 83.2
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.05,
+      "asrModel": "vocab",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 92.3,
+        "recall": 80.1,
+        "f1": 85.8
+      },
+      "falseAlarmRate": 4.8,
+      "stumbleTimeRemoved": 79.9,
+      "goodSpeechTimeLost": 0.3,
+      "perType": {
+        "adlib": {
+          "n": 296,
+          "detected": 100,
+          "correctType": 82.8
+        },
+        "wrong": {
+          "n": 414,
+          "detected": 99.8,
+          "correctType": 99
+        },
+        "restart": {
+          "n": 252,
+          "detected": 80.6,
+          "correctType": 69
+        },
+        "extra": {
+          "n": 195,
+          "detected": 99.5,
+          "correctType": 87.7
+        },
+        "filler": {
+          "n": 195,
+          "detected": 100,
+          "correctType": 83.6
+        },
+        "missing": {
+          "n": 198,
+          "detected": 100,
+          "correctType": 81.3
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.1,
+      "asrModel": "vocab",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 91.8,
+        "recall": 74.4,
+        "f1": 82.2
+      },
+      "falseAlarmRate": 9.9,
+      "stumbleTimeRemoved": 75.2,
+      "goodSpeechTimeLost": 0.1,
+      "perType": {
+        "extra": {
+          "n": 32,
+          "detected": 100,
+          "correctType": 87.5
+        },
+        "adlib": {
+          "n": 67,
+          "detected": 100,
+          "correctType": 77.6
+        },
+        "missing": {
+          "n": 37,
+          "detected": 100,
+          "correctType": 81.1
+        },
+        "restart": {
+          "n": 46,
+          "detected": 84.8,
+          "correctType": 67.4
+        },
+        "wrong": {
+          "n": 78,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 43,
+          "detected": 100,
+          "correctType": 72.1
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.1,
+      "asrModel": "vocab",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 91.2,
+        "recall": 80.9,
+        "f1": 85.7
+      },
+      "falseAlarmRate": 9.6,
+      "stumbleTimeRemoved": 81.2,
+      "goodSpeechTimeLost": 0.2,
+      "perType": {
+        "restart": {
+          "n": 136,
+          "detected": 83.8,
+          "correctType": 74.3
+        },
+        "extra": {
+          "n": 94,
+          "detected": 100,
+          "correctType": 85.1
+        },
+        "wrong": {
+          "n": 224,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 89,
+          "detected": 100,
+          "correctType": 86.5
+        },
+        "adlib": {
+          "n": 137,
+          "detected": 100,
+          "correctType": 77.4
+        },
+        "missing": {
+          "n": 85,
+          "detected": 100,
+          "correctType": 76.5
+        }
+      }
+    },
+    {
+      "scriptKind": "unique",
+      "asrNoise": 0.1,
+      "asrModel": "vocab",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 11880,
+      "cut": {
+        "precision": 90.9,
+        "recall": 71,
+        "f1": 79.7
+      },
+      "falseAlarmRate": 10,
+      "stumbleTimeRemoved": 70.5,
+      "goodSpeechTimeLost": 0.3,
+      "perType": {
+        "filler": {
+          "n": 219,
+          "detected": 100,
+          "correctType": 74.9
+        },
+        "extra": {
+          "n": 217,
+          "detected": 100,
+          "correctType": 78.8
+        },
+        "restart": {
+          "n": 264,
+          "detected": 73.9,
+          "correctType": 56.8
+        },
+        "adlib": {
+          "n": 285,
+          "detected": 99.3,
+          "correctType": 73.3
+        },
+        "wrong": {
+          "n": 358,
+          "detected": 100,
+          "correctType": 99.7
+        },
+        "missing": {
+          "n": 190,
+          "detected": 100,
+          "correctType": 63.7
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0,
+      "asrModel": "none",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 18373,
+      "cut": {
+        "precision": 100,
+        "recall": 100,
+        "f1": 100
+      },
+      "falseAlarmRate": 0,
+      "stumbleTimeRemoved": 100,
+      "goodSpeechTimeLost": 0,
+      "perType": {
+        "extra": {
+          "n": 61,
+          "detected": 100,
+          "correctType": 96.7
+        },
+        "wrong": {
+          "n": 118,
+          "detected": 100,
+          "correctType": 100
+        },
+        "adlib": {
+          "n": 65,
+          "detected": 100,
+          "correctType": 100
+        },
+        "filler": {
+          "n": 65,
+          "detected": 100,
+          "correctType": 100
+        },
+        "restart": {
+          "n": 87,
+          "detected": 100,
+          "correctType": 100
+        },
+        "missing": {
+          "n": 50,
+          "detected": 100,
+          "correctType": 100
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0,
+      "asrModel": "none",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 18455,
+      "cut": {
+        "precision": 57.9,
+        "recall": 94.6,
+        "f1": 71.8
+      },
+      "falseAlarmRate": 2.2,
+      "stumbleTimeRemoved": 94.6,
+      "goodSpeechTimeLost": 1.8,
+      "perType": {
+        "filler": {
+          "n": 159,
+          "detected": 100,
+          "correctType": 92.5
+        },
+        "extra": {
+          "n": 171,
+          "detected": 100,
+          "correctType": 97.7
+        },
+        "wrong": {
+          "n": 326,
+          "detected": 97.5,
+          "correctType": 93.3
+        },
+        "adlib": {
+          "n": 220,
+          "detected": 100,
+          "correctType": 91.4
+        },
+        "restart": {
+          "n": 174,
+          "detected": 92,
+          "correctType": 86.2
+        },
+        "missing": {
+          "n": 146,
+          "detected": 98.6,
+          "correctType": 87.7
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0,
+      "asrModel": "none",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 18337,
+      "cut": {
+        "precision": 46.5,
+        "recall": 94,
+        "f1": 62.2
+      },
+      "falseAlarmRate": 5.8,
+      "stumbleTimeRemoved": 94.1,
+      "goodSpeechTimeLost": 5.4,
+      "perType": {
+        "wrong": {
+          "n": 556,
+          "detected": 98,
+          "correctType": 88.3
+        },
+        "restart": {
+          "n": 353,
+          "detected": 93.2,
+          "correctType": 86.7
+        },
+        "adlib": {
+          "n": 482,
+          "detected": 99.8,
+          "correctType": 81.3
+        },
+        "extra": {
+          "n": 335,
+          "detected": 99.4,
+          "correctType": 95.5
+        },
+        "filler": {
+          "n": 299,
+          "detected": 100,
+          "correctType": 86.6
+        },
+        "missing": {
+          "n": 288,
+          "detected": 95.8,
+          "correctType": 84
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.05,
+      "asrModel": "mutate",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 18368,
+      "cut": {
+        "precision": 31.9,
+        "recall": 86.2,
+        "f1": 46.6
+      },
+      "falseAlarmRate": 7.4,
+      "stumbleTimeRemoved": 85.8,
+      "goodSpeechTimeLost": 1.9,
+      "perType": {
+        "adlib": {
+          "n": 86,
+          "detected": 100,
+          "correctType": 83.7
+        },
+        "filler": {
+          "n": 66,
+          "detected": 100,
+          "correctType": 81.8
+        },
+        "wrong": {
+          "n": 120,
+          "detected": 98.3,
+          "correctType": 96.7
+        },
+        "restart": {
+          "n": 64,
+          "detected": 87.5,
+          "correctType": 78.1
+        },
+        "missing": {
+          "n": 61,
+          "detected": 98.4,
+          "correctType": 85.2
+        },
+        "extra": {
+          "n": 58,
+          "detected": 100,
+          "correctType": 87.9
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.05,
+      "asrModel": "mutate",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 18392,
+      "cut": {
+        "precision": 35.8,
+        "recall": 84.5,
+        "f1": 50.3
+      },
+      "falseAlarmRate": 8.6,
+      "stumbleTimeRemoved": 84,
+      "goodSpeechTimeLost": 3.8,
+      "perType": {
+        "wrong": {
+          "n": 330,
+          "detected": 99.1,
+          "correctType": 95.8
+        },
+        "restart": {
+          "n": 187,
+          "detected": 88.2,
+          "correctType": 76.5
+        },
+        "extra": {
+          "n": 131,
+          "detected": 99.2,
+          "correctType": 85.5
+        },
+        "filler": {
+          "n": 147,
+          "detected": 100,
+          "correctType": 85
+        },
+        "adlib": {
+          "n": 247,
+          "detected": 98.8,
+          "correctType": 89.5
+        },
+        "missing": {
+          "n": 152,
+          "detected": 95.4,
+          "correctType": 78.3
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.05,
+      "asrModel": "mutate",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 18380,
+      "cut": {
+        "precision": 24.1,
+        "recall": 81.8,
+        "f1": 37.2
+      },
+      "falseAlarmRate": 19.2,
+      "stumbleTimeRemoved": 81.3,
+      "goodSpeechTimeLost": 13.1,
+      "perType": {
+        "restart": {
+          "n": 371,
+          "detected": 79.8,
+          "correctType": 56.6
+        },
+        "wrong": {
+          "n": 572,
+          "detected": 97.4,
+          "correctType": 85.5
+        },
+        "adlib": {
+          "n": 484,
+          "detected": 100,
+          "correctType": 67.6
+        },
+        "filler": {
+          "n": 297,
+          "detected": 100,
+          "correctType": 70.4
+        },
+        "extra": {
+          "n": 298,
+          "detected": 100,
+          "correctType": 86.6
+        },
+        "missing": {
+          "n": 298,
+          "detected": 95.3,
+          "correctType": 72.1
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.1,
+      "asrModel": "mutate",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 18382,
+      "cut": {
+        "precision": 27.8,
+        "recall": 77.1,
+        "f1": 40.9
+      },
+      "falseAlarmRate": 12.2,
+      "stumbleTimeRemoved": 76,
+      "goodSpeechTimeLost": 2.2,
+      "perType": {
+        "adlib": {
+          "n": 93,
+          "detected": 100,
+          "correctType": 69.9
+        },
+        "wrong": {
+          "n": 132,
+          "detected": 100,
+          "correctType": 100
+        },
+        "restart": {
+          "n": 79,
+          "detected": 79.7,
+          "correctType": 68.4
+        },
+        "filler": {
+          "n": 71,
+          "detected": 100,
+          "correctType": 76.1
+        },
+        "missing": {
+          "n": 61,
+          "detected": 100,
+          "correctType": 78.7
+        },
+        "extra": {
+          "n": 55,
+          "detected": 100,
+          "correctType": 83.6
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.1,
+      "asrModel": "mutate",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 18448,
+      "cut": {
+        "precision": 17.8,
+        "recall": 72.8,
+        "f1": 28.6
+      },
+      "falseAlarmRate": 21.5,
+      "stumbleTimeRemoved": 72.1,
+      "goodSpeechTimeLost": 9.3,
+      "perType": {
+        "wrong": {
+          "n": 350,
+          "detected": 98.6,
+          "correctType": 92.3
+        },
+        "filler": {
+          "n": 137,
+          "detected": 100,
+          "correctType": 63.5
+        },
+        "restart": {
+          "n": 197,
+          "detected": 78.7,
+          "correctType": 57.4
+        },
+        "adlib": {
+          "n": 209,
+          "detected": 99,
+          "correctType": 67
+        },
+        "extra": {
+          "n": 188,
+          "detected": 100,
+          "correctType": 76.1
+        },
+        "missing": {
+          "n": 148,
+          "detected": 93.9,
+          "correctType": 66.2
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.1,
+      "asrModel": "mutate",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 18332,
+      "cut": {
+        "precision": 20.8,
+        "recall": 70.1,
+        "f1": 32.1
+      },
+      "falseAlarmRate": 24.8,
+      "stumbleTimeRemoved": 69.7,
+      "goodSpeechTimeLost": 14.1,
+      "perType": {
+        "filler": {
+          "n": 310,
+          "detected": 100,
+          "correctType": 56.8
+        },
+        "extra": {
+          "n": 288,
+          "detected": 100,
+          "correctType": 75
+        },
+        "wrong": {
+          "n": 624,
+          "detected": 97.1,
+          "correctType": 84.9
+        },
+        "adlib": {
+          "n": 470,
+          "detected": 99.6,
+          "correctType": 58.7
+        },
+        "restart": {
+          "n": 398,
+          "detected": 76.1,
+          "correctType": 45.5
+        },
+        "missing": {
+          "n": 325,
+          "detected": 94.2,
+          "correctType": 55.4
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.05,
+      "asrModel": "vocab",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 18368,
+      "cut": {
+        "precision": 48.7,
+        "recall": 92,
+        "f1": 63.7
+      },
+      "falseAlarmRate": 5.8,
+      "stumbleTimeRemoved": 92,
+      "goodSpeechTimeLost": 1,
+      "perType": {
+        "adlib": {
+          "n": 86,
+          "detected": 100,
+          "correctType": 88.4
+        },
+        "filler": {
+          "n": 66,
+          "detected": 100,
+          "correctType": 87.9
+        },
+        "wrong": {
+          "n": 120,
+          "detected": 98.3,
+          "correctType": 94.2
+        },
+        "restart": {
+          "n": 64,
+          "detected": 95.3,
+          "correctType": 87.5
+        },
+        "missing": {
+          "n": 61,
+          "detected": 100,
+          "correctType": 85.2
+        },
+        "extra": {
+          "n": 58,
+          "detected": 100,
+          "correctType": 96.6
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.05,
+      "asrModel": "vocab",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 18392,
+      "cut": {
+        "precision": 27.2,
+        "recall": 83.4,
+        "f1": 41
+      },
+      "falseAlarmRate": 10.3,
+      "stumbleTimeRemoved": 83.7,
+      "goodSpeechTimeLost": 5.5,
+      "perType": {
+        "wrong": {
+          "n": 330,
+          "detected": 97.9,
+          "correctType": 91.2
+        },
+        "restart": {
+          "n": 187,
+          "detected": 87.2,
+          "correctType": 74.3
+        },
+        "extra": {
+          "n": 131,
+          "detected": 99.2,
+          "correctType": 85.5
+        },
+        "filler": {
+          "n": 147,
+          "detected": 100,
+          "correctType": 81
+        },
+        "adlib": {
+          "n": 247,
+          "detected": 97.2,
+          "correctType": 83
+        },
+        "missing": {
+          "n": 152,
+          "detected": 94.7,
+          "correctType": 80.9
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.05,
+      "asrModel": "vocab",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 18380,
+      "cut": {
+        "precision": 34.1,
+        "recall": 82.9,
+        "f1": 48.3
+      },
+      "falseAlarmRate": 13.8,
+      "stumbleTimeRemoved": 82.6,
+      "goodSpeechTimeLost": 8.1,
+      "perType": {
+        "restart": {
+          "n": 371,
+          "detected": 83.3,
+          "correctType": 65
+        },
+        "wrong": {
+          "n": 572,
+          "detected": 98.1,
+          "correctType": 87.9
+        },
+        "adlib": {
+          "n": 484,
+          "detected": 99.2,
+          "correctType": 77.5
+        },
+        "filler": {
+          "n": 297,
+          "detected": 100,
+          "correctType": 77.1
+        },
+        "extra": {
+          "n": 298,
+          "detected": 99.7,
+          "correctType": 85.2
+        },
+        "missing": {
+          "n": 298,
+          "detected": 95.3,
+          "correctType": 77.2
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.1,
+      "asrModel": "vocab",
+      "rate": 0.02,
+      "seeds": 30,
+      "scriptWords": 18382,
+      "cut": {
+        "precision": 22.2,
+        "recall": 80,
+        "f1": 34.8
+      },
+      "falseAlarmRate": 12.8,
+      "stumbleTimeRemoved": 78.9,
+      "goodSpeechTimeLost": 3,
+      "perType": {
+        "adlib": {
+          "n": 93,
+          "detected": 100,
+          "correctType": 86
+        },
+        "wrong": {
+          "n": 132,
+          "detected": 98.5,
+          "correctType": 93.9
+        },
+        "restart": {
+          "n": 79,
+          "detected": 89.9,
+          "correctType": 67.1
+        },
+        "filler": {
+          "n": 71,
+          "detected": 100,
+          "correctType": 77.5
+        },
+        "missing": {
+          "n": 61,
+          "detected": 98.4,
+          "correctType": 82
+        },
+        "extra": {
+          "n": 55,
+          "detected": 100,
+          "correctType": 76.4
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.1,
+      "asrModel": "vocab",
+      "rate": 0.05,
+      "seeds": 30,
+      "scriptWords": 18448,
+      "cut": {
+        "precision": 15.6,
+        "recall": 78.7,
+        "f1": 26
+      },
+      "falseAlarmRate": 21.5,
+      "stumbleTimeRemoved": 78.5,
+      "goodSpeechTimeLost": 11.8,
+      "perType": {
+        "wrong": {
+          "n": 350,
+          "detected": 96,
+          "correctType": 86.6
+        },
+        "filler": {
+          "n": 137,
+          "detected": 100,
+          "correctType": 69.3
+        },
+        "restart": {
+          "n": 197,
+          "detected": 80.2,
+          "correctType": 56.9
+        },
+        "adlib": {
+          "n": 209,
+          "detected": 99,
+          "correctType": 64.1
+        },
+        "extra": {
+          "n": 188,
+          "detected": 100,
+          "correctType": 81.4
+        },
+        "missing": {
+          "n": 148,
+          "detected": 93.9,
+          "correctType": 68.9
+        }
+      }
+    },
+    {
+      "scriptKind": "repeated",
+      "asrNoise": 0.1,
+      "asrModel": "vocab",
+      "rate": 0.1,
+      "seeds": 30,
+      "scriptWords": 18332,
+      "cut": {
+        "precision": 23.4,
+        "recall": 74.2,
+        "f1": 35.6
+      },
+      "falseAlarmRate": 21.8,
+      "stumbleTimeRemoved": 74.2,
+      "goodSpeechTimeLost": 12.9,
+      "perType": {
+        "filler": {
+          "n": 310,
+          "detected": 100,
+          "correctType": 61.9
+        },
+        "extra": {
+          "n": 288,
+          "detected": 100,
+          "correctType": 80.9
+        },
+        "wrong": {
+          "n": 624,
+          "detected": 97.3,
+          "correctType": 88
+        },
+        "adlib": {
+          "n": 470,
+          "detected": 99.1,
+          "correctType": 60.6
+        },
+        "restart": {
+          "n": 398,
+          "detected": 79.4,
+          "correctType": 51.8
+        },
+        "missing": {
+          "n": 325,
+          "detected": 97.8,
+          "correctType": 61.8
+        }
+      }
+    }
+  ],
+  "speed": [
+    {
+      "scriptWords": 1035,
+      "spokenWords": 1075,
+      "minutesOfSpeech": 11.3,
+      "medianMs": 3.4
+    },
+    {
+      "scriptWords": 4011,
+      "spokenWords": 4199,
+      "minutesOfSpeech": 43.9,
+      "medianMs": 52.6
+    },
+    {
+      "scriptWords": 8002,
+      "spokenWords": 8290,
+      "minutesOfSpeech": 86.4,
+      "medianMs": 146.4
+    },
+    {
+      "scriptWords": 16022,
+      "spokenWords": 16634,
+      "minutesOfSpeech": 172.5,
+      "medianMs": 726.8
+    }
+  ],
+  "refs": [
+    {
+      "script": "Turn to John 3:16 with me",
+      "said": "turn to john three sixteen with me",
+      "issues": 0,
+      "accuracy": 100
+    },
+    {
+      "script": "Jesus fasted 40 days",
+      "said": "jesus fasted forty days",
+      "issues": 0,
+      "accuracy": 100
+    },
+    {
+      "script": "Read Psalm 119:105 aloud",
+      "said": "read psalm one hundred nineteen one hundred five aloud",
+      "issues": 0,
+      "accuracy": 100
+    },
+    {
+      "script": "the 3rd day he rose",
+      "said": "the third day he rose",
+      "issues": 1,
+      "accuracy": 80
+    }
+  ]
+}
