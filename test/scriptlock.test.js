@@ -130,3 +130,25 @@ test('the website copy of the engine matches engine/scriptlock.js', () => {
   const b = fs.readFileSync(new URL('../website/scriptlock/scriptlock.js', import.meta.url), 'utf8');
   assert.equal(b, a, 'website/scriptlock/scriptlock.js is out of date: copy engine/scriptlock.js over it');
 });
+
+test('ordinals are read as words: "3rd" matches "third"', () => {
+  assert.deepEqual(normalize('3rd'), ['third']);
+  assert.deepEqual(normalize('21st'), ['twenty', 'first']);
+  assert.deepEqual(normalize('40th'), ['fortieth']);
+  const r = align('He rose on the 3rd day', 'he rose on the third day'.split(' ').map((text, i) => ({ text, start: i * 0.4, end: i * 0.4 + 0.3 })));
+  assert.equal(r.issues.length, 0);
+});
+
+test('a repeated refrain does not pull the alignment onto the wrong copy', () => {
+  const refrain = 'The Lord is my shepherd I shall not want.';
+  const script = [refrain, refrain, refrain, refrain].join(' ');
+  // first time through: a filler, and "want." is dropped; the other three are word-perfect
+  const spoken = ('The Lord is my shepherd I um shall not ' + [refrain, refrain, refrain].join(' ')).split(/\s+/);
+  const words = spoken.map((text, i) => ({ text, start: i * 0.4, end: i * 0.4 + 0.3 }));
+  const summary = (r) => r.issues.map((i) => `${i.type}:${i.said}|${i.should}`);
+  const r = align(script, words);
+  assert.deepEqual(summary(r), ['filler:um|', 'missing:|want.'], JSON.stringify(summary(r)));
+  // the v1 longest-block diff marked 9 correct words for cutting here
+  const v1 = align(script, words, undefined, { method: 'greedy' });
+  assert.ok(v1.issues.some((i) => i.action === 'cut' && i.spoken.length >= 8), JSON.stringify(summary(v1)));
+});

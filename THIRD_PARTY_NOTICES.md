@@ -30,6 +30,7 @@ FFmpeg is run as a separate program; it is not linked into Mabrig. On request, M
 | Python 3.11 (python-build-standalone) | PSF License | https://github.com/astral-sh/python-build-standalone |
 | PyTorch / torchaudio | BSD-3-Clause | https://github.com/pytorch/pytorch |
 | FastAPI, Uvicorn, SoundFile, librosa (voice engine) | MIT / BSD-3-Clause / BSD-3-Clause / ISC | PyPI |
+| King James Version text (Verse Check, fetched by the web app and cached in the browser) | Public domain (Crown copyright applies in the UK). The JSON files' repository states no licence | https://github.com/aruljohn/Bible-kjv |
 | daily-js (video call client for Live AI Guest) | BSD-2-Clause, © Daily | https://github.com/daily-co/daily-js |
 
 ## Cloud services the user can choose

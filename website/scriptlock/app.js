@@ -1,5 +1,6 @@
 // Script Lock web app. Engine shared with the Windows suite (scriptlock.js is a copy of engine/scriptlock.js).
 import { align, withActions, cutRanges, scriptCues, fixList, ISSUE_TYPES, ACTIONS_FOR, DEFAULT_KEEP } from './scriptlock.js';
+import { findReferences, checkQuotes, scriptureCards, createBible, parseVersePerLine, kjvFileName, summary as verseSummary } from './versecheck.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,16 +28,17 @@ $('keep').addEventListener('change', () => { store.set('sl.keep', $('keep').valu
 const wordCount = () => ($('script').value.trim() ? $('script').value.trim().split(/\s+/).length : 0);
 function refresh() {
   $('wc').textContent = wordCount().toLocaleString() + ' words';
-  const ready = file && wordCount() > 0;
+  const ready = !!file;
   $('go').disabled = !ready;
-  $('goHint').textContent = ready ? 'Runs on this device. The first check downloads the speech AI once.' : !file ? 'Add a recording first.' : 'Paste your script.';
+  $('go').textContent = wordCount() ? '🔒 Check my delivery' : '📖 Check my scripture';
+  $('goHint').textContent = !file ? 'Add a recording first.' : wordCount() ? 'Runs on this device. The first check downloads the speech AI once.' : 'No script: Verse Check only. Paste a script to check every word too.';
 }
 
 // ---------- recording ----------
 function setFile(f) {
   if (!f) return;
-  file = f; words = null; actions = {};
-  $('results').classList.add('hide');
+  file = f; words = null; actions = {}; verses = []; cards = []; verseFor = null;
+  $('results').classList.add('hide'); $('verseCard').classList.add('hide');
   if (video.src) URL.revokeObjectURL(video.src);
   video.src = URL.createObjectURL(f);
   $('fname').textContent = `${f.name} · ${(f.size / 1048576).toFixed(1)} MB`;
@@ -45,7 +47,7 @@ function setFile(f) {
   // same file as last time? bring back the previous check without listening again
   try {
     const last = JSON.parse(store.get('sl.lastWords', 'null'));
-    if (last && last.name === f.name && last.size === f.size && last.words?.length && wordCount()) { words = last.words; recompute(); }
+    if (last && last.name === f.name && last.size === f.size && last.words?.length) { words = last.words; recompute(); }
   } catch { /* ignore */ }
 }
 $('file').addEventListener('change', (e) => setFile(e.target.files[0]));
@@ -97,7 +99,7 @@ $('go').addEventListener('click', async () => {
       if (!m.words.length) return fail('No speech was found in this recording.');
       words = m.words; actions = {};
       store.set('sl.lastWords', JSON.stringify({ name: file.name, size: file.size, words }));
-      refresh(); recompute(); $('results').scrollIntoView({ behavior: 'smooth' });
+      refresh(); recompute(); (wordCount() ? $('results') : $('verseCard')).scrollIntoView({ behavior: 'smooth' });
     }
   };
   worker.onerror = (e) => fail('The speech AI could not start in this browser. ' + (e.message || 'Try Chrome, Edge or Safari.'));
@@ -105,7 +107,10 @@ $('go').addEventListener('click', async () => {
 });
 
 // ---------- review ----------
+let verseFor = null;
 function recompute() {
+  if (words !== verseFor) { verseFor = words; runVerseCheck(); }
+  if (!wordCount()) { $('results').classList.add('hide'); result = null; issues = []; cuts = []; timed = []; return; }
   result = align($('script').value, words, $('keep').value);
   issues = withActions(result.issues, actions);
   cuts = cutRanges(issues, words, { takeIn: 0, takeOut: video.duration || words[words.length - 1].end + 0.5 });
@@ -188,6 +193,7 @@ video.addEventListener('timeupdate', () => {
     const c = cuts.find((r) => t >= r.start && t < r.end - 0.02);
     if (c) { video.currentTime = c.end; return; }
   }
+  showCard(t);
   if (!timed.length) return;
   let lo = 0, hi = timed.length - 1, hit = -1;
   while (lo <= hi) { const m = (lo + hi) >> 1; if (timed[m].s <= t) { hit = m; lo = m + 1; } else hi = m - 1; }
@@ -214,5 +220,111 @@ $('exSrt').addEventListener('click', () => {
 $('exFix').addEventListener('click', () => {
   download(`${base()}.fixes.json`, JSON.stringify(fixList({ source: file?.name, take: { in: 0, out: video.duration || null }, script: $('script').value, result, issues }), null, 2), 'application/json');
 });
+
+// ---------- Verse Check ----------
+const KJV_BASE = 'https://raw.githubusercontent.com/aruljohn/Bible-kjv/master/';
+const BIBLE_CACHE = 'mabrig-bible-v1';
+let verses = [], cards = [], bible = null, verseRun = 0;
+$('bible').value = store.get('sl.bible', 'kjv');
+$('bibleName').value = store.get('sl.bibleName', '');
+const syncBibleRow = () => $('bibleFileRow').classList.toggle('hide', $('bible').value !== 'file');
+syncBibleRow();
+$('bible').addEventListener('change', () => { store.set('sl.bible', $('bible').value); syncBibleRow(); bible = null; if (words) runVerseCheck(); });
+$('bibleName').addEventListener('change', () => { store.set('sl.bibleName', $('bibleName').value); bible = null; if (words) runVerseCheck(); });
+
+async function cacheGet(key) { try { const c = await caches.open(BIBLE_CACHE); const r = await c.match(key); return r ? r.json() : null; } catch { return null; } }
+async function cachePut(key, data) { try { const c = await caches.open(BIBLE_CACHE); await c.put(key, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })); } catch { /* private mode */ } }
+
+// imported Bible files: JSON (one book, a map of books, or an array of books) or verse-per-line text
+$('bibleFile').addEventListener('change', async (e) => {
+  const books = {};
+  for (const f of e.target.files) {
+    const text = await f.text();
+    try {
+      if (/\.json$/i.test(f.name)) {
+        const j = JSON.parse(text);
+        const list = Array.isArray(j) ? j : j.chapters ? [j] : Object.values(j);
+        list.forEach((b) => { books[b.book || b.name] = b; });
+      } else Object.assign(books, parseVersePerLine(text));
+    } catch (err) { $('bibleInfo').textContent = `Couldn't read ${f.name}: ${err.message}`; return; }
+  }
+  await cachePut('/my-bible.json', books);
+  $('bibleInfo').textContent = `${Object.keys(books).length} books imported. They stay in this browser.`;
+  bible = null; if (words) runVerseCheck();
+});
+
+async function loadBible(needed) {
+  if ($('bible').value === 'file') {
+    const books = (await cacheGet('/my-bible.json')) || {};
+    return createBible(books, { translation: ($('bibleName').value || 'my Bible').trim() });
+  }
+  bible ||= createBible({}, { translation: 'KJV' });
+  const missing = needed.filter((b) => !bible.has(b));
+  await Promise.all(missing.map(async (b) => {
+    const key = '/kjv/' + kjvFileName(b);
+    let json = await cacheGet(key);
+    if (!json) {
+      const r = await fetch(KJV_BASE + encodeURIComponent(kjvFileName(b)));
+      if (!r.ok) throw new Error(`${b}: ${r.status}`);
+      json = await r.json();
+      await cachePut(key, json);
+    }
+    bible.add(json);
+  }));
+  return bible;
+}
+
+async function runVerseCheck() {
+  const run = ++verseRun;
+  const refs = findReferences(words || []);
+  $('verseCard').classList.remove('hide');
+  if (!refs.length) {
+    verses = []; cards = []; renderVerses();
+    return;
+  }
+  $('vNote').textContent = 'Looking up the verses…';
+  let b;
+  try { b = await loadBible([...new Set(refs.map((r) => r.book))]); }
+  catch (e) { $('vNote').textContent = `Couldn't load the Bible text (${e.message}). Check your connection; books already looked up work offline.`; b = bible || createBible({}); }
+  if (run !== verseRun) return;
+  verses = checkQuotes(refs, words, b);
+  cards = scriptureCards(verses);
+  renderVerses();
+}
+
+const STATUS = { exact: 'Exact', misquoted: 'Misquoted', paraphrased: 'Paraphrased', cited: 'Cited', unknown: 'Not found' };
+function renderVerses() {
+  const s = verseSummary(verses);
+  const read = s.exact + s.misquoted;
+  $('vScore').innerHTML = `${s.references}<small> ref${s.references === 1 ? '' : 's'}</small>`;
+  $('vLine').textContent = !s.references ? 'No Bible references heard.' : s.misquoted ? `${s.misquoted} misquoted · ${s.exact} read exactly` : read ? `All ${read} verses you read are word-perfect.` : 'Verses cited, none read aloud.';
+  $('vSub').textContent = s.references ? [s.paraphrased && `${s.paraphrased} paraphrased or another translation`, s.cited && `${s.cited} cited only`, s.unknown && `${s.unknown} not in this Bible`].filter(Boolean).join(' · ') : 'Say a reference such as “John 3:16” or “Romans chapter eight verse twenty-eight”.';
+  if (!$('vNote').textContent.startsWith("Couldn't")) $('vNote').textContent = verses.length ? `Bible: ${verses.find((v) => v.translation)?.translation || ''}. A misquote can also be a speech-recognition slip: tap the time to listen.` : '';
+  $('vList').innerHTML = verses.map((v, n) => {
+    const diffs = v.differences.length ? `<ul>${v.differences.map((d) => `<li><button class="t" data-play="${d.start}" style="min-height:0;padding:0 4px">${fmt(d.start)}</button> ${d.type === 'changed' ? `said <s>${esc(d.said)}</s> → <b>${esc(d.should)}</b>` : d.type === 'left out' ? `left out <b>${esc(d.should)}</b>` : `added <s>${esc(d.said)}</s>`}</li>`).join('')}</ul>` : '';
+    const extra = v.status === 'exact' || v.status === 'misquoted' ? ` · ${v.accuracy}% of the words${v.coverage < 95 ? ` · read ${Math.round(v.coverage)}% of the passage` : ''}` : '';
+    return `<div class="vref"><button class="t" data-play="${v.start}">${fmt(v.start)}</button><div class="what">
+      <span class="badge b-${v.status}">${STATUS[v.status]}</span><b>${esc(v.label)}</b><span class="muted small">${extra}</span>
+      ${v.text ? `<div class="txt">${esc(v.text)}</div>` : ''}${diffs}</div></div>`;
+  }).join('');
+}
+$('vList').addEventListener('click', (e) => { const p = e.target.closest('[data-play]'); if (p) play(+p.dataset.play); });
+
+function showCard(t) {
+  const c = $('showCards').checked ? cards.find((k) => t >= k.start && t < k.end) : null;
+  const html = c ? (() => { const [body, ...ref] = c.text.split('\n'); return `${esc(body)}<small>${esc(ref.join(' '))}</small>`; })() : '';
+  if ($('cardOv').innerHTML !== html) $('cardOv').innerHTML = html;
+  $('cardOv').classList.toggle('hide', !c);
+}
+$('showCards').addEventListener('change', () => showCard(video.currentTime));
+
+$('exCards').addEventListener('click', () => {
+  download(`${base()}.scripture.srt`, cards.map((c, i) => `${i + 1}\n${srtTime(c.start)} --> ${srtTime(c.end)}\n${c.text}\n`).join('\n'), 'text/plain');
+});
+$('exVerses').addEventListener('click', () => {
+  download(`${base()}.verses.json`, JSON.stringify({ tool: 'Mabrig Verse Check', version: 1, source: file?.name, summary: verseSummary(verses),
+    verses: verses.map(({ label, status, accuracy, coverage, start, end, said, text, translation, differences, quoteStart, quoteEnd }) => ({ label, status, accuracy, coverage, start, end, said, text, translation, quoteStart, quoteEnd, differences })) }, null, 2), 'application/json');
+});
+
 
 refresh();

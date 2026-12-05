@@ -29,6 +29,14 @@ export function numberWords(n) {
   return [String(n)];
 }
 
+const ORD = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+/** 3 -> ['third'], 21 -> ['twenty','first'], 40 -> ['fortieth'] */
+export function ordinalWords(n) {
+  const w = numberWords(n), last = w[w.length - 1];
+  const o = ORD[last] || (last.endsWith('y') ? last.slice(0, -1) + 'ieth' : last + 'th');
+  return [...w.slice(0, -1), o];
+}
+
 /** One displayed word -> comparable tokens. "God's," -> ['gods'], "3:16" -> ['three','sixteen'] */
 export function normalize(word) {
   const w = String(word).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '');
@@ -36,7 +44,7 @@ export function normalize(word) {
   for (const part of w.split(/[^\p{L}\p{N}]+/u)) {
     if (!part) continue;
     const ord = part.match(/^(\d+)(st|nd|rd|th)$/);
-    if (ord) { out.push(ord[1] + 'th'); continue; }
+    if (ord) { out.push(...(ord[1].length <= 6 ? ordinalWords(Number(ord[1])) : [ord[1] + 'th'])); continue; }
     for (const piece of part.match(/\d+|\D+/g)) {
       if (/^\d+$/.test(piece)) out.push(...(piece.length <= 6 ? numberWords(Number(piece)) : [piece]));
       else out.push(piece);
@@ -104,6 +112,108 @@ export function opcodes(a, b) {
   return ops;
 }
 
+// ---- anchored alignment (v2) ----
+// The greedy longest-block diff above can lock a spoken passage onto the wrong copy when the script
+// repeats itself (refrains, a verse read twice), leaving a long run of correct speech marked "extra".
+// v2 first pins words that occur exactly once on both sides (patience diff), keeps the longest run of
+// them that is in order, and aligns each gap between pins with an exact edit-distance DP. A filler is
+// never treated as a substitute for a script word, so "um" next to a skipped word stays a filler.
+const DP_CELLS = 4e6;
+const COST_INDEL = 2, COST_SUB = 3, COST_SUB_FILLER = 5;
+
+function uniqueAnchors(a, b, alo, ahi, blo, bhi) {
+  const ca = new Map(), cb = new Map();
+  for (let i = alo; i < ahi; i++) { const e = ca.get(a[i]); ca.set(a[i], e ? [e[0] + 1, i] : [1, i]); }
+  for (let j = blo; j < bhi; j++) { const e = cb.get(b[j]); cb.set(b[j], e ? [e[0] + 1, j] : [1, j]); }
+  const pairs = [];
+  for (const [t, [n, i]] of ca) { if (n !== 1 || FILLERS.has(t)) continue; const e = cb.get(t); if (e && e[0] === 1) pairs.push([i, e[1]]); }
+  pairs.sort((x, y) => x[0] - y[0]);
+  // longest increasing subsequence on b-index (patience sorting)
+  const tails = [], prev = new Array(pairs.length).fill(-1), tailIdx = [];
+  pairs.forEach(([, j], k) => {
+    let lo = 0, hi = tails.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < j) lo = m + 1; else hi = m; }
+    tails[lo] = j; tailIdx[lo] = k; prev[k] = lo > 0 ? tailIdx[lo - 1] : -1;
+  });
+  const out = [];
+  for (let k = tailIdx[tails.length - 1] ?? -1; k >= 0; k = prev[k]) out.push(pairs[k]);
+  return out.reverse();
+}
+
+/** Exact edit-distance alignment of a[alo:ahi] with b[blo:bhi]. Pushes steps ['e'|'s'|'d'|'i', i, j]. */
+function dpAlign(a, b, alo, ahi, blo, bhi, steps) {
+  const n = ahi - alo, m = bhi - blo;
+  const dir = new Uint8Array((n + 1) * (m + 1)); // 0 diag, 1 up (delete a), 2 left (insert b)
+  let row = new Int32Array(m + 1), cur = new Int32Array(m + 1);
+  for (let j = 0; j <= m; j++) { row[j] = j * COST_INDEL; dir[j] = 2; }
+  for (let i = 1; i <= n; i++) {
+    cur[0] = i * COST_INDEL; dir[i * (m + 1)] = 1;
+    const ai = a[alo + i - 1];
+    for (let j = 1; j <= m; j++) {
+      const bj = b[blo + j - 1];
+      const sub = ai === bj ? 0 : FILLERS.has(bj) ? COST_SUB_FILLER : COST_SUB;
+      let best = row[j - 1] + sub, d = 0;
+      const up = row[j] + COST_INDEL, left = cur[j - 1] + COST_INDEL;
+      if (up < best) { best = up; d = 1; }
+      if (left < best) { best = left; d = 2; }
+      cur[j] = best; dir[i * (m + 1) + j] = d;
+    }
+    [row, cur] = [cur, row];
+  }
+  const rev = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    const d = i === 0 ? 2 : j === 0 ? 1 : dir[i * (m + 1) + j];
+    if (d === 0) { rev.push([a[alo + i - 1] === b[blo + j - 1] ? 'e' : 's', alo + i - 1, blo + j - 1]); i--; j--; }
+    else if (d === 1) { rev.push(['d', alo + i - 1, -1]); i--; }
+    else { rev.push(['i', -1, blo + j - 1]); j--; }
+  }
+  for (let k = rev.length - 1; k >= 0; k--) steps.push(rev[k]);
+}
+
+function alignRange(a, b, alo, ahi, blo, bhi, steps) {
+  if (alo >= ahi && blo >= bhi) return;
+  if ((ahi - alo + 1) * (bhi - blo + 1) <= DP_CELLS) return dpAlign(a, b, alo, ahi, blo, bhi, steps);
+  const anchors = uniqueAnchors(a, b, alo, ahi, blo, bhi);
+  if (!anchors.length) {
+    // nothing unique to pin: fall back to the longest-block diff for this stretch
+    for (const [tag, i1, i2, j1, j2] of opcodes(a.slice(alo, ahi), b.slice(blo, bhi))) {
+      if (tag === 'equal') for (let k = 0; k < i2 - i1; k++) steps.push(['e', alo + i1 + k, blo + j1 + k]);
+      else {
+        for (let k = 0; k < Math.min(i2 - i1, j2 - j1); k++) steps.push(['s', alo + i1 + k, blo + j1 + k]);
+        for (let k = j2 - j1; k < i2 - i1; k++) steps.push(['d', alo + i1 + k, -1]);
+        for (let k = i2 - i1; k < j2 - j1; k++) steps.push(['i', -1, blo + j1 + k]);
+      }
+    }
+    return;
+  }
+  let pa = alo, pb = blo;
+  for (const [i, j] of anchors) {
+    alignRange(a, b, pa, i, pb, j, steps);
+    steps.push(['e', i, j]);
+    pa = i + 1; pb = j + 1;
+  }
+  alignRange(a, b, pa, ahi, pb, bhi, steps);
+}
+
+/** Opcodes in the same shape as opcodes(), from the anchored alignment. Runs of one kind become one opcode. */
+export function alignOpcodes(a, b) {
+  const steps = [];
+  alignRange(a, b, 0, a.length, 0, b.length, steps);
+  const tagOf = { e: 'equal', s: 'replace', d: 'delete', i: 'insert' };
+  const ops = [];
+  let i = 0, j = 0;
+  for (const [k] of steps) {
+    const tag = tagOf[k];
+    const di = k === 'i' ? 0 : 1, dj = k === 'd' ? 0 : 1;
+    const last = ops[ops.length - 1];
+    if (last && last[0] === tag) { last[2] += di; last[4] += dj; }
+    else ops.push([tag, i, i + di, j, j + dj]);
+    i += di; j += dj;
+  }
+  return ops;
+}
+
 const phraseTokens = (keep) => String(keep ?? DEFAULT_KEEP).split(/[,\n]/)
   .map((p) => splitScript(p).flatMap(normalize)).filter((t) => t.length);
 
@@ -131,14 +241,15 @@ function isRestart(extra, before, after) {
  * @param {string} script  the correct text
  * @param {Array<{text:string,start:number,end:number}>} words  what was said, in time order
  * @param {string} [keep]  comma-separated phrases that are fine to add (ad-libs)
+ * @param {{method?: 'anchored'|'greedy'}} [opts]  'anchored' (default) or the v1 'greedy' longest-block diff
  */
-export function align(script, words = [], keep = DEFAULT_KEEP) {
+export function align(script, words = [], keep = DEFAULT_KEEP, { method = 'anchored' } = {}) {
   const keepToks = phraseTokens(keep);
   const sWords = splitScript(script);
   const { toks: sT, owner: sO } = flatten(sWords);
   const pWords = words.map((w) => String(w.text || '').trim());
   const { toks: pT, owner: pO } = flatten(pWords);
-  const ops = opcodes(sT, pT);
+  const ops = method === 'greedy' ? opcodes(sT, pT) : alignOpcodes(sT, pT);
 
   const sMatch = new Array(sT.length).fill(null);
   for (const [tag, i1, i2, j1] of ops) if (tag === 'equal') for (let d = 0; d < i2 - i1; d++) sMatch[i1 + d] = j1 + d;

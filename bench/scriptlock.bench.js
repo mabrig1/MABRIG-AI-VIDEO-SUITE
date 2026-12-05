@@ -131,8 +131,8 @@ function deliver(r, script, { rate, asrNoise = 0, asrModel = 'mutate' }) {
 
 const CUT = new Set(['filler', 'restart', 'extra']);
 
-function score(script, d) {
-  const res = align(script.join(' '), d.words);
+function score(script, d, method = 'anchored') {
+  const res = align(script.join(' '), d.words, undefined, { method });
   const issueOfSpoken = new Array(d.words.length).fill(null);
   res.issues.forEach((iss) => iss.spoken.forEach((j) => { issueOfSpoken[j] = iss; }));
   // In "the Lord the Lord is", cutting either copy of "the Lord" gives the same edit.
@@ -217,6 +217,7 @@ function summarise(acc) {
 function runGrid({ seeds = 30 } = {}) {
   const grid = [];
   const noises = [[0, 'none'], [0.05, 'mutate'], [0.1, 'mutate'], [0.05, 'vocab'], [0.1, 'vocab']];
+  for (const method of ['greedy', 'anchored'])
   for (const [scriptKind, words, unique] of [['unique', 400, true], ['repeated', 600, false]]) {
     for (const [asrNoise, asrModel] of noises) {
       for (const rate of [0.02, 0.05, 0.1]) {
@@ -226,9 +227,9 @@ function runGrid({ seeds = 30 } = {}) {
           const r = rng(1000 * s + Math.round(rate * 100) + Math.round(asrNoise * 1000) * 7 + (unique ? 0 : 99991));
           const script = makeScript(r, words, unique);
           scriptWords += script.length;
-          addInto(acc, score(script, deliver(r, script, { rate, asrNoise, asrModel })));
+          addInto(acc, score(script, deliver(r, script, { rate, asrNoise, asrModel }), method));
         }
-        grid.push({ scriptKind, asrNoise, asrModel, rate, seeds, scriptWords, ...summarise(acc) });
+        grid.push({ method, scriptKind, asrNoise, asrModel, rate, seeds, scriptWords, ...summarise(acc) });
       }
     }
   }
@@ -241,11 +242,13 @@ function runSpeed() {
     const r = rng(n);
     const script = makeScript(r, n);
     const d = deliver(r, script, { rate: 0.05 });
-    align(script.join(' '), d.words); // warm-up
-    const times = [];
-    for (let k = 0; k < 5; k++) { const t0 = performance.now(); align(script.join(' '), d.words); times.push(performance.now() - t0); }
-    times.sort((a, b) => a - b);
-    out.push({ scriptWords: script.length, spokenWords: d.words.length, minutesOfSpeech: Math.round(d.words.at(-1).end / 6) / 10, medianMs: Math.round(times[2] * 10) / 10 });
+    const med = (method) => {
+      align(script.join(' '), d.words, undefined, { method }); // warm-up
+      const times = [];
+      for (let k = 0; k < 5; k++) { const t0 = performance.now(); align(script.join(' '), d.words, undefined, { method }); times.push(performance.now() - t0); }
+      return Math.round(times.sort((a, b) => a - b)[2] * 10) / 10;
+    };
+    out.push({ scriptWords: script.length, spokenWords: d.words.length, minutesOfSpeech: Math.round(d.words.at(-1).end / 6) / 10, greedyMs: med('greedy'), anchoredMs: med('anchored') });
   }
   return out;
 }
@@ -273,9 +276,9 @@ fs.mkdirSync(path.join(here, 'results'), { recursive: true });
 fs.writeFileSync(path.join(here, 'results', 'scriptlock.json'), JSON.stringify(result, null, 2));
 
 console.log(`Script Lock benchmark · ${result.cpu} · Node ${result.node}`);
-console.log('\nscript   asr  model  rate | cut P   cut R   F1    | false-alarm | stumble time cut | good time lost');
-for (const g of grid) console.log(`${g.scriptKind.padEnd(8)} ${String(g.asrNoise).padEnd(4)} ${g.asrModel.padEnd(6)} ${String(g.rate).padEnd(4)} | ${String(g.cut.precision).padEnd(6)}  ${String(g.cut.recall).padEnd(6)}  ${String(g.cut.f1).padEnd(5)} | ${String(g.falseAlarmRate).padEnd(11)} | ${String(g.stumbleTimeRemoved).padEnd(16)} | ${g.goodSpeechTimeLost}`);
+console.log('\nmethod   script   asr  model  rate | cut P   cut R   F1    | false-alarm | stumble time cut | good time lost');
+for (const g of grid) console.log(`${g.method.padEnd(8)} ${g.scriptKind.padEnd(8)} ${String(g.asrNoise).padEnd(4)} ${g.asrModel.padEnd(6)} ${String(g.rate).padEnd(4)} | ${String(g.cut.precision).padEnd(6)}  ${String(g.cut.recall).padEnd(6)}  ${String(g.cut.f1).padEnd(5)} | ${String(g.falseAlarmRate).padEnd(11)} | ${String(g.stumbleTimeRemoved).padEnd(16)} | ${g.goodSpeechTimeLost}`);
 console.log('\nper type, unique scripts, rate 0.05, no ASR noise:');
-console.log(grid.find((g) => g.scriptKind === 'unique' && g.rate === 0.05 && g.asrNoise === 0).perType);
+console.log(grid.find((g) => g.method === 'anchored' && g.scriptKind === 'unique' && g.rate === 0.05 && g.asrNoise === 0).perType);
 console.log('\nspeed:', speed);
 console.log('\nreferences:', refs);

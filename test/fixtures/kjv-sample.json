@@ -1,0 +1,144 @@
+{
+ "John": {
+  "book": "John",
+  "chapters": [
+   {
+    "chapter": "3",
+    "verses": [
+     {
+      "verse": "16",
+      "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+     },
+     {
+      "verse": "17",
+      "text": "For God sent not his Son into the world to condemn the world; but that the world through him might be saved."
+     }
+    ]
+   }
+  ]
+ },
+ "1 Corinthians": {
+  "book": "1 Corinthians",
+  "chapters": [
+   {
+    "chapter": "13",
+    "verses": [
+     {
+      "verse": "4",
+      "text": "Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,"
+     },
+     {
+      "verse": "5",
+      "text": "Doth not behave itself unseemly, seeketh not her own, is not easily provoked, thinketh no evil;"
+     },
+     {
+      "verse": "6",
+      "text": "Rejoiceth not in iniquity, but rejoiceth in the truth;"
+     },
+     {
+      "verse": "7",
+      "text": "Beareth all things, believeth all things, hopeth all things, endureth all things."
+     }
+    ]
+   }
+  ]
+ },
+ "Psalms": {
+  "book": "Psalms",
+  "chapters": [
+   {
+    "chapter": "23",
+    "verses": [
+     {
+      "verse": "1",
+      "text": "The LORD is my shepherd; I shall not want."
+     },
+     {
+      "verse": "2",
+      "text": "He maketh me to lie down in green pastures: he leadeth me beside the still waters."
+     },
+     {
+      "verse": "3",
+      "text": "He restoreth my soul: he leadeth me in the paths of righteousness for his name\u2019s sake."
+     },
+     {
+      "verse": "4",
+      "text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."
+     },
+     {
+      "verse": "5",
+      "text": "Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over."
+     },
+     {
+      "verse": "6",
+      "text": "Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever."
+     }
+    ]
+   }
+  ]
+ },
+ "Romans": {
+  "book": "Romans",
+  "chapters": [
+   {
+    "chapter": "8",
+    "verses": [
+     {
+      "verse": "28",
+      "text": "And we know that all things work together for good to them that love God, to them who are the called according to his purpose."
+     }
+    ]
+   }
+  ]
+ },
+ "Isaiah": {
+  "book": "Isaiah",
+  "chapters": [
+   {
+    "chapter": "40",
+    "verses": [
+     {
+      "verse": "31",
+      "text": "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."
+     }
+    ]
+   }
+  ]
+ },
+ "Jude": {
+  "book": "Jude",
+  "chapters": [
+   {
+    "chapter": "1",
+    "verses": [
+     {
+      "verse": "24",
+      "text": "Now unto him that is able to keep you from falling, and to present you faultless before the presence of his glory with exceeding joy,"
+     },
+     {
+      "verse": "25",
+      "text": "To the only wise God our Saviour, be glory and majesty, dominion and power, both now and ever. Amen."
+     }
+    ]
+   }
+  ]
+ },
+ "2 Timothy": {
+  "book": "2 Timothy",
+  "chapters": [
+   {
+    "chapter": "3",
+    "verses": [
+     {
+      "verse": "16",
+      "text": "All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness:"
+     },
+     {
+      "verse": "17",
+      "text": "That the man of God may be perfect, throughly furnished unto all good works."
+     }
+    ]
+   }
+  ]
+ }
+}
