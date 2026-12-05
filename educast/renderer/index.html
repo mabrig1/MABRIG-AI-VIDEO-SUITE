@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:;" />
+  <title>Mabrig EduCast</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><span></span></div>
+      <div>
+        <h1>Mabrig EduCast</h1>
+        <p>Screen recorder built for teaching</p>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <div class="layout">
+    <!-- ============ SETTINGS ============ -->
+    <aside class="side">
+      <section class="card">
+        <div class="card-h"><h2>1 · What to record</h2><button class="ghost sm" id="refreshSources">Refresh</button></div>
+        <div class="sources" id="sources"><div class="muted">Loading screens…</div></div>
+        <p class="hint" id="windowHint" hidden>Window capture: zoom works on the centre. Cursor effects need a full screen source.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>2 · Quality</h2></div>
+        <label class="row">Output
+          <select data-k="preset">
+            <option value="1080p30">1080p · 30 fps (recommended)</option>
+            <option value="1080p60">1080p · 60 fps (smoother — needs a strong PC)</option>
+            <option value="1440p60">1440p · 60 fps (extra sharp)</option>
+            <option value="4k30">4K · 30 fps (maximum detail)</option>
+            <option value="shorts">Vertical 1080×1920 (Shorts / Reels)</option>
+          </select>
+        </label>
+        <div class="row">Framing
+          <div class="seg" data-seg="framing">
+            <button data-v="fit">Fit whole screen</button>
+            <button data-v="fill">Fill &amp; follow</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>3 · Zoom &amp; focus</h2></div>
+        <div class="row">Auto-zoom
+          <div class="seg" data-seg="zoomMode">
+            <button data-v="off">Off</button>
+            <button data-v="auto">On click</button>
+            <button data-v="manual">Hotkey</button>
+          </div>
+        </div>
+        <p class="hint" data-show="zoomMode=auto">Zooms in where you click, follows your cursor, zooms out after you stop clicking or typing.</p>
+        <p class="hint" data-show="zoomMode=manual">Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> to zoom in/out. The camera follows your cursor.</p>
+        <label class="row">Zoom level <output data-for="zoomLevel" data-suffix="×"></output>
+          <input type="range" min="1.25" max="4" step="0.25" data-k="zoomLevel" />
+        </label>
+        <label class="row">Smoothness <output data-for="smooth"></output>
+          <input type="range" min="1" max="10" step="1" data-k="smooth" />
+        </label>
+        <label class="row" data-show="zoomMode=auto">Zoom out after <output data-for="idleSec" data-suffix=" s"></output>
+          <input type="range" min="1" max="10" step="0.5" data-k="idleSec" />
+        </label>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" data-k="spotlight" /><span></span>Spotlight <small>dim around cursor</small></label>
+          <label class="tg"><input type="checkbox" data-k="lens" /><span></span>Magnifier lens</label>
+        </div>
+        <label class="row" data-show="lens=true">Lens power <output data-for="lensZoom" data-suffix="×"></output>
+          <input type="range" min="1.5" max="5" step="0.25" data-k="lensZoom" />
+        </label>
+        <label class="row" data-show="lens=true">Lens size <output data-for="lensSize" data-suffix="%"></output>
+          <input type="range" min="8" max="30" step="1" data-k="lensSize" />
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>4 · Cursor &amp; keys</h2></div>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" data-k="highlight" /><span></span>Cursor highlight</label>
+          <label class="tg"><input type="checkbox" data-k="clicks" /><span></span>Click ripples</label>
+        </div>
+        <label class="row">Highlight colour
+          <input type="color" data-k="highlightColor" />
+        </label>
+        <div class="row">Show keys
+          <div class="seg" data-seg="keys">
+            <button data-v="off">Off</button>
+            <button data-v="combos">Shortcuts</button>
+            <button data-v="all">All keys</button>
+          </div>
+        </div>
+        <p class="hint warn" id="hookWarn" hidden>Click &amp; key overlays need the <code>uiohook-napi</code> module (run <code>npm install</code>).</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>5 · Cameras</h2></div>
+        <div class="row">Scene
+          <div class="seg" data-seg="scene">
+            <button data-v="screen">🖥 Screen</button><button data-v="cam1">Cam 1</button><button data-v="cam2">Cam 2</button><button data-v="split">Both</button>
+          </div>
+        </div>
+        <p class="hint">On <b>Screen</b>, cameras show as bubbles. Switch live with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd>.</p>
+        <div class="subcard">
+          <div class="toggles"><label class="tg"><input type="checkbox" data-k="cam" /><span></span><b>Camera 1</b></label></div>
+          <div data-show="cam=true">
+            <label class="row">Source <select data-k="camId" id="camSelect"><option value="">Default webcam</option><option value="phone">📱 Phone / iPhone over Wi-Fi</option></select></label>
+            <div class="row">Bubble corner
+              <div class="seg" data-seg="camPos">
+                <button data-v="tl">↖</button><button data-v="tr">↗</button>
+                <button data-v="bl">↙</button><button data-v="br">↘</button>
+              </div>
+            </div>
+            <div class="row">Shape
+              <div class="seg" data-seg="camShape">
+                <button data-v="circle">Circle</button><button data-v="rounded">Rounded</button>
+              </div>
+            </div>
+            <label class="row">Size <output data-for="camSize" data-suffix="%"></output>
+              <input type="range" min="12" max="40" step="1" data-k="camSize" />
+            </label>
+            <div class="toggles"><label class="tg"><input type="checkbox" data-k="camMirror" /><span></span>Mirror</label></div>
+          </div>
+        </div>
+        <div class="subcard">
+          <div class="toggles"><label class="tg"><input type="checkbox" data-k="cam2" /><span></span><b>Camera 2</b></label></div>
+          <div data-show="cam2=true">
+            <label class="row">Source <select data-k="cam2Id" id="cam2Select"><option value="">Default webcam</option><option value="phone">📱 Phone / iPhone over Wi-Fi</option></select></label>
+            <div class="row">Bubble corner
+              <div class="seg" data-seg="cam2Pos">
+                <button data-v="tl">↖</button><button data-v="tr">↗</button>
+                <button data-v="bl">↙</button><button data-v="br">↘</button>
+              </div>
+            </div>
+            <div class="row">Shape
+              <div class="seg" data-seg="cam2Shape">
+                <button data-v="circle">Circle</button><button data-v="rounded">Rounded</button>
+              </div>
+            </div>
+            <label class="row">Size <output data-for="cam2Size" data-suffix="%"></output>
+              <input type="range" min="12" max="40" step="1" data-k="cam2Size" />
+            </label>
+            <div class="toggles"><label class="tg"><input type="checkbox" data-k="cam2Mirror" /><span></span>Mirror</label></div>
+          </div>
+        </div>
+
+        <button class="ghost wide" id="connectPhone">📱 Connect iPhone / phone camera</button>
+        <div class="phonebox" id="phoneBox" hidden>
+          <div class="phone-status"><span class="pdot" id="phoneDot"></span><span id="phoneStatus">Waiting for your phone…</span></div>
+          <img id="phoneQr" alt="QR code for the phone camera link" hidden />
+          <ol class="steps" id="phoneSteps">
+            <li>Connect the phone to the <b>same Wi-Fi</b> as this computer.</li>
+            <li>Scan the QR code with the iPhone <b>Camera</b> app, or type the link into Safari / Chrome.</li>
+            <li>A privacy warning appears (it's your own computer). iPhone Safari: <b>Show Details → visit this website → Visit Website</b>. Chrome: <b>Advanced → Proceed</b>.</li>
+            <li>Tap <b>Start camera</b> and allow camera access.</li>
+          </ol>
+          <div class="mono small urls" id="phoneUrls"></div>
+          <p class="hint">If Windows asks about the firewall, tick <b>Private networks</b> and click <b>Allow</b>.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>6 · Audio</h2></div>
+        <div class="toggles"><label class="tg"><input type="checkbox" data-k="mic" /><span></span>Microphone</label></div>
+        <div data-show="mic=true">
+          <label class="row">Mic <select data-k="micId" id="micSelect"><option value="">Default microphone</option></select></label>
+          <div class="meter"><div id="micMeter"></div></div>
+          <div class="toggles"><label class="tg"><input type="checkbox" data-k="noiseSuppression" /><span></span>Noise &amp; echo reduction</label></div>
+        </div>
+        <div class="toggles" id="sysAudioRow"><label class="tg"><input type="checkbox" data-k="systemAudio" /><span></span>Computer sound <small>(applies when you pick a screen)</small></label></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>7 · Look</h2></div>
+        <div class="toggles"><label class="tg"><input type="checkbox" data-k="frame" /><span></span>Studio frame <small>padded, rounded, shadow</small></label></div>
+        <div class="row" data-show="frame=true">Background
+          <div class="swatches" data-seg="bg">
+            <button data-v="fire" class="sw fire" title="Fire"></button>
+            <button data-v="night" class="sw night" title="Night"></button>
+            <button data-v="ocean" class="sw ocean" title="Ocean"></button>
+            <button data-v="slate" class="sw slate" title="Slate"></button>
+            <button data-v="paper" class="sw paper" title="Paper"></button>
+          </div>
+        </div>
+        <label class="row">Watermark text
+          <input type="text" data-k="watermark" placeholder="e.g. Mabrig Korie Ministries" maxlength="60" />
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>8 · Saving</h2></div>
+        <div class="row">Folder
+          <div class="folder"><span id="outDirLabel" class="mono"></span><button class="ghost sm" id="pickFolder">Change</button></div>
+        </div>
+        <div class="row">Save as
+          <div class="seg" data-seg="exportFormat">
+            <button data-v="mp4">MP4 · plays everywhere</button>
+            <button data-v="original">Fast (no re-encode)</button>
+          </div>
+        </div>
+        <label class="row">Countdown
+          <select data-k="countdown">
+            <option value="0">None</option><option value="3">3 seconds</option><option value="5">5 seconds</option>
+          </select>
+        </label>
+        <button class="ghost wide" id="convertBtn">🛠 Fix old videos so they play everywhere…</button>
+        <p class="hint">While recording, this window shrinks to a small recorder in the corner. It stays on your taskbar and does not appear in the video.</p>
+      </section>
+    </aside>
+
+    <!-- ============ PREVIEW ============ -->
+    <main class="stage">
+      <div class="preview-wrap" id="previewWrap">
+        <canvas id="out"></canvas>
+        <div class="badge" id="liveBadge">PREVIEW</div>
+        <div class="count" id="countdown" hidden></div>
+      </div>
+
+      <div class="controls">
+        <button class="rec" id="recBtn"><span class="dot"></span><span id="recLabel">Start recording</span></button>
+        <button class="ghost" id="pauseBtn" disabled>Pause</button>
+        <div class="stat"><span id="timer">00:00</span><small id="srcStat">No source</small></div>
+        <div class="seg scenes" data-seg="scene" title="Scene (Ctrl+Alt+1…4)">
+          <button data-v="screen">Screen</button><button data-v="cam1">Cam 1</button><button data-v="cam2">Cam 2</button><button data-v="split">Both</button>
+        </div>
+        <div class="quick">
+          <button class="pill icon" data-cmd="zoom-out" title="Less zoom (Ctrl+Alt+-)">−</button>
+          <button class="pill" data-cmd="zoom-toggle" id="qZoom">🔍 Zoom</button>
+          <button class="pill icon" data-cmd="zoom-in" title="More zoom (Ctrl+Alt+=)">+</button>
+          <button class="pill" data-cmd="spotlight" id="qSpot">◎ Spotlight</button>
+          <button class="pill" data-cmd="lens" id="qLens">⊕ Lens</button>
+        </div>
+      </div>
+
+      <div class="mini-note">Recording · this window is not in your video · <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> to stop</div>
+
+      <div class="keys-help">
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> start / stop</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> pause</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd> zoom in / out</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>=</kbd> / <kbd>-</kbd> zoom level</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> spotlight</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> lens</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>4</kbd> screen / cam 1 / cam 2 / both</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal" id="exportModal" hidden>
+    <div class="modal-box">
+      <h3 id="exportTitle">Saving your video…</h3>
+      <div class="bar"><div id="exportBar"></div></div>
+      <p class="mono small" id="exportPath"></p>
+      <p class="hint" id="exportNote"></p>
+      <div class="modal-actions" id="exportActions" hidden>
+        <button class="ghost" id="revealBtn">Show in folder</button>
+        <button class="primary" id="playBtn">Play video</button>
+        <button class="ghost" id="closeModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

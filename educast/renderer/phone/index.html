@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0b10">
+<title>EduCast Phone Camera</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b0b10; color: #ecebf3;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; }
+  .wrap { padding: 14px 14px 28px; max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 4px 0 2px; }
+  .sub { color: #8f8ea3; font-size: 13px; margin: 0 0 12px; }
+  .stage { position: relative; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid #262633; }
+  video { display: block; width: 100%; height: auto; min-height: 200px; max-height: 62vh; background: #000; }
+  .badge { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 8px; font-size: 12px;
+    font-weight: bold; letter-spacing: 1px; background: rgba(0,0,0,.6); color: #ccc; }
+  .badge.live { background: #ff3b3b; color: #fff; }
+  .badge.wait { background: #ffb020; color: #111; }
+  .status { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: #13131b; border: 1px solid #262633; font-size: 14px; }
+  .status.err { border-color: #ff3b3b; color: #ffb3b3; }
+  .row { display: -webkit-box; display: -webkit-flex; display: flex; margin: 8px -4px; }
+  .row > * { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin: 0 4px; }
+  label { display: block; color: #c9c8d8; font-size: 12px; margin-bottom: 4px; }
+  select { width: 100%; padding: 10px; border-radius: 10px; background: #1a1a24; color: #fff; border: 1px solid #262633; font-size: 15px; }
+  button { width: 100%; padding: 14px; border-radius: 12px; border: 0; font-size: 16px; font-weight: bold; color: #fff;
+    background: #ff6a1f; -webkit-appearance: none; }
+  button.ghost { background: #1a1a24; border: 1px solid #333345; font-weight: normal; }
+  button:disabled { opacity: .45; }
+  .tips { color: #8f8ea3; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+  .tips b { color: #c9c8d8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📱 EduCast Phone Camera</h1>
+  <p class="sub">Streams this phone's camera to Mabrig EduCast on your computer over Wi-Fi.</p>
+
+  <div class="stage">
+    <video id="v" autoplay playsinline muted></video>
+    <div class="badge" id="badge">OFF</div>
+  </div>
+
+  <div class="status" id="status">Tap <b>Start camera</b>.</div>
+
+  <div class="row">
+    <div>
+      <label for="cam">Camera</label>
+      <select id="cam">
+        <option value="environment">Back camera</option>
+        <option value="user">Front (selfie)</option>
+      </select>
+    </div>
+    <div>
+      <label for="quality">Quality</label>
+      <select id="quality">
+        <option value="1280x720">HD 720p (best for Wi-Fi)</option>
+        <option value="1920x1080">Full HD 1080p</option>
+        <option value="640x480">Low (weak Wi-Fi)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="start">Start camera</button>
+  </div>
+  <div class="row">
+    <button class="ghost" id="flip" disabled>⟲ Switch camera</button>
+    <button class="ghost" id="stop" disabled>■ Stop</button>
+  </div>
+
+  <div class="tips">
+    <b>Tips</b><br>
+    • Keep the phone and computer on the <b>same Wi-Fi</b>.<br>
+    • Keep this page open and the screen on. On iPhone, set <b>Settings › Display &amp; Brightness › Auto-Lock › Never</b> while recording.<br>
+    • Works in Safari (iOS 11 or newer) and Chrome on iPhone and Android.<br>
+    • If the picture freezes, tap <b>Start camera</b> again.
+  </div>
+</div>
+<script src="phone.js"></script>
+</body>
+</html>

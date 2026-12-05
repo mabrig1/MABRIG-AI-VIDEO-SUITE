@@ -1,0 +1,66 @@
+name: Build Mabrig EduCast (Windows)
+
+# Builds the EduCast screen recorder in ./educast on a real Windows machine
+# (installer + portable) and publishes them as a GitHub Release tagged
+# educast-vX.Y.Z. The download page is vstudio.mabrigkorie.org/cast/.
+#
+# The release is never marked "latest", so the main site's Suite download
+# button (which reads releases/latest) keeps pointing at the Suite.
+
+on:
+  push:
+    branches: [main]
+    paths: ['educast/package.json', '.github/workflows/educast.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: educast
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: educast/package-lock.json
+      - run: npm ci
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "tag=educast-v$(node -p 'require(\"./package.json\").version')" >> "$GITHUB_OUTPUT"
+      - name: Check sources
+        shell: bash
+        run: |
+          for f in main.js preload.js renderer/app.js renderer/ticker.js renderer/phone/phone.js; do node --check "$f"; done
+          test -f node_modules/ffmpeg-static/ffmpeg.exe
+      - name: Build installer + portable
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mabrig-EduCast-Windows
+          path: educast/dist/*.exe
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Mabrig EduCast ${{ steps.version.outputs.tag }}
+          make_latest: false
+          body: |
+            **Mabrig EduCast** — the screen recorder built for teaching.
+
+            Auto-zoom that follows your cursor, spotlight, magnifier lens, click & keystroke overlays, two cameras (USB webcam or your iPhone/Android phone over Wi-Fi), live scenes, and MP4 files that play in every player.
+
+            **Download:** `Mabrig-EduCast-Setup-*.exe` (installer, recommended) or `Mabrig-EduCast-*-Portable.exe` (no install).
+            Windows 10 / 11, 64-bit. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**.
+
+            Download page: https://vstudio.mabrigkorie.org/cast/
+
+            Stay on fire. Never stop burning. 🔥
+          files: educast/dist/*.exe

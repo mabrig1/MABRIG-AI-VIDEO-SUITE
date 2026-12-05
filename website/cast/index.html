@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mabrig EduCast — the screen recorder built for teaching</title>
+<meta name="description" content="Free Windows screen recorder for tutorials and teaching: auto-zoom that follows your cursor, spotlight, magnifier, click and keystroke overlays, two cameras including your iPhone over Wi-Fi, and MP4 files that play everywhere." />
+<meta property="og:title" content="Mabrig EduCast — screen recorder for teaching" />
+<meta property="og:description" content="Auto-zoom, spotlight, magnifier, two cameras (iPhone over Wi-Fi) and MP4 that plays everywhere. Free for Windows." />
+<meta property="og:image" content="/cast/zoom.jpg" />
+<link rel="icon" href="/favicon.png" />
+<meta name="theme-color" content="#0c0a09" />
+<style>
+  :root { --bg:#0c0a09; --bg2:#151210; --bg3:#1f1a17; --line:#2f2824; --text:#f5efe9; --muted:#a59a91; --fire:#f97316; --gold:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; line-height:1.55; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  nav { display:flex; align-items:center; gap:12px; padding:18px 0; }
+  nav img { width:36px; height:36px; } nav b { letter-spacing:.08em; } nav b span { color:var(--fire); }
+  nav .sp { flex:1; } nav a.gh { color:var(--muted); text-decoration:none; font-size:14px; margin-left:8px; }
+  .hero { text-align:center; padding:48px 0 20px; background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(249,115,22,.18), transparent); }
+  .badge { display:inline-block; font-size:12.5px; color:var(--gold); border:1px solid #fbbf2455; border-radius:999px; padding:3px 12px; margin-bottom:12px; }
+  h1 { font-size:clamp(34px,5.5vw,58px); line-height:1.05; margin:10px 0 12px; letter-spacing:-.02em; }
+  h1 em { font-style:normal; background:linear-gradient(90deg,var(--fire),var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { color:var(--muted); font-size:19px; max-width:700px; margin:0 auto 26px; }
+  .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:14px 22px; border-radius:12px; font-weight:600; text-decoration:none; border:1px solid var(--line); background:var(--bg3); text-align:left; }
+  .btn.primary { background:linear-gradient(135deg,var(--fire),#ea580c); border-color:#c2410c; box-shadow:0 10px 30px rgba(249,115,22,.3); }
+  .btn small { display:block; font-weight:400; font-size:12px; opacity:.85; }
+  .note { color:var(--muted); font-size:13px; margin-top:14px; }
+  .notice { margin:16px auto 0; max-width:620px; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:12px 16px; font-size:14.5px; color:var(--muted); }
+  .notice[hidden] { display:none; }
+  .shot { margin:40px auto 0; border-radius:14px; overflow:hidden; border:1px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .shot img { display:block; width:100%; height:auto; }
+  .cap { display:grid; grid-template-columns:747fr 1349fr; text-align:center; color:var(--muted); font-size:13px; padding:8px 0 0; }
+  section { padding:64px 0 8px; }
+  h2 { font-size:30px; margin:0 0 8px; letter-spacing:-.01em; } .sub { color:var(--muted); margin:0 0 26px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .card { background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h3 { margin:6px 0 6px; font-size:17px; } .card p { margin:0; color:var(--muted); font-size:14.5px; } .card .i { font-size:24px; }
+  .steps { counter-reset:s; display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  .steps div { background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:20px 20px 20px 64px; position:relative; }
+  .steps div::before { counter-increment:s; content:counter(s); position:absolute; left:18px; top:18px; width:32px; height:32px; border-radius:50%; background:var(--fire); display:grid; place-items:center; font-weight:700; }
+  .steps b { display:block; margin-bottom:4px; } .steps span { color:var(--muted); font-size:14.5px; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; } td { padding:10px 12px; border-bottom:1px solid var(--line); } td:first-child { width:38%; }
+  kbd { background:var(--bg3); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-family:inherit; font-size:13px; }
+  details { background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:600; } details p { color:var(--muted); margin:10px 0 0; }
+  footer { padding:64px 0 40px; text-align:center; color:var(--muted); font-size:14px; }
+  footer .tag { color:var(--gold); font-weight:600; font-size:16px; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <img src="/icon.png" alt="" />
+    <b>MABRIG <span>EDUCAST</span></b>
+    <span class="sp"></span>
+    <a class="gh" href="/">AI Video Suite</a>
+    <a class="gh" href="/studio/">Web Studio</a>
+    <a class="gh" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/tree/main/educast">Source</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">FREE · WINDOWS 10 / 11</span>
+    <h1>The screen recorder<br /><em>built for teaching</em></h1>
+    <p class="lead">Small text on screen recordings is hard to read. EduCast zooms in wherever you click and follows your cursor, so viewers can read every menu, setting and line of code, even on a phone.</p>
+    <div class="cta">
+      <a class="btn primary" id="dlSetup" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases/download/educast-v1.1.0/Mabrig-EduCast-Setup-1.1.0.exe">⬇ Download for Windows <small id="dlSetupInfo">Installer · v1.1.0</small></a>
+      <a class="btn" id="dlPortable" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases/download/educast-v1.1.0/Mabrig-EduCast-1.1.0-Portable.exe">Portable version <small id="dlPortableInfo">One file, no install</small></a>
+    </div>
+    <p class="notice" id="mobileNote" hidden>📱 EduCast runs on a Windows PC. Open <b>vstudio.mabrigkorie.org/cast</b> on your computer to download it. Your phone can then be one of its cameras: you'll scan a QR code in the app.</p>
+    <p class="note">Downloads come from GitHub's fast global servers and can be resumed. If Windows shows <i>“Windows protected your PC”</i>, click <b>More info → Run anyway</b>.</p>
+    <div class="shot"><img src="/cast/zoom.jpg" alt="Tiny 11-pixel code on a normal recording, and the same code zoomed and readable in EduCast" width="2096" height="420" /></div>
+    <div class="cap"><span>Normal recording: 11px code is unreadable</span><span>EduCast, one click later</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Everything a teacher needs on screen</h2>
+    <p class="sub">What you see in the preview is exactly what gets recorded.</p>
+    <div class="grid">
+      <div class="card"><div class="i">🔍</div><h3>Auto-zoom on click</h3><p>Click anything and the camera zooms in (1.25× to 4×), follows your cursor smoothly, and zooms out when you pause. Or zoom yourself with a hotkey.</p></div>
+      <div class="card"><div class="i">⊕</div><h3>Magnifier &amp; spotlight</h3><p>A round magnifier on the cursor for tiny details, or dim everything except the area around the cursor.</p></div>
+      <div class="card"><div class="i">✨</div><h3>Clicks &amp; shortcuts</h3><p>A cursor halo and click ripples, and the shortcuts you press (<kbd>Ctrl</kbd> + <kbd>C</kbd>) shown on screen.</p></div>
+      <div class="card"><div class="i">🎥</div><h3>Two cameras</h3><p>Camera 1 and Camera 2 as bubbles: any USB webcam, or your <b>iPhone or Android phone over Wi-Fi</b>. No app to install on the phone.</p></div>
+      <div class="card"><div class="i">🎬</div><h3>Live scenes</h3><p>Switch live between Screen, Camera 1 full screen, Camera 2 full screen, and Both side by side.</p></div>
+      <div class="card"><div class="i">▶️</div><h3>Plays everywhere</h3><p>Standard H.264 + AAC MP4 that opens in Windows Media Player, VLC, phones, TVs and WhatsApp. The app can also fix old videos that won't play.</p></div>
+      <div class="card"><div class="i">📱</div><h3>Shorts &amp; Reels</h3><p>A vertical 9:16 mode that follows your cursor around a wide screen.</p></div>
+      <div class="card"><div class="i">🪟</div><h3>Clean recordings</h3><p>While you record, the app shrinks to a small recorder in the corner. It stays on your taskbar and does not appear in the video.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Use your iPhone as a camera</h2>
+    <p class="sub">Works on iPhone X and newer (Safari or Chrome, iOS 11+) and older Android Chrome.</p>
+    <div class="steps">
+      <div><b>Click “Connect phone”</b><span>In EduCast, under Cameras. A QR code appears.</span></div>
+      <div><b>Scan it</b><span>Use the iPhone Camera app. The phone and PC must be on the same Wi-Fi.</span></div>
+      <div><b>Accept the warning</b><span>It's your own computer. Safari: <i>Show Details → visit this website</i>. Chrome: <i>Advanced → Proceed</i>.</span></div>
+      <div><b>Tap Start camera</b><span>The bubble in EduCast goes live. If Windows asks about the firewall, allow <i>Private networks</i>.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Hotkeys</h2>
+    <p class="sub">They work in any app while you teach.</p>
+    <table>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td><td>Start / stop recording</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd></td><td>Pause / resume</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Zoom in / out</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>=</kbd> / <kbd>-</kbd></td><td>More / less zoom</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> / <kbd>L</kbd></td><td>Spotlight / magnifier lens</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd> … <kbd>4</kbd></td><td>Scene: Screen / Camera 1 / Camera 2 / Both</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Installer or portable — which should I download?</summary><p>The installer is recommended: it adds EduCast to your Start menu and desktop, and opens faster. The portable version is a single file you can run from anywhere, including a USB stick; it unpacks itself each time it starts.</p></details>
+    <details><summary>Windows says “Windows protected your PC”</summary><p>EduCast isn't code-signed yet, so Windows shows this warning for new apps. Click <b>More info → Run anyway</b>.</p></details>
+    <details><summary>My older EduCast videos won't play</summary><p>Videos from versions 1.0.x used a format some players refuse. In EduCast, open <b>Saving › Fix old videos…</b>. It saves a playable copy next to each original.</p></details>
+    <details><summary>The phone can't connect</summary><p>Both devices must be on the same Wi-Fi. Allow EduCast through the Windows firewall on Private networks, and turn off VPNs. Some public and hotel Wi-Fi networks block devices from seeing each other; a home router or your phone's hotspot works.</p></details>
+    <details><summary>The recording is choppy</summary><p>Use 1080p · 30 fps (the default) and close heavy apps. 60 fps and 4K need a strong PC with a graphics card.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="tag">Stay on fire. Never stop burning. 🔥</div>
+  © 2026 Mabrig Korie Ministries · <a href="/">Mabrig AI Video Suite</a> · <a href="https://store.mabrigkorie.org">store.mabrigkorie.org</a>
+</footer>
+
+<script src="/cast/cast.js"></script>
+</body>
+</html>

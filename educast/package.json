@@ -1,0 +1,83 @@
+{
+  "name": "mabrig-educast",
+  "productName": "Mabrig EduCast",
+  "version": "1.1.0",
+  "description": "Screen recorder built for educational content: auto-zoom that follows your cursor, spotlight, magnifier lens, click and keystroke overlays, webcam bubble and crisp MP4 output.",
+  "main": "main.js",
+  "author": "Mabrig Korie Ministries",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0"
+  },
+  "optionalDependencies": {
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "org.mabrigkorie.educast",
+    "productName": "Mabrig EduCast",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json",
+      "!node_modules/uiohook-napi/prebuilds/{darwin,linux}-*/**"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**",
+      "node_modules/uiohook-napi/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Mabrig EduCast",
+      "artifactName": "Mabrig-EduCast-Setup-${version}.exe"
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "extendInfo": {
+        "NSCameraUsageDescription": "EduCast shows your webcam in the recording.",
+        "NSMicrophoneUsageDescription": "EduCast records your voice."
+      }
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "npmRebuild": false,
+    "compression": "maximum",
+    "portable": {
+      "artifactName": "Mabrig-EduCast-${version}-Portable.exe"
+    }
+  }
+}
