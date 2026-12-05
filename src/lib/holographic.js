@@ -76,7 +76,7 @@ export function paintTemplate(ctx,w,h,time,id='command',brand=true) {
       for(let i=0;i<5;i++)dot(X+R*.72*Math.cos(i*2.4),Y+R*.72*Math.sin(i*2.4),u*.003,rgb(accent,.7),u*.009);
     }else if(motif==='globe'||motif==='atom'){
       ellipse(X,Y,R,R,accent,u*.002,u*.007);
-      for(let i=1;i<4;i++)ellipse(X,Y,R*i/4,R,rgb(accent,.35),1,0,t*.1);
+      for(let i=1;i<4;i++)ellipse(X,Y,R*i/4,R,rgb(accent,.35),1,0,.16*Math.sin(t));
       for(let i=1;i<4;i++)ellipse(X,Y,R,R*i/4,rgb(accent,.34));
       if(motif==='atom')for(let i=0;i<3;i++)ellipse(X,Y,R*1.3,R*.43,rgb(accent,.8),u*.002,u*.008,i*TAU/6+t);
       dot(X+R*Math.cos(t),Y+R*Math.sin(t),u*.004,'#e6faff',u*.013);
@@ -88,7 +88,7 @@ export function paintTemplate(ctx,w,h,time,id='command',brand=true) {
     }else if(motif==='wave'||motif==='ribbon'){
       for(let j=0;j<5;j++){const pts=[];for(let i=0;i<=60;i++){let p=i/60;pts.push([x+pw*(.09+.82*p),Y+R*.65*Math.sin(p*TAU*1.8+t+j*.45)*Math.sin(p*Math.PI)+j*u*.009]);}line(pts,rgb(accent,.26+j*.12),u*.0018,j===4?u*.007:0);}
     }else{
-      const nodes=Array.from({length:motif==='hex'?7:10},(_,i)=>[X+R*Math.cos(i*2.4+t*.06)*(i%3?1:.45),Y+R*Math.sin(i*2.4+t*.06)*(i%3?1:.45)]);
+      const nodes=Array.from({length:motif==='hex'?7:10},(_,i)=>[X+R*Math.cos(i*2.4+.12*Math.sin(t))*(i%3?1:.45),Y+R*Math.sin(i*2.4+.12*Math.sin(t))*(i%3?1:.45)]);
       nodes.forEach((p,i)=>{nodes.forEach((q,j)=>{if(j>i&&(j-i===1||(i+j)%4===0))line([p,q],rgb(accent,.25),u*.0014);});dot(...p,u*.0035,rgb(accent,.65+.3*Math.sin(t+i)),u*.008);});
     }
     for(let i=0;i<4;i++)line([[x+pw*.12,y+ph*(.76+i*.045)],[x+pw*(.45+.35*(.5+.5*Math.sin(i*2+side))),y+ph*(.76+i*.045)]],rgb(accent,.42),u*.002);
