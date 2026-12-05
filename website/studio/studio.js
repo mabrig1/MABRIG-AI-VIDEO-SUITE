@@ -4,7 +4,7 @@ const v=$('input'),out=$('output'),ctx=out.getContext('2d',{alpha:false});
 const fg=document.createElement('canvas'),fc=fg.getContext('2d');
 const mask=document.createElement('canvas'),mc=mask.getContext('2d');
 const segInput=document.createElement('canvas'),sc=segInput.getContext('2d',{alpha:false});
-let segmenter=null,loading=null,sourceURL=null,bgURL=null,bg=null,resultURL=null,job=null,ac=null,audioSource=null,audioDest=null,lastStamp=-1,lastFrame=-1,hasMask=false,maskData=null,sourceReady=false;
+let segmenter=null,loading=null,sourceURL=null,bgURL=null,bg=null,resultURL=null,job=null,ac=null,audioSource=null,audioDest=null,monitor=null,lastStamp=-1,lastFrame=-1,hasMask=false,maskData=null,sourceReady=false;
 let customReady=false,sourceGeneration=0,bgGeneration=0,frameError=false;
 const BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
 const MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
@@ -109,7 +109,7 @@ $('play').onclick=async()=>{try{if(v.paused){if(v.ended)v.currentTime=0;await v.
 $('seek').oninput=()=>{v.currentTime=Number($('seek').value);lastFrame=-1;if(bg instanceof HTMLVideoElement&&bg.duration)bg.currentTime=v.currentTime%bg.duration;};
 async function seekStart(el){el.pause();if(el.currentTime>.001||el.ended){const pending=waitEvent(el,'seeked');el.currentTime=0;await pending;}}
 function stopJob(cancel){const j=job;if(!j)return;j.cancelled=j.cancelled||cancel;v.pause();if(bg instanceof HTMLVideoElement)bg.pause();if(j.rec&&j.rec.state!=='inactive')j.rec.stop();else if(!j.rec){j.cancelled=true;cleanup(j);}}
-function cleanup(j){j.videoStream?.getTracks().forEach(t=>t.stop());if(job===j)job=null;$('progress').hidden=true;refresh();}
+function cleanup(j){if(monitor)monitor.gain.value=1;j.videoStream?.getTracks().forEach(t=>t.stop());if(job===j)job=null;$('progress').hidden=true;refresh();}
 $('cancel').onclick=()=>{status('Export cancelled.');stopJob(true);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&job){error('Export cancelled because the tab was hidden. Keep the studio visible during rendering.');stopJob(true);}});
 $('export').onclick=async()=>{
@@ -117,8 +117,8 @@ $('export').onclick=async()=>{
   const j={cancelled:false,chunks:[]};job=j;refresh();$('progress').hidden=false;$('progress').value=0;status('Preparing video and audio…');
   try{
     // MediaElementAudioSourceNode must be created only once for this element.
-    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('This browser does not support audio export.');ac=new C();audioSource=ac.createMediaElementSource(v);audioDest=ac.createMediaStreamDestination();audioSource.connect(audioDest);}
-    await ac.resume();await seekStart(v);if(bg instanceof HTMLVideoElement)await seekStart(bg);
+    if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('This browser does not support audio export.');ac=new C();audioSource=ac.createMediaElementSource(v);audioDest=ac.createMediaStreamDestination();audioSource.connect(audioDest);monitor=ac.createGain();audioSource.connect(monitor);monitor.connect(ac.destination);}
+    await ac.resume();monitor.gain.value=0;await seekStart(v);if(bg instanceof HTMLVideoElement)await seekStart(bg);
     if(j.cancelled||job!==j)return;
     lastFrame=-1;if($('mode').value!=='original')updateMask();composite(0);
     const videoStream=out.captureStream(24);j.videoStream=videoStream;
