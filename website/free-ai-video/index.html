@@ -47,7 +47,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
     <div>
       <a href="/" style="color:#fff;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:10px">← MABRIG AI Video Suite</a>
       <h1>Free AI Video Daily</h1>
-      <p>Your daily round of free AI video credits. Log each clip you make; the count starts over each day.</p>
+      <p>Your daily planning estimates for free AI video credits. Log actual clips only; provider limits vary. <a href="/cinema/" style="color:white;font-weight:700">Plan a long-form movie →</a></p>
     </div>
     <div class="meta" aria-live="polite">
       <div><small>Port Harcourt time</small><b id="clock">--:--</b></div>
@@ -118,7 +118,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
     <div class="bar">
       <div class="tabs" role="group" aria-label="Filter tools">
         <button class="tab" data-f="daily" aria-pressed="true">Refills daily</button>
-        <button class="tab" data-f="unl" aria-pressed="false">Unlimited free</button>
+        <button class="tab" data-f="unl" aria-pressed="false">No published cap</button>
         <button class="tab" data-f="cond" aria-pressed="false">Free with conditions</button>
         <button class="tab" data-f="avoid" aria-pressed="false">Not for daily use</button>
         <button class="tab" data-f="all" aria-pressed="false">All</button>
@@ -220,7 +220,7 @@ const TOOLS=[
  {id:"krea",name:"Krea",tier:"cond",url:"https://www.krea.ai/features/video",allow:"100 compute units a day",clips:1,facts:["Free video models only","No commercial licence"],note:"Krea's pages disagree: the video page says free units make short clips on free models, but its own blog says the free plan doesn't render video. Try it once."}
 ];
 const USE={youtube:"Shorts with sound, made right inside the YouTube app",hf:"Open-source models (Wan, LTX) with no watermark",flow:"Cinematic realism, dialogue and scenes with sound",dreamina:"Realistic people and cinematic camera moves",pixverse:"Action, effects and futuristic holographic looks",vidu:"Keeping one character consistent across shots",kling:"Smooth complex motion",genspark:"Trying several models on one prompt",leonardo:"Designing a still first, then animating it",qwen:"Quick extra drafts",wan:"Quick extra drafts",firefly:"Clean promo footage without a watermark",viggle:"Making a photo of a person move or dance",zsky:"Extra B-roll and lip-sync tests",loremotion:"Clean, watermark-free B-roll",bing:"Short vertical clips for Shorts and Reels",meta:"Clips to post straight to Instagram and Facebook",krea:"Testing Krea's free models"};
-const TAGS={unl:["Unlimited","t-unl"],daily:["Refills daily","t-daily"],cond:["Conditions","t-cond"],avoid:["Not daily","t-avoid"]};
+const TAGS={unl:["Check availability","t-unl"],daily:["Refills daily","t-daily"],cond:["Conditions","t-cond"],avoid:["Not daily","t-avoid"]};
 const KEY="fav-daily-log-v1";
 const dayKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let log={};
@@ -261,7 +261,7 @@ function renderStrip(){
   let h="";
   for(let i=0;i<total;i++)h+=`<div class="frame ${i<made?(i<cap?"on":"extra"):""}">${i+1}</div>`;
   document.getElementById("strip").innerHTML=h;
-  document.getElementById("tallyNote").textContent=made>=cap?"Daily credits used up. YouTube Shorts, ZSky and LoreMotion have no daily cap; green frames are extras.":`About ${cap-made} credit-based clip${cap-made===1?"":"s"} left today, plus YouTube Shorts, ZSky and LoreMotion with no daily cap.`;
+  document.getElementById("tallyNote").textContent=made>=cap?"Logged clips reach the planning estimate. Check provider balances; extras are shown in green.":`About ${cap-made} clips below the planning estimate. Actual provider balances and access may differ.`;
   document.getElementById("used").textContent=Object.values(t).filter(v=>v>0).length;
   let s=0,d=new Date();
   const has=k=>Object.values(log[k]||{}).some(v=>v>0);
@@ -283,7 +283,7 @@ function tick(){
     fs.innerHTML=`<b style="font-size:16px">Google Flow may be paused for free users</b> · back in about ${Math.floor(mins/60)} h ${mins%60} min`;
   }else{
     let mins=((26-h)%24)*60-now.getUTCMinutes();if(mins<0)mins+=1440;
-    fs.innerHTML=`<b style="font-size:16px">Google Flow is open for free users</b> · peak-hour pause starts in about ${Math.floor(mins/60)} h ${mins%60} min`;
+    fs.innerHTML=`<b style="font-size:16px">Outside the reported Google Flow pause window</b> · estimated pause starts in about ${Math.floor(mins/60)} h ${mins%60} min`;
   }
 }
 
@@ -319,8 +319,8 @@ cf.style.display="none";
 let seeded=false;
 try{seeded=localStorage.getItem(KEY+"-seeded")==="1"}catch(e){}
 if(!seeded&&!Object.keys(log).length){
-  /* Sample entries so the app opens mid-use; cleared by "Reset today" */
-  log[today()]={flow:2,qwen:1};save();
+  /* New users start with an empty log. */
+  /* Start empty; never manufacture usage records. */
   try{localStorage.setItem(KEY+"-seeded","1")}catch(e){}
 }
 renderCards();renderStrip();tick();

@@ -18,7 +18,7 @@
   body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; line-height:1.55; }
   a { color:inherit; }
   .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
-  nav { display:flex; align-items:center; gap:12px; padding:18px 0; }
+  nav { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:18px 0; }
   nav img { width:36px; height:36px; }
   nav b { letter-spacing:.08em; } nav b span { color:var(--fire); }
   nav .sp { flex:1; } nav a.gh { color:var(--muted); text-decoration:none; font-size:14px; }
@@ -83,6 +83,7 @@
       <a class="gh" href="/cast/" style="color:#67cfff;margin-right:8px">EduCast</a>
       <a class="gh" href="/socialrx/" style="color:#67cfff;margin-right:8px">SocialRx</a>
       <a class="gh" href="/studio/" style="color:#67cfff;margin-right:8px">Web Studio</a>
+      <a class="gh" href="/cinema/" style="color:#fbbf24;margin-right:8px">CinemaSwarm</a>
       <a class="gh" href="/free-ai-video/" style="margin-right:8px">Free AI video</a>
       <a class="gh" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE">GitHub</a>
     </nav>
@@ -95,6 +96,7 @@
       <p class="lead">Clone your voice, edit, auto-caption, cut out silences, clean up voices, remove backgrounds and record your screen. Then export for YouTube, Shorts, Reels, TikTok and WhatsApp. Generate new AI video on free cloud GPUs.</p>
       <div class="device" id="device" hidden></div>
       <div class="cta" id="cta">
+        <a class="btn primary" href="/cinema/">AI Film Director <small>Plan up to 20 minutes · zero additional API budget</small></a>
         <a class="btn primary" href="/studio/">Open Web Studio <small>Remove &amp; replace video backgrounds online</small></a>
         <a class="btn primary" id="dlWin" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases/download/v1.1.0/Mabrig-AI-Video-Suite-Setup-1.1.0.exe">⬇ Download for Windows <small id="dlWinInfo">Installer · v1.1.0 · 140 MB</small></a>
         <a class="btn" id="dlPortable" href="https://github.com/mabrig1/MABRIG-AI-VIDEO-SUITE/releases/download/v1.1.0/Mabrig-AI-Video-Suite-1.1.0-Portable.exe">Portable version <small>No install needed</small></a>
