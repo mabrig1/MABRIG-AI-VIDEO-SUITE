@@ -96,7 +96,17 @@ class Torch:
         return ms, peak[0] / 2**20
 
 
+def dcci(lr, hr, out, s):
+    import numpy as np
+    from PIL import Image
+    import dcci as D_
+    t0 = time.perf_counter()
+    Image.fromarray(D_.upscale(np.asarray(Image.open(lr).convert('RGB')), s)).save(out)
+    return (time.perf_counter() - t0) * 1000, None
+
+
 METHODS = {
+    'dcci': lambda: dcci,
     'im-lanczos': lambda: im_resize('Lanczos'),
     'im-catrom': lambda: im_resize('Catrom'),
     'waifu2x-cunet': lambda: waifu2x,
@@ -133,7 +143,10 @@ def main():
                         if a.skip_existing and os.path.exists(out):
                             continue
                         ms, mb = run(os.path.join(lrd, n), os.path.join(D, 'prepared', st, f'x{s}', 'hr', n), out, s)
-                        tl.write(json.dumps({'name': n, 'ms': ms, 'peakMB': mb}) + '\n'); tl.flush()
+                        rec = {'name': n, 'ms': ms}
+                        if mb is not None:
+                            rec['peakMB'] = mb
+                        tl.write(json.dumps(rec) + '\n'); tl.flush()
                 print(f'{m} {st} x{s}: {len(names)} images in {time.time() - t0:.1f}s', flush=True)
 
 

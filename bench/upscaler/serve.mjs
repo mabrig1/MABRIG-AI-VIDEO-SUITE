@@ -36,6 +36,9 @@ export function startServer({ port = 0, dataDir = process.env.BENCH_DATA } = {})
       res.writeHead(200, {
         'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream',
         'Cache-Control': 'no-store',
+        // cross-origin isolation, so onnxruntime-web can use WASM threads in the neural bench
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'require-corp',
       });
       res.end(buf);
     });

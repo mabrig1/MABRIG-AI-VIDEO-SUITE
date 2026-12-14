@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GIF encoding evaluation</title>
+<script type="module">
+// Upscales every frame of a GIF with the current engine, then encodes the
+// frames four ways and measures each against the unquantised upscale:
+//   palette: per-frame (what the app does) | shared (one palette for all frames)
+//   dither : none (what the app does)       | Floyd-Steinberg
+// Metrics: PSNR (RGB) vs the unquantised frames, temporal flicker (mean
+// absolute frame-to-frame change beyond what the unquantised frames have),
+// and file size.
+import { createEngine } from '/upscaler/engine.js';
+import { GIFEncoder, quantize, applyPalette } from '/upscaler/gifenc.js';
+
+function nearestFactory(pal){
+  const cache = new Map();
+  return (r, g, b) => {
+    const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+    let k = cache.get(key);
+    if (k !== undefined) return k;
+    let best = 1e9;
+    for (let i = 0; i < pal.length; i++){
+      const p = pal[i], d = (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2;
+      if (d < best){ best = d; k = i; }
+    }
+    cache.set(key, k);
+    return k;
+  };
+}
+function fsDither(rgba, w, h, pal){
+  const near = nearestFactory(pal);
+  const err = new Float32Array(w * h * 3);
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const i = y * w + x;
+    const r = Math.max(0, Math.min(255, rgba[i * 4] + err[i * 3]));
+    const g = Math.max(0, Math.min(255, rgba[i * 4 + 1] + err[i * 3 + 1]));
+    const b = Math.max(0, Math.min(255, rgba[i * 4 + 2] + err[i * 3 + 2]));
+    const k = near(r, g, b); out[i] = k;
+    const p = pal[k], e = [r - p[0], g - p[1], b - p[2]];
+    const push = (xx, yy, f) => { if (xx < 0 || xx >= w || yy >= h) return; const j = (yy * w + xx) * 3;
+      err[j] += e[0] * f; err[j + 1] += e[1] * f; err[j + 2] += e[2] * f; };
+    push(x + 1, y, 7 / 16); push(x - 1, y + 1, 3 / 16); push(x, y + 1, 5 / 16); push(x + 1, y + 1, 1 / 16);
+  }
+  return out;
+}
+
+window.gifEval = async (url, dstW, dstH) => {
+  const buf = await (await fetch(url)).arrayBuffer();
+  const dec = new ImageDecoder({ data: buf, type: 'image/gif' });
+  await dec.tracks.ready; await dec.completed;
+  const n = dec.tracks.selectedTrack.frameCount;
+  const E = createEngine();
+  const frames = [];
+  for (let i = 0; i < n; i++){
+    const { image } = await dec.decode({ frameIndex: i });
+    frames.push(E.upscale(image, dstW, dstH, { denoise: true, sharpen: 0.55 }).data);
+    image.close();
+  }
+  // one shared palette from every 4th pixel of every frame
+  const px = dstW * dstH, step = 4, sample = new Uint8Array(Math.ceil(px / step) * 4 * n);
+  let o = 0;
+  for (const f of frames) for (let i = 0; i < px; i += step){ sample.set(f.subarray(i * 4, i * 4 + 4), o); o += 4; }
+  const shared = quantize(sample.subarray(0, o), 256);
+
+  const results = {};
+  for (const pal of ['per-frame', 'shared']) for (const dither of ['none', 'fs']){
+    const t0 = performance.now();
+    const enc = GIFEncoder();
+    const recon = [];
+    for (let i = 0; i < n; i++){
+      const f = frames[i];
+      const p = pal === 'shared' ? shared : quantize(f, 256);
+      const idx = dither === 'fs' ? fsDither(f, dstW, dstH, p) : applyPalette(f, p);
+      enc.writeFrame(idx, dstW, dstH, { palette: pal === 'shared' && i ? undefined : p, delay: 80 });
+      const r = new Uint8Array(px * 3);
+      for (let j = 0; j < px; j++){ const c = p[idx[j]]; r[j * 3] = c[0]; r[j * 3 + 1] = c[1]; r[j * 3 + 2] = c[2]; }
+      recon.push(r);
+    }
+    enc.finish();
+    const ms = performance.now() - t0;
+    let se = 0, flick = 0, flickRef = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < px; j++) for (let c = 0; c < 3; c++){
+      const a = recon[i][j * 3 + c], b = frames[i][j * 4 + c];
+      se += (a - b) ** 2;
+      if (i){ flick += Math.abs(a - recon[i - 1][j * 3 + c]); flickRef += Math.abs(b - frames[i - 1][j * 4 + c]); }
+    }
+    const N = n * px * 3, M = (n - 1) * px * 3;
+    results[`${pal} / ${dither}`] = { psnr: 10 * Math.log10(255 * 255 / (se / N)),
+      excessFlicker: (flick - flickRef) / M, bytes: enc.bytesView().length, encodeMs: ms };
+  }
+  return { frames: n, size: `${dstW}x${dstH}`, results };
+};
+window.ready = true;
+</script>

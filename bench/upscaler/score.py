@@ -79,6 +79,24 @@ def main():
         rows = [per[n] for n in names]
         ms = [timing[n]['ms'] for n in names if n in timing]
         mb = [timing[n]['peakMB'] for n in names if n in timing and 'peakMB' in timing[n]]
+        # WebGL methods: GPU texture bytes, not process RSS. The upgraded engine reports
+        # its own; for the frozen baseline and drawImage they are computed from sizes.
+        gpu = []
+        for n in names:
+            st_ = (timing.get(n) or {}).get('stats') or {}
+            if 'gpuBytes' in st_:
+                gpu.append(st_['gpuBytes'] / 2**20); continue
+            if method.startswith(('before-', 'drawImage')):
+                with Image.open(os.path.join(D, 'prepared', st, sc, 'hr', n)) as H, \
+                     Image.open(os.path.join(D, 'prepared', st, sc, 'lr', n)) as L:
+                    (W, Hh), (w, h) = H.size, L.size
+                if method.startswith('drawImage'):
+                    b = (w * h + W * Hh) * 4
+                else:   # src + [denoise] + horizontal + [vertical] + drawing buffer, all RGBA8
+                    b = w * h * 4 * (2 if 'default' in method else 1) + W * h * 4 + W * Hh * 4 * (2 if 'default' in method else 1)
+                gpu.append(b / 2**20)
+        if gpu and not mb:
+            mb = gpu
         agg.setdefault(st, {}).setdefault(sc, {})[method] = {
             'n': len(rows), 'names': names,
             'psnr': float(np.mean([r['psnr'] for r in rows])),
