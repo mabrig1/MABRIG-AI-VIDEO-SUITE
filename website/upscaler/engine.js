@@ -134,6 +134,8 @@ void main(){
   frag = present(sharp, uLinear, uPremul);
 }`;
 
+const BAND_PIXELS = 1 << 19;   // ~0.5 MP per draw call
+
 // Defaults for the behaviours callers can switch off (tests and the bench
 // compare against the pre-upgrade pipeline by turning them off).
 export const DEFAULTS = {
@@ -224,7 +226,21 @@ export function createEngine(canvas){
     gl.bindTexture(gl.TEXTURE_2D, input.t);
     set(prog, 'uTex', 0, true);
     for (const k in uniforms) set(prog, k, uniforms[k], k === 'uAxis');
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Big passes are drawn in horizontal bands with a flush between them. The
+    // GPU process is shared with the page's compositor; one multi-megapixel
+    // draw would hold it (and so the page's frames) for its whole duration.
+    const rows = Math.max(1, Math.floor(BAND_PIXELS / output.w));
+    if (rows >= output.h){
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } else {
+      gl.enable(gl.SCISSOR_TEST);
+      for (let y = 0; y < output.h; y += rows){
+        gl.scissor(0, y, output.w, Math.min(rows, output.h - y));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.flush();
+      }
+      gl.disable(gl.SCISSOR_TEST);
+    }
   }
   function set(prog, name, v, int){
     const key = prog === progs.prep ? 'p' + name : prog === progs.lanczos ? 'l' + name : 'f' + name;

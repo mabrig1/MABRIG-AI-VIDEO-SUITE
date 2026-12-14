@@ -163,8 +163,9 @@ async function runFile(page, file, mode) {
   }).then(({ b64 }) => Buffer.from(b64, 'base64'));
 }
 
-test('the page keeps dimensions and orientation (no vertical flip)', { skip }, async () => {
+test('the page upscales in a worker, keeps dimensions and orientation (no vertical flip)', { skip }, async () => {
   const { page, errors } = await appPage();
+  assert.match(await page.textContent('#gpuNote'), /off the main thread/);
   // 40x30 PNG: top half red, bottom half blue, a green pixel in the top-left corner
   const png = await page.evaluate(async () => {
     const c = new OffscreenCanvas(40, 30), x = c.getContext('2d');
@@ -231,3 +232,38 @@ export function parseGif(b) {
   }
   return { w, h, frames, delays, loop };
 }
+
+test('a GIF job does not block the main thread', { skip }, async () => {
+  const W = 160, H = 90, N = 24;
+  const frames = [...Array(N)].map((_, k) => {
+    const d = new Uint8Array(W * H * 4);
+    for (let i = 0; i < W * H; i++) d.set([(i * 7 + k * 13) & 255, (i >> 3) & 255, k * 10, 255], i * 4);
+    return d;
+  });
+  const gif = makeGif(frames, W, H, frames.map(() => 50), 0);
+  const { page } = await appPage();
+  await page.evaluate(() => {
+    window.__raf = []; window.__loop = [];
+    let lr = performance.now(), ll = lr;
+    const tick = (t) => { window.__raf.push(t - lr); lr = t; window.__rafId = requestAnimationFrame(tick); };
+    window.__rafId = requestAnimationFrame(tick);
+    window.__iv = setInterval(() => { const t = performance.now(); window.__loop.push(t - ll); ll = t; }, 10);
+  });
+  await page.selectOption('#target', '1920');
+  await page.setInputFiles('#file', { name: 'long.gif', mimeType: 'image/gif', buffer: gif });
+  await page.waitForFunction(() => /^Done/.test(document.querySelector('.item .status')?.textContent || ''), null,
+    { timeout: 120000 });
+  const g = await page.evaluate(() => {
+    cancelAnimationFrame(window.__rafId); clearInterval(window.__iv);
+    const r = window.__raf.slice(2), l = window.__loop.slice(2);
+    return { loop: Math.max(...l), longFrames: r.filter((x) => x > 250).length, worstFrame: Math.max(...r) };
+  });
+  // The old engine ran every frame on the main thread: ~2.5 s event-loop stalls at
+  // 1920 px under SwiftShader. Now the page's JS is never blocked. Under a software
+  // GPU the compositor shares one GPU process with the worker, so the first frame's
+  // texture set-up can still delay one paint; big passes are drawn in bands so the
+  // rest of the job does not.
+  assert.ok(g.loop < 150, `longest event-loop stall: ${g.loop.toFixed(0)} ms`);
+  assert.ok(g.longFrames <= 1, `${g.longFrames} paints delayed > 250 ms (worst ${g.worstFrame.toFixed(0)} ms)`);
+  await page.close();
+});

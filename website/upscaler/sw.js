@@ -2,13 +2,14 @@
    interferes with the site-wide /sw.js that serves the Mabrig Voice app.
    The upscaler does all its work locally, so the whole app is cached and it
    keeps running with no connection at all. */
-const CACHE = 'mabrig-upscaler-v2';
+const CACHE = 'mabrig-upscaler-v3';
 const SHELL = [
   '/upscaler/',
   '/upscaler/index.html',
   '/upscaler/gifenc.js',
   '/upscaler/engine.js',
   '/upscaler/jobs.js',
+  '/upscaler/worker.js',
   '/upscaler/manifest.webmanifest',
   '/upscaler/icon-192.png',
   '/upscaler/icon-512.png',

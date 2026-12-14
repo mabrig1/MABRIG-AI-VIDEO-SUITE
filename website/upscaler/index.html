@@ -219,20 +219,63 @@
 
 <script>
 /* ============================================================
-   Upscaling: jobs.js (decode -> engine.js -> encode). The engine and the
-   job code are plain modules with no DOM access.
+   Upscaling runs in a module worker (worker.js -> jobs.js -> engine.js) on an
+   OffscreenCanvas, so a long GIF never freezes the page. If this browser cannot
+   give a worker WebGL2, the very same jobs.js runs here on the main thread.
    ============================================================ */
 const UPSCALER_BASE = '/upscaler/';
 const MAX_GIF_WIDTH = 1920;
 
 const backend = (() => {
-  const ready = import(UPSCALER_BASE + 'jobs.js').then(jobs => {
-    const e = jobs.getEngine();
-    return { mode: 'main', ok: !!e.supported, limit: e.limit, precision: e.supported ? e.precision : null, jobs };
-  }, err => ({ ok: false, error: err.message }));
+  let settle;
+  const ready = new Promise(r => { settle = r; });
+  const pending = new Map();
+  let seq = 0, worker = null, done = false;
+  const finish = (r) => { if (!done){ done = true; settle(r); } };
+
+  function onMainThread(why){
+    if (done) return;
+    if (worker){ worker.terminate(); worker = null; }
+    import(UPSCALER_BASE + 'jobs.js').then(jobs => {
+      const e = jobs.getEngine();
+      finish({ mode: 'main', ok: !!e.supported, limit: e.limit, precision: e.supported ? e.precision : null,
+               jobs, why });
+    }, err => finish({ ok: false, error: err.message }));
+  }
+
+  try {
+    worker = new Worker(UPSCALER_BASE + 'worker.js', { type: 'module' });
+    const timer = setTimeout(() => onMainThread('worker did not start'), 10000);
+    worker.onmessage = (ev) => {
+      const m = ev.data;
+      if (m.type === 'ready'){
+        clearTimeout(timer);
+        if (m.ok) finish({ mode: 'worker', ...m }); else onMainThread(m.error);
+        return;
+      }
+      const job = pending.get(m.id);
+      if (!job) return;
+      if (m.type === 'progress') job.progress(m.p, m.msg, m.info);
+      else {
+        pending.delete(m.id);
+        if (m.type === 'done') job.resolve(m.result); else job.reject(new Error(m.message));
+      }
+    };
+    worker.onerror = (e) => { clearTimeout(timer); onMainThread(e.message || 'worker failed to load'); };
+  } catch (e){
+    onMainThread(String(e));
+  }
+
   async function run(kind, file, ctl, progress){
     const r = await ready;
     if (!r.ok) throw new Error('WebGL2 is not available, so upscaling cannot run here.');
+    if (r.mode === 'worker'){
+      return new Promise((resolve, reject) => {
+        const id = ++seq;
+        pending.set(id, { resolve, reject, progress });
+        worker.postMessage({ id, kind, file, ctl });
+      });
+    }
     return kind === 'gif' ? r.jobs.upscaleGif(await file.arrayBuffer(), ctl, progress)
                           : r.jobs.upscaleImage(file, ctl, progress);
   }
