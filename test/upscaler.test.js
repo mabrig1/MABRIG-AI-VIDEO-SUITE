@@ -122,6 +122,23 @@ test('float16 intermediates are used when the GPU can render them; 8-bit fallbac
   assert.ok(r.fallback.max <= 1, 'sRGB-encoded 8-bit fallback does not band either');
 });
 
+test('premultiplied alpha: no dark fringe around an opaque shape on transparent black', { skip }, async () => {
+  const page = await enginePage();
+  const r = await page.evaluate(async () => {
+    const bmp = await mk(16, 16, (x, y) => (x >= 4 && x < 12 && y >= 4 && y < 12 ? [255, 255, 255, 255] : [0, 0, 0, 0]));
+    const darkest = (d) => { let m = 255; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8) m = Math.min(m, d[i]); return m; };
+    const out = {};
+    for (const [k, o] of [['def', { denoise: true, sharpen: 0.55 }], ['plain', { sharpen: 0 }]]) {
+      out[k] = { after: darkest(E.upscale(bmp, 64, 64, o).data), before: darkest(before(bmp, 64, 64, o)) };
+    }
+    return out;
+  });
+  for (const k of ['def', 'plain']) {
+    assert.ok(r[k].before < 100, `before (${k}) shows the fringe: ${r[k].before}`);
+    assert.ok(r[k].after >= 250, `after (${k}): darkest visible pixel ${r[k].after}`);
+  }
+});
+
 // ---------- end to end through the real page and its worker ----------
 
 async function appPage() {

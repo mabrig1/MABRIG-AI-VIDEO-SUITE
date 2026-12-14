@@ -139,7 +139,7 @@ void main(){
 export const DEFAULTS = {
   linear: true,          // resample in light-linear space, not gamma-encoded sRGB
   precision: 'auto',     // float16 intermediates where renderable, else 8-bit
-  premultiply: false,    // premultiply alpha while filtering
+  premultiply: true,     // premultiply alpha while filtering
   antiRing: 1,           // 0 = raw Lanczos, 1 = clamp fully to the bracketing taps (0.85 before
                          // linear light: in linear light the 15% it let through lands near black,
                          // where sRGB is steep, and a 40->215 edge undershot by 15 levels)
