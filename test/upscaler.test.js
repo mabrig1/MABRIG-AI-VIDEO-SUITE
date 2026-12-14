@@ -65,8 +65,10 @@ test('edge overshoot stays within 3 levels at product defaults (was 21 with no a
   assert.equal(Math.max(b.over, b.under), 3, 'baseline reproduces the documented 3 levels');
   assert.equal(Math.max(raw.over, raw.under), 21, 'baseline without anti-ringing reproduces 21 levels');
   assert.ok(Math.max(a.over, a.under) <= 3, `after: overshoot ${a.over}, undershoot ${a.under}`);
+  // Linear light moves the edge midpoint from the gamma-space mean (127.5) towards
+  // the light-linear mean of 40 and 215 (sRGB 159). That is the fix, not a regression.
   assert.ok(Math.abs(b.mid - 127.5) <= 1, `before midpoint ${b.mid}`);
-  assert.equal(a.mid, b.mid, 'extracted engine keeps the edge midpoint');
+  assert.ok(a.mid > 145 && a.mid < 165, `after midpoint ${a.mid}`);
   assert.ok(a.width <= b.width + 1, `edge did not get softer: ${a.width}px vs ${b.width}px`);
   await page.close();
 });
@@ -77,13 +79,27 @@ test('with the upgrades switched off, the engine module matches the pre-upgrade 
     const bmp = await mk(37, 23, (x, y) => [(x * 37 + y * 11) % 256, (x * x + y) % 256, (y * 9) % 256, 255]);
     const out = [];
     for (const o of [{ denoise: true, sharpen: 0.55 }, { sharpen: 0 }, { sharpen: 0, antiRing: 0 }]) {
-      const a = E.upscale(bmp, 148, 92, { ...o, linear: false, premultiply: false, precision: '8bit' }).data, b = before(bmp, 148, 92, o);
+      const a = E.upscale(bmp, 148, 92, { antiRing: 0.85, ...o, linear: false, premultiply: false, precision: '8bit' }).data, b = before(bmp, 148, 92, o);
       let max = 0; for (let i = 0; i < a.length; i++) max = Math.max(max, Math.abs(a[i] - b[i]));
       out.push(max);
     }
     return out;
   });
   r.forEach((m) => assert.ok(m <= 2, `max channel difference ${m}`));
+});
+
+test('linear-light resampling: 1px black/white checkerboard averages to sRGB ~188, not 128', { skip }, async () => {
+  const page = await enginePage();
+  const r = await page.evaluate(async () => {
+    const bmp = await mk(64, 64, (x, y) => ((x + y) % 2 ? 255 : 0));
+    const mean = (d) => { let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i]; return s / (d.length / 4); };
+    return { after: mean(E.upscale(bmp, 32, 32, {}).data),
+             gamma: mean(E.upscale(bmp, 32, 32, { linear: false }).data),
+             before: mean(before(bmp, 32, 32, { sharpen: 0 })) };
+  });
+  assert.ok(Math.abs(r.after - 188) <= 2, `after ${r.after}`);
+  assert.ok(Math.abs(r.before - 128) <= 2, `before ${r.before}`);
+  assert.ok(Math.abs(r.gamma - 128) <= 2, `gamma-space switch ${r.gamma}`);
 });
 
 // ---------- end to end through the real page and its worker ----------
