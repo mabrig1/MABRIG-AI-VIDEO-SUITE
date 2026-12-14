@@ -6,8 +6,8 @@
    Passes
      1. prep     (source size)  optional 3x3 bilateral denoise in sRGB, then
                                 sRGB -> linear light, then premultiply by alpha
-     2. lanczos  (dstW x srcH)  Lanczos-3, horizontal, anti-ringing clamp
-     3. lanczos  (dstW x dstH)  Lanczos-3, vertical, anti-ringing clamp
+     2. lanczosH (dstW x srcH)  Lanczos-3, horizontal, anti-ringing clamp
+     3. lanczosV (dstW x dstH)  Lanczos-3, vertical, anti-ringing clamp
      4. finish   (dstW x dstH)  optional clamped unsharp mask, unpremultiply,
                                 linear -> sRGB, write 8-bit
    When sharpening is off, pass 4 is folded into pass 3.
@@ -77,27 +77,30 @@ void main(){
 
 const FRAG_LANCZOS = COMMON + `
 uniform vec2 uSrc, uDst;
-uniform int uAxis;          // 0 = horizontal, 1 = vertical
+const int AXIS = %AXIS%;    // 0 = horizontal, 1 = vertical: one program per axis, so
+                            // every vector index below is a compile-time constant
 uniform float uAntiRing, uPresent, uLinear, uPremul;
 const float PI = 3.141592653589793;
 float sinc1(float x){ return abs(x) < 1e-5 ? 1.0 : sin(PI * x) / (PI * x); }
 float lanczos3(float x){ return abs(x) >= 3.0 ? 0.0 : sinc1(x) * sinc1(x / 3.0); }
 void main(){
   ivec2 o = ivec2(gl_FragCoord.xy);
-  float dst = gl_FragCoord[uAxis];
-  float scale = uSrc[uAxis] / uDst[uAxis];
+  float dst = gl_FragCoord[AXIS];
+  float scale = uSrc[AXIS] / uDst[AXIS];
   float axis = dst * scale - 0.5;
   float base = floor(axis);
   float fs = max(scale, 1.0);          // widen the kernel when shrinking
   float inv = 1.0 / fs;
   vec4 acc = vec4(0.0), lo = vec4(1e9), hi = vec4(-1e9);
   float wsum = 0.0;
-  for (int i = -9; i <= 9; i++){
+  // taps with non-zero weight only: 6 when enlarging, up to 19 at 3x shrink
+  int r = min(int(ceil(3.0 * fs)), 9);
+  for (int i = -r; i <= r; i++){
     float sp = base + float(i);
     float d = sp - axis;
     float w = lanczos3(d * inv);
     if (w != 0.0){
-      ivec2 q = o; q[uAxis] = int(sp);
+      ivec2 q = o; q[AXIS] = int(sp);
       vec4 s = tap(q);
       acc += s * w; wsum += w;
       // the two taps bracketing the sample point, for anti-ringing
@@ -177,7 +180,9 @@ export function createEngine(canvas){
     return p;
   }
   progs.prep = build(FRAG_PREP);
-  progs.lanczos = build(FRAG_LANCZOS);
+  // Indexing a vector with a uniform int was 30-40% slower under SwiftShader.
+  progs.lanczosH = build(FRAG_LANCZOS.replace('%AXIS%', '0'));
+  progs.lanczosV = build(FRAG_LANCZOS.replace('%AXIS%', '1'));
   progs.finish = build(FRAG_FINISH);
 
   const FORMATS = {
@@ -225,7 +230,7 @@ export function createEngine(canvas){
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, input.t);
     set(prog, 'uTex', 0, true);
-    for (const k in uniforms) set(prog, k, uniforms[k], k === 'uAxis');
+    for (const k in uniforms) set(prog, k, uniforms[k]);
     // Big passes are drawn in horizontal bands with a flush between them. The
     // GPU process is shared with the page's compositor; one multi-megapixel
     // draw would hold it (and so the page's frames) for its whole duration.
@@ -243,9 +248,10 @@ export function createEngine(canvas){
     }
   }
   function set(prog, name, v, int){
-    const key = prog === progs.prep ? 'p' + name : prog === progs.lanczos ? 'l' + name : 'f' + name;
-    let loc = uloc.get(key);
-    if (loc === undefined){ loc = gl.getUniformLocation(prog, name); uloc.set(key, loc); }
+    let locs = uloc.get(prog);
+    if (!locs) uloc.set(prog, locs = new Map());
+    let loc = locs.get(name);
+    if (loc === undefined){ loc = gl.getUniformLocation(prog, name); locs.set(name, loc); }
     if (loc === null) return;
     if (Array.isArray(v)) gl.uniform2f(loc, v[0], v[1]);
     else if (int) gl.uniform1i(loc, v);
@@ -283,7 +289,7 @@ export function createEngine(canvas){
     pass(progs.prep, src, prep, { uDenoise: opts.denoise ? 1 : 0, ...flags });
 
     const hz = tex(dstW, srcH, mid, 'hz');
-    pass(progs.lanczos, prep, hz, { uSrc: [srcW, srcH], uDst: [dstW, srcH], uAxis: 0, uAntiRing: ar,
+    pass(progs.lanczosH, prep, hz, { uSrc: [srcW, srcH], uDst: [dstW, srcH], uAntiRing: ar,
                                     uPresent: 0, ...flags });
     const sharpen = (opts.sharpen || 0) > 0.001;
     const out = tex(dstW, dstH, 'rgba8', 'out');
@@ -291,11 +297,11 @@ export function createEngine(canvas){
     if (sharpen){
       const vt = tex(dstW, dstH, mid, 'vt');
       bytes += vt.bytes;
-      pass(progs.lanczos, hz, vt, { uSrc: [dstW, srcH], uDst: [dstW, dstH], uAxis: 1, uAntiRing: ar,
+      pass(progs.lanczosV, hz, vt, { uSrc: [dstW, srcH], uDst: [dstW, dstH], uAntiRing: ar,
                                     uPresent: 0, ...flags });
       pass(progs.finish, vt, out, { uAmount: opts.sharpen, ...flags });
     } else {
-      pass(progs.lanczos, hz, out, { uSrc: [dstW, srcH], uDst: [dstW, dstH], uAxis: 1, uAntiRing: ar,
+      pass(progs.lanczosV, hz, out, { uSrc: [dstW, srcH], uDst: [dstW, dstH], uAntiRing: ar,
                                      uPresent: 1, ...flags });
     }
     const tSubmit = performance.now();
