@@ -70,7 +70,20 @@ there for human judgement.
 
 {{SPEED}}
 
-{{SPEED_NOTE_PLACEHOLDER}}
+**The old "47 ms" figure did not measure finished work.** It is the time for
+the JavaScript call to *return*, when the GL commands have only been queued
+(the "submit" column: 2 ms). The time until every pass has actually run is
+the "all passes done" column, and that is ~1.2 s for the pre-upgrade engine
+on this machine. Both numbers are shown; the honest comparison is the
+second and third columns.
+
+On that clock the upgraded engine is **33–36 % faster** than the old one
+despite doing more work per pixel (linearisation, 16-bit intermediates,
+premultiplication). The refactor first made it *slower* (1.53 s / 1.21 s):
+indexing a vector with a uniform int is slow under SwiftShader, and the
+Lanczos loop ran 19 iterations for a kernel with 6 non-zero taps. Fixing
+both (commit "one Lanczos program per axis, loop only over non-zero taps")
+produced the speed-up; the output is identical.
 
 ## Results per dataset and scale
 
@@ -90,7 +103,19 @@ engine, then encoded four ways and compared with the unquantised upscale.
 
 {{GIF}}
 
-{{GIF_NOTE_PLACEHOLDER}}
+- **Shared palette:** PSNR within ±0.2 dB of per-frame palettes, files
+  0–2 % smaller, encoding 25–50 % faster. Not shipped: building one palette
+  needs every upscaled frame first, i.e. all frames in memory at once
+  (a 100-frame GIF at 1920×1080 is ~830 MB of RGBA), where today each frame
+  is encoded and dropped. The gain does not justify that risk.
+- **Floyd–Steinberg dithering:** +0.5–0.9 dB PSNR, but files 1.7–2.9× larger
+  and *more* frame-to-frame flicker (dither noise changes every frame). Not
+  made the default; not added as an option either, since the size cost is
+  what users of a GIF tool usually care about most.
+- **Transparency:** this was a defect, not an option: every frame was
+  quantised without alpha, so transparent GIFs came back opaque. Fixed
+  (one-bit alpha with a transparent palette entry, disposal 2), with a
+  headless test.
 
 ## Crops at 100 %
 
