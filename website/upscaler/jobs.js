@@ -44,6 +44,15 @@ export async function upscaleImage(file, ctl, progress = () => {}){
   return { blob, w, h, srcW, srcH, stats: out.stats };
 }
 
+/** GIF loop count as ImageDecoder reports it -> gifenc's `repeat`.
+ *  ImageDecoder: Infinity = loop forever, 0 = no NETSCAPE block (play once),
+ *  n = repeat n more times. gifenc: 0 = forever, -1 = no NETSCAPE block, n = n. */
+export function gifRepeat(repetitionCount){
+  if (repetitionCount === Infinity) return 0;
+  if (!repetitionCount) return -1;
+  return repetitionCount;
+}
+
 export async function decodeGif(buffer){
   if (typeof ImageDecoder === 'undefined')
     throw new Error('This browser cannot decode animated GIFs. Try Chrome, Edge, or Safari 17+.');
@@ -57,11 +66,10 @@ export async function decodeGif(buffer){
     let res;
     try { res = await dec.decode({ frameIndex: i }); }
     catch (_) { break; }
-    frames.push({
-      image: res.image,
-      // VideoFrame duration is microseconds; GIF delays are 10ms steps
-      delay: Math.max(20, Math.round((res.image.duration || 100000) / 1000))
-    });
+    // VideoFrame duration is in microseconds. Keep the GIF's own delay; only a
+    // frame with no timing at all gets the 100 ms browsers would show it for.
+    const us = res.image.duration;
+    frames.push({ image: res.image, delay: us == null ? 100 : Math.round(us / 1000) });
   }
   dec.close();
   if (!frames.length) throw new Error('No frames could be read from this GIF.');
@@ -82,7 +90,7 @@ export async function upscaleGif(buffer, ctl, progress = () => {}){
 
   const { GIFEncoder, quantize, applyPalette } = await import('./gifenc.js');
   const enc = GIFEncoder();
-  const repeat = repetitionCount === Infinity ? 0 : (repetitionCount || 0);
+  const repeat = gifRepeat(repetitionCount);
   const eng = getEngine();
   for (let i = 0; i < frames.length; i++){
     const fr = frames[i];

@@ -233,6 +233,31 @@ export function parseGif(b) {
   return { w, h, frames, delays, loop };
 }
 
+test('animated GIF: frame count, per-frame delays and loop count are preserved', { skip }, async () => {
+  const W = 48, H = 32;
+  const frames = [0, 1, 2, 3].map((k) => {
+    const d = new Uint8Array(W * H * 4);
+    for (let i = 0; i < W * H; i++) { const x = i % W; d.set([(x * 5 + k * 60) & 255, k * 60, 255 - k * 60, 255], i * 4); }
+    return d;
+  });
+  const delays = [30, 70, 150, 1000];               // ms; stored as 3, 7, 15, 100 cs
+  const { page, errors } = await appPage();
+  for (const [repeat, want] of [[0, 0], [3, 3], [-1, null]]) {   // forever, 3 repeats, play once
+    const gif = makeGif(frames, W, H, delays, repeat);
+    const src = parseGif(gif);
+    assert.deepEqual([src.frames, src.delays, src.loop], [4, [3, 7, 15, 100], want]);
+    await page.reload();
+    await page.waitForFunction(() => /GPU ready/.test(document.getElementById('gpuNote').textContent));
+    const out = parseGif(await runFile(page, { name: 'a.gif', mimeType: 'image/gif', buffer: gif }, 'x2'));
+    assert.deepEqual([out.w, out.h], [96, 64]);
+    assert.equal(out.frames, 4);
+    assert.deepEqual(out.delays, src.delays, 'delays');
+    assert.equal(out.loop, src.loop, `loop count for repeat=${repeat}`);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('a GIF job does not block the main thread', { skip }, async () => {
   const W = 160, H = 90, N = 24;
   const frames = [...Array(N)].map((_, k) => {
