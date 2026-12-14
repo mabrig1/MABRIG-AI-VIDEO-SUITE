@@ -1,0 +1,33 @@
+{
+  "renderer": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+    "cores": 4
+  },
+  "results": {
+    "baseline default (denoise + sharpen 0.55)": {
+      "submitMs": 2.275000000372529,
+      "gpuMs": 1176.8650000002235,
+      "readMs": 1303.3600000003353,
+      "reps": 9
+    },
+    "baseline plain (no denoise, no sharpen)": {
+      "submitMs": 2.639999999664724,
+      "gpuMs": 707.7199999997392,
+      "readMs": 844.0349999992177,
+      "reps": 9
+    },
+    "engine default (denoise + sharpen 0.55)": {
+      "submitMs": 1.2199999997392297,
+      "gpuMs": 792.7199999997392,
+      "readMs": 840.75,
+      "reps": 9
+    },
+    "engine plain (no denoise, no sharpen)": {
+      "submitMs": 0.9950000001117587,
+      "gpuMs": 451.570000000298,
+      "readMs": 503.25,
+      "reps": 9
+    }
+  }
+}
