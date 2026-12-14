@@ -102,6 +102,26 @@ test('linear-light resampling: 1px black/white checkerboard averages to sRGB ~18
   assert.ok(Math.abs(r.gamma - 128) <= 2, `gamma-space switch ${r.gamma}`);
 });
 
+test('float16 intermediates are used when the GPU can render them; 8-bit fallback still works', { skip }, async () => {
+  const page = await enginePage();
+  const r = await page.evaluate(async () => {
+    const bmp = await mk(256, 4, (x) => Math.round((x * 12) / 255));   // very dark, shallow ramp
+    const run = (o) => {
+      const o2 = E.upscale(bmp, 2048, 8, { sharpen: 0, ...o });
+      const row = [...Array(2048)].map((_, x) => o2.data[(4 * 2048 + x) * 4]);
+      let back = 0, max = 0;
+      for (let x = 1; x < row.length; x++) { if (row[x] < row[x - 1]) back++; max = Math.max(max, row[x] - row[x - 1]); }
+      return { precision: o2.stats.precision, back, max };
+    };
+    return { f16: run({}), fallback: run({ precision: '8bit' }) };
+  });
+  assert.equal(r.f16.precision, 'f16');
+  assert.equal(r.fallback.precision, 'srgb8');
+  assert.equal(r.f16.back, 0, 'ramp stays monotonic');
+  assert.ok(r.f16.max <= 1, 'no banding jumps');
+  assert.ok(r.fallback.max <= 1, 'sRGB-encoded 8-bit fallback does not band either');
+});
+
 // ---------- end to end through the real page and its worker ----------
 
 async function appPage() {

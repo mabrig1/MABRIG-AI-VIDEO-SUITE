@@ -138,7 +138,7 @@ void main(){
 // compare against the pre-upgrade pipeline by turning them off).
 export const DEFAULTS = {
   linear: true,          // resample in light-linear space, not gamma-encoded sRGB
-  precision: '8bit',     // float16 intermediates where renderable, else 8-bit
+  precision: 'auto',     // float16 intermediates where renderable, else 8-bit
   premultiply: false,    // premultiply alpha while filtering
   antiRing: 1,           // 0 = raw Lanczos, 1 = clamp fully to the bracketing taps (0.85 before
                          // linear light: in linear light the 15% it let through lands near black,
