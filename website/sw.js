@@ -19,6 +19,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // HF, GitHub: straight to network
   if (url.pathname.startsWith('/studio/')) return; // studio modules must never receive an offline voice HTML fallback
+  if (url.pathname.startsWith('/upscaler/')) return; // ditto: /upscaler/ has its own scoped worker
   // Network first (always fresh when online), cache as offline fallback.
   e.respondWith(
     fetch(e.request)

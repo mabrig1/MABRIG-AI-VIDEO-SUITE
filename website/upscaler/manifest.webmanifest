@@ -1,0 +1,29 @@
+{
+  "id": "/upscaler/",
+  "name": "Mabrig Upscaler — GIFs and low-res images to 4K",
+  "short_name": "Upscaler",
+  "description": "Upscale images and animated GIFs to 4K on your own device. Nothing is uploaded, and it works offline once installed.",
+  "start_url": "/upscaler/?source=app",
+  "scope": "/upscaler/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0a09",
+  "theme_color": "#0c0a09",
+  "categories": ["photo", "graphics", "utilities"],
+  "icons": [
+    { "src": "/upscaler/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/upscaler/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/upscaler/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    {
+      "action": "/upscaler/",
+      "accept": {
+        "image/png": [".png"],
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/webp": [".webp"],
+        "image/gif": [".gif"]
+      }
+    }
+  ]
+}
