@@ -198,14 +198,15 @@
         <div class="card"><div class="i">🧹</div><h3>Artifacts cleaned first</h3>
           <p>An edge-preserving filter removes JPEG and GIF blocking <em>before</em> enlarging, so the
              flaws are not magnified along with the picture.</p></div>
-        <div class="card"><div class="i">📐</div><h3>Lanczos-3 resampling</h3>
-          <p>The same high-quality filter professional tools use, run as two separable passes on your GPU.</p></div>
+        <div class="card"><div class="i">📐</div><h3>Lanczos-3 in linear light</h3>
+          <p>The high-quality filter professional tools use, run on your GPU in light-linear colour (16-bit
+             where supported), so fine detail keeps its true brightness instead of going dark.</p></div>
         <div class="card"><div class="i">🌗</div><h3>No halos</h3>
           <p>Anti-ringing pulls each pixel back towards its neighbours, cutting the dark fringe around
-             hard edges from 21 levels to 3 while leaving the edge itself just as sharp.</p></div>
-        <div class="card"><div class="i">⚡</div><h3>Instant</h3>
-          <p>640&times;360 to full 4K took 47&nbsp;ms with no GPU at all in testing. On a real graphics
-             chip you will not see it happen.</p></div>
+             a hard test edge from 21 levels to 0, and transparent edges keep their colour.</p></div>
+        <div class="card"><div class="i">⚡</div><h3>Fast, and the page stays responsive</h3>
+          <p>Work runs in a background thread. 640&times;360 to full 4K took under a second in testing
+             with no graphics chip at all (software rendering); a real GPU is many times faster.</p></div>
       </div>
     </section>
   </div>
