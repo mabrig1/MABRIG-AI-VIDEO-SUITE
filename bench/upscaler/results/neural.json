@@ -1,0 +1,63 @@
+[
+ {
+  "model": "realesrgan-x4plus-anime",
+  "tile": 288,
+  "gpu": true,
+  "isolated": true,
+  "adapter": "google",
+  "loadMs": 1078.559999998659,
+  "runsMs": [
+   11660.929999999702,
+   9871.165000000969,
+   9736.695000000298
+  ],
+  "ep": "wasm"
+ },
+ {
+  "model": "realesrgan-x4plus-anime",
+  "tile": 64,
+  "gpu": true,
+  "isolated": true,
+  "adapter": "google",
+  "loadMs": 323.09999999962747,
+  "runsMs": [
+   49229.76999999955,
+   42058.13499999978,
+   41726.53500000015
+  ],
+  "ep": "webgpu"
+ },
+ {
+  "model": "realesrgan-x4plus-anime",
+  "tile": 288,
+  "ep": "webgpu",
+  "failed": "no result in 300 s"
+ },
+ {
+  "model": "realesrgan-x4plus",
+  "tile": 288,
+  "gpu": true,
+  "isolated": true,
+  "adapter": null,
+  "loadMs": 2504.97,
+  "runsMs": [
+   41399.63,
+   38566.18,
+   38746.41
+  ],
+  "ep": "wasm",
+  "note": "re-run alone in a fresh browser: in the main run it timed out behind a hung WebGPU attempt"
+ },
+ {
+  "model": "realesrgan-x4plus",
+  "tile": 64,
+  "ep": "webgpu",
+  "failed": "no result in 300 s"
+ },
+ {
+  "model": "realesrgan-x4plus",
+  "tile": 288,
+  "ep": "webgpu",
+  "failed": "no result in 300 s"
+ }
+]
