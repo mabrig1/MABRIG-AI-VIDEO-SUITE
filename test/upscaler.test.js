@@ -1,0 +1,180 @@
+// Upscaler (website/upscaler/) correctness in headless Chromium.
+// WebGL2 runs on SwiftShader, so no GPU is needed. Skips if Playwright is absent.
+//   node --test test/upscaler.test.js
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { startServer } from '../bench/upscaler/serve.mjs';
+import { GIFEncoder, quantize, applyPalette } from '../website/upscaler/gifenc.js';
+
+let chromium = null;
+try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { /* skip below */ }
+const skip = chromium ? false : 'playwright is not installed';
+
+let server, origin, browser;
+before(async () => {
+  if (skip) return;
+  ({ server, origin } = await startServer());
+  browser = await chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+async function enginePage() {
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => { throw e; });
+  await page.goto(`${origin}/bench/upscaler/harness.html`);
+  await page.waitForFunction(() => window.benchReady);
+  await page.evaluate(async () => {
+    const { createEngine } = await import('/upscaler/engine.js');
+    const { GL } = await import('/bench/upscaler/engines/baseline.js');
+    window.E = createEngine();
+    window.mk = (w, h, f) => {
+      const d = new ImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = f(x, y); d.data.set(typeof v === 'number' ? [v, v, v, 255] : v, (y * w + x) * 4);
+      }
+      return createImageBitmap(d);
+    };
+    window.before = (bmp, W, H, o) => {
+      const c = GL.run(bmp, bmp.width, bmp.height, W, H, o);
+      const x = new OffscreenCanvas(W, H).getContext('2d'); x.drawImage(c, 0, 0);
+      return x.getImageData(0, 0, W, H).data;
+    };
+  });
+  return page;
+}
+
+// Edge response of a hard 40 -> 215 step, upscaled 4x, product defaults.
+function edgeProbe(engine, opts) {
+  return async (page) => page.evaluate(async ([engine, opts]) => {
+    const bmp = await mk(64, 8, (x) => (x < 32 ? 40 : 215));
+    const d = engine === 'before' ? before(bmp, 256, 32, opts) : E.upscale(bmp, 256, 32, opts).data;
+    const row = [...Array(256)].map((_, x) => d[(16 * 256 + x) * 4]);
+    const lo = row.findIndex((v) => v > 40 + 0.1 * 175), hi = row.findIndex((v) => v > 40 + 0.9 * 175);
+    return { over: Math.max(...row) - 215, under: 40 - Math.min(...row),
+             mid: (row[127] + row[128]) / 2, width: hi - lo };
+  }, [engine, opts]);
+}
+
+test('edge overshoot stays within 3 levels at product defaults (was 21 with no anti-ringing)', { skip }, async () => {
+  const page = await enginePage();
+  const DEF = { denoise: true, sharpen: 0.55 };
+  const b = await edgeProbe('before', DEF)(page);
+  const a = await edgeProbe('after', DEF)(page);
+  const raw = await edgeProbe('before', { ...DEF, sharpen: 0, antiRing: 0 })(page);
+  assert.equal(Math.max(b.over, b.under), 3, 'baseline reproduces the documented 3 levels');
+  assert.equal(Math.max(raw.over, raw.under), 21, 'baseline without anti-ringing reproduces 21 levels');
+  assert.ok(Math.max(a.over, a.under) <= 3, `after: overshoot ${a.over}, undershoot ${a.under}`);
+  assert.ok(Math.abs(b.mid - 127.5) <= 1, `before midpoint ${b.mid}`);
+  assert.equal(a.mid, b.mid, 'extracted engine keeps the edge midpoint');
+  assert.ok(a.width <= b.width + 1, `edge did not get softer: ${a.width}px vs ${b.width}px`);
+  await page.close();
+});
+
+test('with the upgrades switched off, the engine module matches the pre-upgrade engine', { skip }, async () => {
+  const page = await enginePage();
+  const r = await page.evaluate(async () => {
+    const bmp = await mk(37, 23, (x, y) => [(x * 37 + y * 11) % 256, (x * x + y) % 256, (y * 9) % 256, 255]);
+    const out = [];
+    for (const o of [{ denoise: true, sharpen: 0.55 }, { sharpen: 0 }, { sharpen: 0, antiRing: 0 }]) {
+      const a = E.upscale(bmp, 148, 92, { ...o, linear: false, premultiply: false, precision: '8bit' }).data, b = before(bmp, 148, 92, o);
+      let max = 0; for (let i = 0; i < a.length; i++) max = Math.max(max, Math.abs(a[i] - b[i]));
+      out.push(max);
+    }
+    return out;
+  });
+  r.forEach((m) => assert.ok(m <= 2, `max channel difference ${m}`));
+});
+
+// ---------- end to end through the real page and its worker ----------
+
+async function appPage() {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e));
+  await page.goto(`${origin}/upscaler/`);
+  await page.waitForFunction(() => /GPU ready/.test(document.getElementById('gpuNote').textContent), null, { timeout: 30000 });
+  return { page, errors };
+}
+
+async function runFile(page, file, mode) {
+  await page.selectOption('#target', mode);
+  await page.setInputFiles('#file', file);
+  await page.waitForFunction(() => /^Done/.test(document.querySelector('.item .status')?.textContent || ''), null,
+    { timeout: 120000 });
+  return page.evaluate(async () => {
+    const r = await fetch(document.querySelector('.item [data-role=after]').src);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    let s = ''; for (const b of buf) s += String.fromCharCode(b);
+    return { b64: btoa(s), type: r.headers.get('content-type') || '' };
+  }).then(({ b64 }) => Buffer.from(b64, 'base64'));
+}
+
+test('the page keeps dimensions and orientation (no vertical flip)', { skip }, async () => {
+  const { page, errors } = await appPage();
+  // 40x30 PNG: top half red, bottom half blue, a green pixel in the top-left corner
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(40, 30), x = c.getContext('2d');
+    x.fillStyle = '#f00'; x.fillRect(0, 0, 40, 15); x.fillStyle = '#00f'; x.fillRect(0, 15, 40, 15);
+    x.fillStyle = '#0f0'; x.fillRect(0, 0, 4, 4);
+    const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let s = ''; for (const v of b) s += String.fromCharCode(v); return btoa(s);
+  });
+  const out = await runFile(page, { name: 'flip.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }, 'x4');
+  const px = await page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const x = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d'); x.drawImage(bmp, 0, 0);
+    const at = (X, Y) => [...x.getImageData(X, Y, 1, 1).data];
+    return { w: bmp.width, h: bmp.height, corner: at(5, 5), top: at(80, 20), bottom: at(80, 110), right: at(150, 5) };
+  }, out.toString('base64'));
+  assert.deepEqual([px.w, px.h], [160, 120]);
+  assert.ok(px.corner[1] > 200 && px.corner[0] < 60, `green marker stays top-left: ${px.corner}`);
+  assert.ok(px.top[0] > 200 && px.top[2] < 60, `top is red: ${px.top}`);
+  assert.ok(px.bottom[2] > 200 && px.bottom[0] < 60, `bottom is blue: ${px.bottom}`);
+  assert.ok(px.right[0] > 200 && px.right[1] < 60, `no horizontal mirror: ${px.right}`);
+  // fixed-width target keeps the aspect ratio
+  const out2 = await (async () => { await page.reload(); await page.waitForFunction(() => /GPU ready/.test(document.getElementById('gpuNote').textContent));
+    return runFile(page, { name: 'w.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }, '1920'); })();
+  assert.deepEqual([out2.readUInt32BE(16), out2.readUInt32BE(20)], [1920, 1440]);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+// --- GIF helpers (Node side) ---
+function makeGif(frames, w, h, delays, repeat) {
+  const enc = GIFEncoder();
+  frames.forEach((rgba, i) => {
+    const pal = quantize(rgba, 256);
+    enc.writeFrame(applyPalette(rgba, pal), w, h, { palette: pal, delay: delays[i], repeat });
+  });
+  enc.finish();
+  return Buffer.from(enc.bytesView());
+}
+
+/** Minimal GIF walker: frame count, per-frame delay (centiseconds), NETSCAPE loop count. */
+export function parseGif(b) {
+  assert.equal(b.toString('latin1', 0, 3), 'GIF');
+  const w = b.readUInt16LE(6), h = b.readUInt16LE(8), flags = b[10];
+  let p = 13 + ((flags & 0x80) ? 3 * (2 << (flags & 7)) : 0);
+  const delays = []; let loop = null, frames = 0;
+  const skipSub = () => { while (b[p]) p += b[p] + 1; p++; };
+  for (;;) {
+    const t = b[p++];
+    if (t === 0x3b) break;
+    if (t === 0x21) {
+      const label = b[p++];
+      if (label === 0xf9) { delays.push(b.readUInt16LE(p + 2)); p += b[p] + 1; skipSub(); continue; }
+      if (label === 0xff && b.toString('latin1', p + 1, p + 12) === 'NETSCAPE2.0') loop = b.readUInt16LE(p + 14);
+      p += b[p] + 1; skipSub(); continue;
+    }
+    if (t === 0x2c) {
+      frames++;
+      const f = b[p + 8]; p += 9;
+      if (f & 0x80) p += 3 * (2 << (f & 7));
+      p++; skipSub(); continue;
+    }
+    throw new Error('bad GIF block 0x' + t.toString(16) + ' at ' + (p - 1));
+  }
+  return { w, h, frames, delays, loop };
+}
