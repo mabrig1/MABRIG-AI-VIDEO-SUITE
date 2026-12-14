@@ -1,0 +1,128 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>upscaler bench harness</title>
+<script type="module">
+// Runs one upscale per call and returns the PNG bytes (base64) plus timings.
+// Methods:
+//   baseline      frozen pre-upgrade engine (bench/upscaler/engines/baseline.js)
+//   engine        current engine module (website/upscaler/engine.js)
+//   drawImage     ctx.drawImage at the browser default imageSmoothingQuality ('low')
+//   drawImageHigh ctx.drawImage with imageSmoothingQuality = 'high'
+import { GL as BASE } from './engines/baseline.js';
+
+let enginePromise = null;
+const loadEngine = () => enginePromise ||= import('/website/upscaler/engine.js');
+
+async function bitmap(url){
+  const blob = await (await fetch(url)).blob();
+  // Same call the app makes on a dropped file.
+  return createImageBitmap(blob);
+}
+
+async function toB64(blob){
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let s = '';
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function canvasPng(c){
+  return c.convertToBlob ? c.convertToBlob({ type: 'image/png' })
+                         : new Promise(r => c.toBlob(r, 'image/png'));
+}
+
+function pixelsToPng(data, w, h){
+  const c = new OffscreenCanvas(w, h);
+  c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer, data.byteOffset, w * h * 4), w, h), 0, 0);
+  return c.convertToBlob({ type: 'image/png' });
+}
+
+window.bench = {
+  async info(){
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const d = gl.getExtension('WEBGL_debug_renderer_info');
+    return { renderer: gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER), ua: navigator.userAgent,
+             cores: navigator.hardwareConcurrency };
+  },
+
+  async run(method, url, dstW, dstH, opts = {}, { encode = true } = {}){
+    const bmp = await bitmap(url);
+    let t0, tSubmit, tDone, blob;
+    if (method === 'baseline'){
+      t0 = performance.now();
+      const canvas = BASE.run(bmp, bmp.width, bmp.height, dstW, dstH, opts);
+      tSubmit = performance.now();
+      const gl = canvas.getContext('webgl2');
+      gl.finish();
+      // force a real readback so the time includes all GPU work
+      const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      tDone = performance.now();
+      if (encode) blob = await canvasPng(canvas);
+    } else if (method === 'engine'){
+      const { createEngine } = await loadEngine();
+      window.__eng ||= createEngine();
+      t0 = performance.now();
+      const out = window.__eng.upscale(bmp, dstW, dstH, opts);
+      tSubmit = tDone = performance.now();
+      if (encode) blob = await pixelsToPng(out.data, out.width, out.height);
+      window.__lastStats = out.stats;
+    } else if (method === 'drawImage' || method === 'drawImageHigh'){
+      const c = new OffscreenCanvas(dstW, dstH);
+      const ctx = c.getContext('2d');
+      if (method === 'drawImageHigh') ctx.imageSmoothingQuality = 'high';
+      t0 = performance.now();
+      ctx.drawImage(bmp, 0, 0, dstW, dstH);
+      ctx.getImageData(0, 0, 1, 1); // flush
+      tSubmit = tDone = performance.now();
+      if (encode) blob = await canvasPng(c);
+    } else throw new Error('unknown method ' + method);
+    bmp.close();
+    return {
+      submitMs: tSubmit - t0, totalMs: tDone - t0,
+      png: blob ? await toB64(blob) : null,
+      stats: method === 'engine' ? window.__lastStats : null,
+    };
+  },
+};
+// Speed: a deterministic noisy 640x360-style frame, upscaled `reps` times.
+// Reports per-run medians of three clocks so numbers can be compared honestly:
+//   submitMs  JS returns from the upscale call (GL work may still be queued)
+//   gpuMs     after gl.finish(): all passes actually executed
+//   readMs    after the full RGBA readback the app needs to encode the result
+window.bench.speed = async function(method, sw, sh, dw, dh, opts, reps = 7){
+  const c = new OffscreenCanvas(sw, sh), x = c.getContext('2d');
+  const img = x.createImageData(sw, sh);
+  let seed = 1;
+  for (let i = 0; i < img.data.length; i += 4){
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const px = (i / 4) % sw, py = Math.floor(i / 4 / sw);
+    img.data[i] = (px * 255 / sw) | 0; img.data[i + 1] = (py * 255 / sh) | 0;
+    img.data[i + 2] = seed >>> 24; img.data[i + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const bmp = await createImageBitmap(c);
+  const runs = [];
+  const read = new OffscreenCanvas(dw, dh).getContext('2d', { willReadFrequently: true });
+  for (let r = 0; r < reps + 1; r++){
+    let t0 = performance.now(), ts, tg, tr;
+    if (method === 'baseline'){
+      const canvas = BASE.run(bmp, sw, sh, dw, dh, opts);
+      ts = performance.now();
+      const gl = canvas.getContext('webgl2');
+      gl.finish(); const p = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+      tg = performance.now();
+      read.drawImage(canvas, 0, 0); read.getImageData(0, 0, dw, dh);   // the app's GIF readback path
+      tr = performance.now();
+    } else {
+      const { createEngine } = await loadEngine();
+      window.__eng ||= createEngine();
+      const out = window.__eng.upscale(bmp, dw, dh, { ...opts, timing: true });
+      ts = t0 + out.stats.submitMs; tg = t0 + out.stats.gpuMs; tr = performance.now();
+    }
+    if (r) runs.push([ts - t0, tg - t0, tr - t0]);   // first run is warm-up (shader compile)
+  }
+  const med = (k) => { const v = runs.map(r => r[k]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  return { submitMs: med(0), gpuMs: med(1), readMs: med(2), reps };
+};
+window.benchReady = true;
+</script>
