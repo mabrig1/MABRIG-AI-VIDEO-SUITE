@@ -2,6 +2,7 @@
 # Full benchmark, in the order used for bench/RESULTS.md. Runs sequentially so
 # per-image timings do not compete for the CPU.
 #   bash bench/upscaler/run_all.sh before   # pre-upgrade engine, drawImage, ImageMagick
+#   bash bench/upscaler/run_all.sh dcci     # gradient-directed DCCI prototype (numpy)
 #   bash bench/upscaler/run_all.sh neural   # Real-ESRGAN, waifu2x, Upscayl (hours on a CPU)
 #   bash bench/upscaler/run_all.sh after    # upgraded engine only (same protocol)
 #   bash bench/upscaler/run_all.sh score    # metrics + RESULTS tables
@@ -14,6 +15,11 @@ case "${1:-before}" in
   before)
     node run_browser.mjs --methods drawImage,drawImage-high,before-default,before-plain --sets $ALL
     $PY run_external.py --methods im-lanczos,im-catrom --sets $ALL
+    ;;
+  dcci)
+    # Gradient-directed DCCI prototype (numpy, CPU): is a line-art mode worth building?
+    $PY run_external.py --methods dcci --sets ${ALL/div2k,/}
+    $PY run_external.py --methods dcci --sets div2k --limit 10
     ;;
   neural)
     # Real-ESRGAN on PyTorch CPU: every set, but DIV2K only its first 10 images

@@ -101,7 +101,27 @@ Same 160×160 window from each method. Left to right: ground truth, input
 
 ## Not benchmarked
 
-{{NOT_RUN_PLACEHOLDER}}
+- **Convertio** (online upscaler) and **Topaz Gigapixel / Photo AI**: not
+  reachable from the benchmark machine (the network allowlist refused both
+  hosts), and both would need the test images uploaded to a third party
+  (Convertio) or a paid desktop GUI (Topaz). No numbers are given for them;
+  none are guessed.
+- **Upscayl** was run as its command-line engine, `upscayl-bin` (the ncnn
+  backend the app drives) with the `upscayl-standard-4x` model, not the
+  desktop app. That backend is **AGPL-3.0**: shipping it, or a derivative,
+  inside this site would oblige us to publish the site's source under the
+  AGPL. It is benchmarked here only as a comparison.
+- **waifu2x and Upscayl on the full sets.** With no GPU they run on Mesa
+  llvmpipe (software Vulkan) at 10–35 s per small image, so they ran on a
+  fixed subset (see `run_all.sh neural`); their tables say which images.
+- **Real-ESRGAN on all 100 DIV2K images**: 2040-px images take minutes
+  each on this CPU, so DIV2K uses its first 10 images for the neural
+  methods and DCCI, and the subset tables compare every method on exactly
+  those 10.
+- **Real GIFs from the web.** Genuine low-resolution GIFs have no clean
+  original to score against, so the GIF rows are synthetic (real photos,
+  quantised and dithered the way ffmpeg makes web GIFs). The crops include
+  them for visual judgement.
 
 ## Reproduce
 
