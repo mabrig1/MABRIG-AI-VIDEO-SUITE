@@ -258,6 +258,54 @@ test('animated GIF: frame count, per-frame delays and loop count are preserved',
   await page.close();
 });
 
+test('animated GIF with transparency stays transparent, frame by frame', { skip }, async () => {
+  // transparent background, an opaque orange square that moves right each frame
+  const W = 40, H = 30;
+  const frames = [0, 1, 2].map((k) => {
+    const d = new Uint8Array(W * H * 4);
+    for (let y = 8; y < 22; y++) for (let x = 4 + 12 * k; x < 16 + 12 * k; x++) d.set([255, 128, 0, 255], (y * W + x) * 4);
+    return d;
+  });
+  const enc = GIFEncoder();
+  frames.forEach((rgba) => {
+    const pal = quantize(rgba, 256, { format: 'rgba4444', oneBitAlpha: true });
+    const ti = pal.findIndex((c) => c[3] === 0);
+    enc.writeFrame(applyPalette(rgba, pal, 'rgba4444'), W, H,
+      { palette: pal, delay: 100, repeat: 0, transparent: true, transparentIndex: ti, dispose: 2 });
+  });
+  enc.finish();
+  const { page, errors } = await appPage();
+  const out = await runFile(page, { name: 't.gif', mimeType: 'image/gif', buffer: Buffer.from(enc.bytesView()) }, 'x2');
+  // every graphic control extension: transparency flag on, disposal 2 (restore to background)
+  const gce = [];
+  for (let i = 0; i + 3 < out.length; i++) if (out[i] === 0x21 && out[i + 1] === 0xf9 && out[i + 2] === 4) gce.push(out[i + 3]);
+  assert.equal(gce.length, 3);
+  for (const f of gce) assert.deepEqual([f & 1, (f >> 2) & 7], [1, 2], `GCE flags 0x${f.toString(16)}`);
+  // decode with the browser: background transparent, square opaque, old position cleared
+  const px = await page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const dec = new ImageDecoder({ data: bytes, type: 'image/gif' });
+    await dec.tracks.ready;
+    const res = [];
+    for (let i = 0; i < 3; i++){
+      const { image } = await dec.decode({ frameIndex: i });
+      const c = new OffscreenCanvas(image.displayWidth, image.displayHeight), x = c.getContext('2d');
+      x.drawImage(image, 0, 0); image.close();
+      const a = (X, Y) => x.getImageData(X, Y, 1, 1).data[3];
+      // square k spans x 8+24k..32+24k, y 16..44 at 2x
+      res.push({ corner: a(2, 2), inside: a(20 + 24 * i, 30), prev: i ? a(20 + 24 * (i - 1) - 6, 30) : null });
+    }
+    return res;
+  }, out.toString('base64'));
+  for (const [i, f] of px.entries()) {
+    assert.equal(f.corner, 0, `frame ${i}: background transparent`);
+    assert.equal(f.inside, 255, `frame ${i}: square opaque`);
+    if (i) assert.equal(f.prev, 0, `frame ${i}: previous square position cleared`);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('a GIF job does not block the main thread', { skip }, async () => {
   const W = 160, H = 90, N = 24;
   const frames = [...Array(N)].map((_, k) => {

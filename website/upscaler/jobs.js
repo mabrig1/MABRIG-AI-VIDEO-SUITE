@@ -53,6 +53,28 @@ export function gifRepeat(repetitionCount){
   return repetitionCount;
 }
 
+/** One upscaled RGBA frame -> [indexed pixels, frame options] for gifenc.
+ *  GIF transparency is one bit: a frame with any pixel under half opacity gets
+ *  a palette with a transparent entry (alpha thresholded at 128) instead of
+ *  being flattened onto black. Every frame is the full composited picture, so
+ *  each is disposed to background (2): otherwise the previous frame would show
+ *  through the transparent pixels of the next. */
+export function gifFrame(rgba, quantize, applyPalette){
+  let clear = false;
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 128){ clear = true; break; }
+  if (!clear){
+    const palette = quantize(rgba, 256, { format: 'rgb565' });
+    return [applyPalette(rgba, palette, 'rgb565'), { palette, dispose: 2 }];
+  }
+  const palette = quantize(rgba, 256, { format: 'rgba4444', oneBitAlpha: 127, clearAlpha: true });
+  let transparentIndex = palette.findIndex(c => c[3] === 0);
+  if (transparentIndex < 0){                  // cannot happen with clearAlpha, but be safe
+    transparentIndex = Math.min(palette.length, 255);
+    palette[transparentIndex] = [0, 0, 0, 0];
+  }
+  return [applyPalette(rgba, palette, 'rgba4444'), { palette, transparent: true, transparentIndex, dispose: 2 }];
+}
+
 export async function decodeGif(buffer){
   if (typeof ImageDecoder === 'undefined')
     throw new Error('This browser cannot decode animated GIFs. Try Chrome, Edge, or Safari 17+.');
@@ -96,9 +118,8 @@ export async function upscaleGif(buffer, ctl, progress = () => {}){
     const fr = frames[i];
     const out = eng.upscale(fr.image, w, h, ctl);
     fr.image.close();
-    const palette = quantize(out.data, 256, { format: 'rgb565' });
-    const indexed = applyPalette(out.data, palette, 'rgb565');
-    enc.writeFrame(indexed, w, h, { palette, delay: fr.delay, repeat });
+    const [indexed, opts] = gifFrame(out.data, quantize, applyPalette);
+    enc.writeFrame(indexed, w, h, { ...opts, delay: fr.delay, repeat });
     progress(0.06 + 0.9 * ((i + 1) / frames.length), `Upscaling frame ${i + 1} of ${frames.length}…`);
     // main-thread fallback only: let the page paint between frames
     if (typeof document !== 'undefined') await new Promise(r => setTimeout(r, 0));
