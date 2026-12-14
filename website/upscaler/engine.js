@@ -256,7 +256,7 @@ export function createEngine(canvas){
    *  VideoFrame, ImageData, canvas, image element.
    *  opts: denoise (bool), sharpen (0..1.4), antiRing (0..1, default 0.85),
    *        linear (default true), premultiply (default true),
-   *        precision ('auto' | 'f16' | '8bit'), timing (bool: gl.finish for stats) */
+   *        precision ('auto' | 'f16' | '8bit'), timing (bool: wait for the GPU so stats.gpuMs is real) */
   function upscale(source, dstW, dstH, opts = {}){
     const t0 = performance.now();
     const srcW = source.displayWidth || source.width || source.codedWidth;
@@ -299,7 +299,9 @@ export function createEngine(canvas){
                                      uPresent: 1, ...flags });
     }
     const tSubmit = performance.now();
-    if (opts.timing) gl.finish();
+    // timing only: gl.finish alone returns early in Chrome; a 1-pixel read
+    // forces every queued pass to complete before the clock is read
+    if (opts.timing){ gl.finish(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
     const tGpu = performance.now();
     const data = new Uint8Array(dstW * dstH * 4);
     gl.readPixels(0, 0, dstW, dstH, gl.RGBA, gl.UNSIGNED_BYTE, data);
