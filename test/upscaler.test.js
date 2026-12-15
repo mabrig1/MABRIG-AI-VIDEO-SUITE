@@ -340,3 +340,19 @@ test('a GIF job does not block the main thread', { skip }, async () => {
   assert.ok(g.longFrames <= 1, `${g.longFrames} paints delayed > 250 ms (worst ${g.worstFrame.toFixed(0)} ms)`);
   await page.close();
 });
+
+test('size list offers 720p and 8K; a still image can be made at 8K', { skip }, async () => {
+  const { page, errors } = await appPage();
+  const opts = await page.$$eval('#target option', os => os.map(o => o.value));
+  assert.deepEqual(opts, ['7680', '3840', '2560', '1920', '1280', 'x2', 'x4']);
+  assert.equal(await page.$eval('#target', s => s.value), '3840', '4K stays the default');
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(64, 36), x = c.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 64, 36);
+    const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let s = ''; for (const v of b) s += String.fromCharCode(v); return btoa(s);
+  });
+  const out = await runFile(page, { name: 'big.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }, '7680');
+  assert.deepEqual([out.readUInt32BE(16), out.readUInt32BE(20)], [7680, 4320]);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
