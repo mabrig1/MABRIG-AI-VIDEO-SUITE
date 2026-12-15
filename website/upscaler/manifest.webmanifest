@@ -1,8 +1,8 @@
 {
   "id": "/upscaler/",
-  "name": "Mabrig Upscaler — GIFs and low-res images to 4K",
+  "name": "Mabrig Upscaler — GIFs, videos and images up to 8K",
   "short_name": "Upscaler",
-  "description": "Upscale images and animated GIFs to 4K on your own device. Nothing is uploaded, and it works offline once installed.",
+  "description": "Upscale images, animated GIFs and short videos up to 8K on your own device. Nothing is uploaded, and it works offline once installed.",
   "start_url": "/upscaler/?source=app",
   "scope": "/upscaler/",
   "display": "standalone",
