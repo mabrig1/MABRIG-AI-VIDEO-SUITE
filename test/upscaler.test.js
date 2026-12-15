@@ -340,3 +340,102 @@ test('a GIF job does not block the main thread', { skip }, async () => {
   assert.ok(g.longFrames <= 1, `${g.longFrames} paints delayed > 250 ms (worst ${g.worstFrame.toFixed(0)} ms)`);
   await page.close();
 });
+
+// --- Video (needs ffmpeg/ffprobe on the test machine to make and inspect clips) ---
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+let hasFfmpeg = true;
+try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); } catch { hasFfmpeg = false; }
+const vskip = skip || (!hasFfmpeg && 'ffmpeg is not installed');
+
+// 160x90 clip: top half red, bottom half blue, green square top-left; 10 frames, 1 s, with sound
+function makeClip(dir, name, codecArgs, extra = []) {
+  const src = join(dir, 'src_' + name);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i',
+    'color=red:s=160x90:r=10:d=1,drawbox=x=0:y=45:w=160:h=45:color=blue:t=fill,drawbox=x=0:y=0:w=12:h=12:color=lime:t=fill',
+    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', ...codecArgs, '-pix_fmt', 'yuv420p', '-shortest', src]);
+  if (!extra.length) return src;
+  const out = join(dir, name);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...extra, '-i', src, '-c', 'copy', out]);
+  return out;
+}
+function probe(file) {
+  const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-show_entries',
+    'stream=codec_type,width,height,nb_read_frames:stream_side_data=rotation', '-of', 'json', file]));
+  return { v: j.streams.find(s => s.codec_type === 'video'), a: j.streams.find(s => s.codec_type === 'audio') };
+}
+function firstFrame(file, w, h) {
+  const d = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 64 << 20 });
+  return (x, y) => [...d.subarray((y * w + x) * 3, (y * w + x) * 3 + 3)];
+}
+async function runVideo(page, file, mode) {
+  await page.selectOption('#target', mode);
+  await page.setInputFiles('#file', file);
+  await page.waitForFunction(() => /^Done/.test(document.querySelector('.item .status')?.textContent || '')
+    || document.querySelector('.item .status.err'), null, { timeout: 300000 });
+  const status = await page.textContent('.item .status');
+  assert.match(status, /^Done/, status);
+  const b64 = await page.evaluate(async () => {
+    const b = new Uint8Array(await (await fetch(document.querySelector('.item video').src)).arrayBuffer());
+    let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s);
+  });
+  return { buf: Buffer.from(b64, 'base64'), name: await page.textContent('.item [data-role=acts] .dims') };
+}
+
+test('video: WebM upscales to 720p with every frame, the sound and the right way up', { skip: vskip }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'upv-'));
+  const clip = makeClip(dir, 'in.webm', ['-c:v', 'libvpx-vp9', '-c:a', 'libopus']);
+  const { page, errors } = await appPage();
+  const { buf, name } = await runVideo(page, clip, '1280');
+  const out = join(dir, 'out.' + name.split('.').pop()); writeFileSync(out, buf);
+  const { v, a } = probe(out);
+  assert.deepEqual([v.width, v.height], [1280, 720]);
+  assert.equal(+v.nb_read_frames, 10, 'every frame kept');
+  assert.ok(a, 'sound kept');
+  const px = firstFrame(out, 1280, 720);
+  assert.ok(px(30, 30)[1] > 180 && px(30, 30)[0] < 80, `green marker stays top-left: ${px(30, 30)}`);
+  assert.ok(px(640, 150)[0] > 180 && px(640, 150)[2] < 80, `top is red: ${px(640, 150)}`);
+  assert.ok(px(640, 600)[2] > 180 && px(640, 600)[0] < 80, `bottom is blue: ${px(640, 600)}`);
+  assert.ok(px(1250, 30)[0] > 180, `no horizontal mirror: ${px(1250, 30)}`);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('video: a rotated phone MP4 comes out upright, matching how players show the input', { skip: vskip }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'upv-'));
+  const clip = makeClip(dir, 'rot.mp4', ['-c:v', 'libx264', '-c:a', 'aac'], ['-display_rotation', '90']);
+  const { page, errors } = await appPage();
+  const { buf } = await runVideo(page, clip, 'x4');
+  const out = join(dir, 'out.mp4'); writeFileSync(out, buf);
+  const { v, a } = probe(out);
+  assert.deepEqual([v.width, v.height], [360, 640], 'portrait, rotation baked in');
+  assert.ok(!(v.side_data_list || []).some(d => d.rotation), 'no rotation flag left to apply twice');
+  assert.equal(+v.nb_read_frames, 10);
+  assert.ok(a, 'sound kept');
+  // ffmpeg applies the input's rotation flag on decode: compare against that
+  const inPx = firstFrame(clip, 90, 160), outPx = firstFrame(out, 360, 640);
+  for (const [x, y] of [[5, 150], [20, 80], [70, 80], [45, 5]]) {
+    const i = inPx(x, y), o = outPx(x * 4 + 2, y * 4 + 2);
+    assert.ok(i.every((c, k) => Math.abs(c - o[k]) < 70), `(${x},${y}) input ${i} vs output ${o}`);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('size list offers 720p and 8K; a still image can be made at 8K', { skip }, async () => {
+  const { page, errors } = await appPage();
+  const opts = await page.$$eval('#target option', os => os.map(o => o.value));
+  assert.deepEqual(opts, ['7680', '3840', '2560', '1920', '1280', 'x2', 'x4']);
+  assert.equal(await page.$eval('#target', s => s.value), '3840', '4K stays the default');
+  const png = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(64, 36), x = c.getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 64, 36);
+    const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let s = ''; for (const v of b) s += String.fromCharCode(v); return btoa(s);
+  });
+  const out = await runFile(page, { name: 'big.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }, '7680');
+  assert.deepEqual([out.readUInt32BE(16), out.readUInt32BE(20)], [7680, 4320]);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

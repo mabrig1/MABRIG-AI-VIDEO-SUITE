@@ -129,3 +129,91 @@ export async function upscaleGif(buffer, ctl, progress = () => {}){
   return { blob, w, h, srcW, srcH, capped, frames: frames.length,
            delays: frames.map(f => f.delay), repeat };
 }
+
+/* ---------------- Video (MP4, WebM, MOV) ----------------
+   Every frame goes through the same GPU engine as a still image. Mediabunny
+   (mediabunny.js, MPL-2.0) reads the container and writes the new one through
+   the browser's own WebCodecs encoders, so nothing is uploaded. The sound is
+   copied across untouched when the output container can hold it, and
+   re-encoded otherwise. */
+export const VIDEO_STEPS = [7680, 3840, 2560, 1920, 1280];
+const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+
+/** Size options a video job may fall back to, largest first: the requested
+ *  size, then each standard width below it. 4:2:0 video needs even sizes. */
+export function videoSizes(srcW, srcH, mode){
+  const t = targetSize(srcW, srcH, mode, null);
+  const out = [{ w: even(t.w), h: even(t.h) }];
+  for (const cw of VIDEO_STEPS){
+    if (cw >= out[0].w) continue;
+    out.push({ w: even(cw), h: even(srcH * (cw / srcW)) });
+  }
+  return out;
+}
+
+async function pickVideoOutput(MB, sizes){
+  // MP4 first (plays everywhere), then WebM (Chromium builds without H.264).
+  const formats = [new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), new MB.WebMOutputFormat()];
+  for (const size of sizes){
+    for (const format of formats){
+      const codec = await MB.getFirstEncodableVideoCodec(format.getSupportedVideoCodecs(),
+                                                         { width: size.w, height: size.h });
+      if (codec) return { format, codec, ...size };
+    }
+  }
+  return null;
+}
+
+/** `file` is a Blob/File holding MP4, WebM or MOV. */
+export async function upscaleVideo(file, ctl, progress = () => {}){
+  if (typeof VideoEncoder === 'undefined')
+    throw new Error('This browser cannot encode video. Try a current Chrome, Edge or Safari.');
+  progress(0.01, 'Loading video tools…');
+  const MB = await import('./mediabunny.js');
+  const input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
+  const track = await input.getPrimaryVideoTrack();
+  if (!track) throw new Error('No video track found in this file.');
+  if (!(await track.canDecode())) throw new Error(`This browser cannot decode ${track.codec || 'this'} video.`);
+  const srcW = track.displayWidth, srcH = track.displayHeight;
+  const duration = await input.computeDuration();
+
+  const sizes = videoSizes(srcW, srcH, ctl.mode);
+  const eng = getEngine();
+  const fit = sizes.filter(s => s.w <= eng.limit && s.h <= eng.limit);
+  const out = await pickVideoOutput(MB, fit);
+  if (!out) throw new Error('This browser cannot encode video at any of the sizes tried.');
+  const { w, h, format, codec } = out;
+  const capped = w < sizes[0].w;
+  progress(0.02, 'Upscaling video…', { srcW, srcH, w, h, seconds: duration });
+
+  const target = new MB.BufferTarget();
+  const output = new MB.Output({ format, target });
+  let frames = 0;
+  const conversion = await MB.Conversion.init({
+    input, output, showWarnings: false,
+    video: {
+      codec, forceTranscode: true, quality: MB.QUALITY_HIGH,
+      // bake rotation into the pixels, so the frames we get are upright
+      allowTransformationMetadata: false,
+      processedWidth: w, processedHeight: h,
+      process: (sample) => {
+        const frame = sample.toVideoFrame();
+        let res;
+        try { res = eng.upscale(frame, w, h, ctl); } finally { frame.close(); }
+        frames++;
+        return new MB.VideoSample(res.data, { format: 'RGBA', codedWidth: w, codedHeight: h,
+                                              timestamp: sample.timestamp, duration: sample.duration });
+      }
+    }
+  });
+  if (!conversion.isValid){
+    const why = conversion.discardedTracks.map(d => `${d.track.type}: ${d.reason}`).join(', ');
+    throw new Error('This video cannot be converted here' + (why ? ` (${why}).` : '.'));
+  }
+  const audioDropped = conversion.discardedTracks.some(d => d.track.type === 'audio');
+  conversion.onProgress = (p) => progress(0.02 + 0.96 * p, `Upscaling video… ${Math.round(p * 100)}%`);
+  await conversion.execute();
+  const blob = new Blob([target.buffer], { type: format.mimeType });
+  return { blob, w, h, srcW, srcH, capped, frames, codec, ext: format.fileExtension,
+           audioDropped, seconds: duration };
+}

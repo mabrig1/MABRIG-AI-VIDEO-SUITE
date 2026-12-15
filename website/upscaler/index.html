@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Upscaler — turn GIFs and low-res video stills into 4K | Mabrig AI Video Suite</title>
-<meta name="description" content="Upscale GIFs and low-resolution images to 4K in your browser. Runs on your own device, nothing is uploaded, works offline once installed. Free, no subscription." />
-<meta property="og:title" content="Upscaler — GIFs and low-res images to 4K" />
-<meta property="og:description" content="Upscale GIFs and low-res images to 4K on your own device. Free, no upload, no subscription." />
+<title>Upscaler — turn GIFs, videos and low-res images into 4K or 8K | Mabrig AI Video Suite</title>
+<meta name="description" content="Upscale GIFs, short videos and low-resolution images to 720p, 1080p, 4K or 8K in your browser. Runs on your own device, nothing is uploaded, works offline once installed. Free, no subscription." />
+<meta property="og:title" content="Upscaler — GIFs, videos and low-res images to 4K or 8K" />
+<meta property="og:description" content="Upscale GIFs, videos and low-res images up to 8K on your own device. Free, no upload, no subscription." />
 <meta property="og:image" content="/screenshot.jpg" />
 <meta name="theme-color" content="#0c0a09" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -137,8 +137,8 @@
   <header class="hero">
     <div class="wrap">
       <div class="badge">Free · runs on your device · nothing uploaded</div>
-      <h1>Old GIFs and grainy stills,<br /><em>sharpened to 4K.</em></h1>
-      <p class="lead">Drop in an image or an animated GIF and get it back at up to 3840&nbsp;px wide.
+      <h1>Old GIFs, clips and grainy stills,<br /><em>sharpened up to 8K.</em></h1>
+      <p class="lead">Drop in an image, an animated GIF or a short video and get it back at 720p, 1080p, 4K or 8K.
         It all happens inside your browser &mdash; your files never leave your computer, and once
         installed it keeps working with no connection at all.</p>
       <button class="btn primary hide" id="installBtn">Install the app</button>
@@ -147,10 +147,10 @@
 
   <div class="wrap">
     <div id="drop">
-      <h2>Drop images or GIFs here</h2>
-      <p>PNG, JPG, WebP, animated GIF &mdash; as many as you like</p>
+      <h2>Drop images, GIFs or videos here</h2>
+      <p>PNG, JPG, WebP, animated GIF, MP4, WebM, MOV &mdash; as many as you like</p>
       <button class="btn primary" id="pick">Choose files</button>
-      <input type="file" id="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <input type="file" id="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden>
       <div class="fine" id="gpuNote">Checking GPU support&hellip;</div>
     </div>
 
@@ -158,9 +158,11 @@
       <div class="ctl">
         <label for="target">Output size</label>
         <select id="target">
-          <option value="3840">4K &mdash; 3840 px wide</option>
+          <option value="7680">8K &mdash; 7680 px wide</option>
+          <option value="3840" selected>4K &mdash; 3840 px wide</option>
           <option value="2560">1440p &mdash; 2560 px wide</option>
           <option value="1920">1080p &mdash; 1920 px wide</option>
+          <option value="1280">720p &mdash; 1280 px wide</option>
           <option value="x2">2&times; original</option>
           <option value="x4">4&times; original</option>
         </select>
@@ -187,6 +189,11 @@
       <b>About GIFs.</b> A 4K animated GIF can run to hundreds of megabytes, because GIF has no
       modern compression. Frames are capped at <b>1920 px</b> wide on GIF output to keep files
       usable. Still images have no such cap.
+      <br><b>About video.</b> Every frame is upscaled on your graphics chip and the sound is kept.
+      It takes time: in testing, 5 seconds of 360p took 38 seconds to reach 1080p on a computer with
+      no graphics chip at all; a real GPU is faster, and 4K and 8K take much longer, so short clips
+      work best. If your browser cannot encode the size you chose (8K often), the
+      video is made at the largest size it can encode, and you are told.
     </div>
 
     <div id="queue"></div>
@@ -278,7 +285,8 @@ const backend = (() => {
       });
     }
     return kind === 'gif' ? r.jobs.upscaleGif(await file.arrayBuffer(), ctl, progress)
-                          : r.jobs.upscaleImage(file, ctl, progress);
+         : kind === 'video' ? r.jobs.upscaleVideo(file, ctl, progress)
+         : r.jobs.upscaleImage(file, ctl, progress);
   }
   return { ready, run };
 })();
@@ -341,20 +349,56 @@ function addJob(file){
 
 async function process(file, ui, ctl){
   const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+  const isVideo = isVideoFile(file);
   const progress = (p, msg, info) => {
     if (msg) ui.set(msg);
     ui.prog(p);
     if (info) ui.dims.innerHTML = `${info.srcW}×${info.srcH}${info.frames ? ` · ${info.frames} frames` : ''}`
+                                + `${info.seconds ? ` · ${info.seconds.toFixed(1)} s` : ''}`
                                 + ` <span class="arrow">→</span> ${info.w}×${info.h}`;
   };
-  const r = await backend.run(isGif ? 'gif' : 'image', file, ctl, progress);
-  if (isGif){
+  const r = await backend.run(isGif ? 'gif' : isVideo ? 'video' : 'image', file, ctl, progress);
+  if (isVideo){
+    finishVideo(ui, r.blob, `${baseName(file.name)}_${r.w}x${r.h}.${r.ext.replace(/^\./, '')}`, r.w, r.h);
+    const notes = [];
+    if (r.capped) notes.push(`made at ${r.w}×${r.h}, the largest size this browser can encode`);
+    if (r.audioDropped) notes.push('the sound could not be kept in this browser');
+    if (notes.length) ui.set(`Done — ${notes.join('; ')}. ${fmtBytes(r.blob.size)}`, 'warn');
+  } else if (isGif){
     finish(ui, file, r.blob, `${baseName(file.name)}_${r.w}x${r.h}.gif`, r.w, r.h);
     if (r.capped) ui.set(`Done — capped at ${MAX_GIF_WIDTH} px wide to keep the file usable. ${fmtBytes(r.blob.size)}`, 'warn');
   } else {
     const ext = ctl.fmt.split('/')[1].replace('jpeg', 'jpg');
     finish(ui, file, r.blob, `${baseName(file.name)}_${r.w}x${r.h}.${ext}`, r.w, r.h);
   }
+}
+
+function isVideoFile(file){
+  return /^video\//.test(file.type) || /\.(mp4|m4v|webm|mov)$/i.test(file.name);
+}
+
+function finishVideo(ui, blob, filename, w, h){
+  // A before/after slider needs two players kept in sync; show the result
+  // itself instead, with the browser's own controls.
+  const v = document.createElement('video');
+  v.src = URL.createObjectURL(blob);
+  v.controls = true; v.playsInline = true;
+  v.style.cssText = `display:block;width:100%;max-width:${Math.round(COMPARE_MAX_H * (w / h))}px;`
+                  + 'margin:14px auto 0;border-radius:10px;background:#000';
+  ui.compare.replaceWith(v);
+  ui.prog(1);
+  ui.set(`Done — ${w}×${h}, ${fmtBytes(blob.size)}`);
+  ui.acts.innerHTML = '';
+  const dl = document.createElement('button');
+  dl.className = 'btn primary sm';
+  dl.textContent = 'Download';
+  dl.onclick = () => saveFile(blob, filename, ui);
+  ui.acts.appendChild(dl);
+  const name = document.createElement('span');
+  name.className = 'dims';
+  name.style.alignSelf = 'center';
+  name.textContent = filename;
+  ui.acts.appendChild(name);
 }
 
 function finish(ui, file, blob, filename, w, h){
@@ -468,7 +512,7 @@ fileInput.onchange = () => { [...fileInput.files].forEach(addJob); fileInput.val
 ['dragleave', 'drop'].forEach(ev =>
   drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => {
-  const files = [...(e.dataTransfer?.files || [])].filter(f => /^image\//.test(f.type) || /\.gif$/i.test(f.name));
+  const files = [...(e.dataTransfer?.files || [])].filter(f => /^image\//.test(f.type) || /\.gif$/i.test(f.name) || isVideoFile(f));
   files.forEach(addJob);
 });
 window.addEventListener('dragover', e => e.preventDefault());

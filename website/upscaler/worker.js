@@ -1,10 +1,10 @@
 /* Off-main-thread upscaling: WebGL2 on an OffscreenCanvas inside this module
    worker, so a long GIF never freezes the page. Messages:
-     in : { id, kind: 'image' | 'gif', file, ctl }
+     in : { id, kind: 'image' | 'gif' | 'video', file, ctl }
      out: { type: 'ready', ok, limit, precision, error? }
           { id, type: 'progress', p, msg, info? }
           { id, type: 'done', result } | { id, type: 'error', message } */
-import { getEngine, upscaleImage, upscaleGif } from './jobs.js';
+import { getEngine, upscaleImage, upscaleGif, upscaleVideo } from './jobs.js';
 
 let ready;
 try {
@@ -30,9 +30,9 @@ self.onmessage = (ev) => {
   chain = chain.then(async () => {
     const progress = (p, msg, info) => self.postMessage({ id, type: 'progress', p, msg, info });
     try {
-      const result = kind === 'gif'
-        ? await upscaleGif(await file.arrayBuffer(), ctl, progress)
-        : await upscaleImage(file, ctl, progress);
+      const result = kind === 'gif' ? await upscaleGif(await file.arrayBuffer(), ctl, progress)
+                   : kind === 'video' ? await upscaleVideo(file, ctl, progress)
+                   : await upscaleImage(file, ctl, progress);
       self.postMessage({ id, type: 'done', result });
     } catch (err) {
       self.postMessage({ id, type: 'error', message: String(err && err.message || err) });
