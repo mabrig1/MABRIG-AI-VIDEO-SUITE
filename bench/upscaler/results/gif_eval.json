@@ -1,0 +1,62 @@
+{
+ "photo_pan": {
+  "frames": 24,
+  "size": "1280x720",
+  "results": {
+   "per-frame / none": {
+    "psnr": 38.759162883201185,
+    "excessFlicker": -0.24273357299214976,
+    "bytes": 7018190,
+    "encodeMs": 1042.5800000000745
+   },
+   "per-frame / fs": {
+    "psnr": 39.265422057684624,
+    "excessFlicker": 0.2621419585346216,
+    "bytes": 12070026,
+    "encodeMs": 3655.820000000298
+   },
+   "shared / none": {
+    "psnr": 38.975203380073935,
+    "excessFlicker": -0.29770422894021736,
+    "bytes": 7009531,
+    "encodeMs": 770.2649999987334
+   },
+   "shared / fs": {
+    "psnr": 39.14768516353312,
+    "excessFlicker": 0.23588999282910628,
+    "bytes": 11868502,
+    "encodeMs": 3477.125
+   }
+  }
+ },
+ "ui_scroll": {
+  "frames": 24,
+  "size": "1280x540",
+  "results": {
+   "per-frame / none": {
+    "psnr": 40.671980230244614,
+    "excessFlicker": 0.4690392260466989,
+    "bytes": 1598500,
+    "encodeMs": 780.4600000008941
+   },
+   "per-frame / fs": {
+    "psnr": 41.59735693200137,
+    "excessFlicker": 0.913641975308642,
+    "bytes": 4685454,
+    "encodeMs": 2245.644999999553
+   },
+   "shared / none": {
+    "psnr": 40.490334112775386,
+    "excessFlicker": 0.4924409554482018,
+    "bytes": 1559480,
+    "encodeMs": 371.09999999962747
+   },
+   "shared / fs": {
+    "psnr": 41.49102805166619,
+    "excessFlicker": 0.8769685570987654,
+    "bytes": 4710653,
+    "encodeMs": 1702.730000000447
+   }
+  }
+ }
+}

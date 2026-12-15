@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>neural tile timing</title>
+<script type="module">
+// Times Real-ESRGAN (ONNX) in onnxruntime-web on one tile, the unit a tiled
+// in-browser neural mode would run: 256 px plus 16 px overlap on each side.
+import * as ort from '/data/ortweb/node_modules/onnxruntime-web/dist/ort.all.min.mjs';
+ort.env.wasm.wasmPaths = '/data/ortweb/node_modules/onnxruntime-web/dist/';
+ort.env.wasm.numThreads = navigator.hardwareConcurrency;
+window.neural = async (model, tile, eps) => {
+  const out = { model, tile, gpu: !!navigator.gpu, isolated: crossOriginIsolated };
+  if (navigator.gpu) { const a = await navigator.gpu.requestAdapter(); out.adapter = a ? (a.info?.description || a.info?.vendor || 'yes') : null; }
+  let t = performance.now();
+  const s = await ort.InferenceSession.create(`/data/onnx/${model}.onnx`, { executionProviders: eps });
+  out.loadMs = performance.now() - t;
+  const x = new ort.Tensor('float32', new Float32Array(3 * tile * tile).map(() => Math.random()), [1, 3, tile, tile]);
+  const runs = [];
+  for (let i = 0; i < 3; i++) { t = performance.now(); await s.run({ input: x }); runs.push(performance.now() - t); }
+  out.runsMs = runs;
+  out.ep = eps[0];
+  return out;
+};
+window.ready = true;
+</script>
