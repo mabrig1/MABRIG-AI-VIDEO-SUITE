@@ -1,0 +1,17 @@
+{
+  "name": "Free AI Video Daily",
+  "short_name": "Free AI Video",
+  "description": "Daily checklist of free AI video generators, with a clip counter, prompt builder and ready-to-use prompts. From MABRIG AI Video Suite.",
+  "id": "/free-ai-video/",
+  "start_url": "/free-ai-video/?source=app",
+  "scope": "/free-ai-video/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#e8352b",
+  "icons": [
+    { "src": "/free-ai-video/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/free-ai-video/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/free-ai-video/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
